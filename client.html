@@ -344,7 +344,9 @@ function render(d){
     '<td>'+esc(r.note||'')+'</td></tr>').join('')
     :'<tr><td colspan="7"><div class="empty">暂无数据</div></td></tr>';
 
-  const g=String(d.generated_at||'').replace('T',' ').slice(0,16);
+  const g=(function(){ if(!d.generated_at) return ''; const t=new Date(d.generated_at); if(isNaN(t)) return String(d.generated_at).replace('T',' ').slice(0,16);
+    const p=n=>String(n).padStart(2,'0');
+    return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes()); })();
   $('#generated').textContent=g?('数据更新时间：'+g):'';
   $('#upd').textContent=g?('更新于 '+g.slice(5)):'' ;
 }
