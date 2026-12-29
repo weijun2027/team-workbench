@@ -1258,6 +1258,40 @@ function customerDetail(cu) {
       await reload();
     } catch (e) { toast(e.message); }
   };
+
+  /* 沟通记录 / 备忘 */
+  const mcard = el('div', 'card-b');
+  const myMemos = ((S.data && S.data.memos) || []).filter(m => m.customer_id === cu.id);
+  mcard.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">' +
+    '<b style="font-size:13px">沟通记录 / 备忘</b><span class="hint">' + myMemos.length + ' 条，最新的在最上面</span></div>' +
+    '<textarea id="cmText" class="textarea" style="min-height:62px" placeholder="电话或微信沟通结果、临时需求、修改意见、交付时间变更…"></textarea>' +
+    '<div class="form-foot" style="border:none;padding:8px 0 2px"><button class="btn btn-primary btn-sm" id="cmAdd">保存记录</button>' +
+    '<span class="tip">每条都会留在客户档案里</span></div>' +
+    '<div class="ev-list" id="cmList" style="margin-top:10px"></div>';
+  wrap.appendChild(mcard);
+  const paintMemos = () => {
+    const box = $('#cmList', mcard);
+    const list = ((S.data && S.data.memos) || []).filter(m => m.customer_id === cu.id);
+    if (!list.length) { box.innerHTML = '<div class="dashed">还没有沟通记录</div>'; return; }
+    box.innerHTML = list.map(m =>
+      '<div class="ev" style="align-items:flex-start"><span class="ev-d" style="flex:0 0 78px">' + esc(fmtTime(m.created_at).slice(5, 16)) + '</span>' +
+      '<span class="ev-n" style="white-space:normal;line-height:1.6">' + esc(m.content || '') + '</span>' +
+      '<button class="btn btn-ghost btn-xs" data-mdel="' + m.id + '">删</button></div>').join('');
+    $$('[data-mdel]', box).forEach(b => armConfirm(b, '确认删？', async () => {
+      try { await api('/api/memos/' + b.dataset.mdel, { method: 'DELETE' }); await reload('记录已删除'); }
+      catch (e) { toast(e.message); }
+    }));
+  };
+  paintMemos();
+  $('#cmAdd', mcard).onclick = async () => {
+    const v = $('#cmText', mcard).value.trim();
+    if (!v) return toast('先写点内容');
+    try {
+      await api('/api/memos', { method: 'POST', body: { title: cu.name + ' · 沟通记录', content: v, customer_id: cu.id, customer_name: cu.name } });
+      await reload('记录已保存');
+    } catch (e) { toast(e.message); }
+  };
   return wrap;
 }
 
@@ -1549,6 +1583,64 @@ function renderBoard(view) {
     '<div class="s"><div class="lab">本月投放</div><div class="num">' + money(monthSpend) + '</div><div class="foot">全部客户合计</div></div>' +
     '<div class="s"><div class="lab">最近被查看</div><div class="num" style="font-size:15px">' + (lastView ? fmtTime(lastView).slice(0, 16) : '还没人看') + '</div><div class="foot">客户打开链接的时间</div></div>';
   view.appendChild(sum);
+
+  /* 录入投放数据 */
+  const ad = el('div', 'card');
+  ad.innerHTML = '<div class="card-h"><h3>录入投放数据</h3><span class="hint">录进来才会出现在客户看板上</span></div><div class="card-b">' +
+    '<div class="form-grid">' +
+    fgSelect('adCust', '客户', [{ v: '', t: custs.length ? '选择客户' : '先建一个客户' }].concat(custs.map(c => ({ v: c.id, t: c.name }))), '') +
+    fgInput('adDate', '日期', 'date', TODAY) +
+    fgInput('adPlat', '投放平台', 'text', '', '抖音 / 快手 / 朋友圈') +
+    fgInput('adSpend', '花费（元）', 'number', '0') +
+    fgInput('adImp', '曝光', 'number', '0') +
+    fgInput('adClicks', '点击', 'number', '0') +
+    fgInput('adLeads', '线索 / 转化', 'number', '0') +
+    fgText('adNote', '备注', '', '计划名、素材版本、投放策略…', 'span2') +
+    '</div>' +
+    '<div class="form-foot"><button class="btn btn-primary btn-sm" id="adSave">保存这笔投放</button>' +
+    '<span class="tip">录错了在下面列表里删掉重录</span></div>' +
+    '<div class="list" id="adRecent"></div></div>';
+  view.appendChild(ad);
+
+  const adRecent = $('#adRecent', ad);
+  const recent = spends.slice().sort((a, b) => String(b.stat_date || '').localeCompare(String(a.stat_date || ''))).slice(0, 12);
+  if (!recent.length) {
+    adRecent.innerHTML = '<div class="dashed">还没有投放记录，上面录第一笔</div>';
+  } else {
+    recent.forEach(r => {
+      const row = el('div', 'row');
+      row.innerHTML = '<div class="main-t"><div class="t1">' + esc(r.customer_name || '未指定客户') +
+        '<span style="color:var(--text-3);font-weight:400"> · ' + esc(r.platform || '未标平台') + '</span></div>' +
+        '<div class="t2"><span>' + esc(String(r.stat_date || '').slice(0, 10)) + '</span>' +
+        '<span>花费 ' + money(r.spend) + '</span><span>曝光 ' + Number(r.impressions || 0).toLocaleString('zh-CN') + '</span>' +
+        '<span>点击 ' + Number(r.clicks || 0).toLocaleString('zh-CN') + '</span><span>线索 ' + Number(r.leads || 0) + '</span>' +
+        (r.note ? '<span>' + esc(r.note) + '</span>' : '') + '</div></div>' +
+        '<div class="tail"><button class="btn btn-ghost btn-xs" data-addel="' + r.id + '">删除</button></div>';
+      adRecent.appendChild(row);
+    });
+    $$('[data-addel]', adRecent).forEach(b => armConfirm(b, '确认删除？', async () => {
+      try { await api('/api/ad-spend/' + b.dataset.addel, { method: 'DELETE' }); await reload('已删除这笔投放'); }
+      catch (e) { toast(e.message); }
+    }));
+  }
+  const adSave = $('#adSave', ad);
+  adSave.onclick = async () => {
+    const cid = $('#adCust', ad).value;
+    if (!cid) return toast('先选一个客户');
+    const cu = custs.find(x => x.id === cid);
+    const body = {
+      customer_id: cid, customer_name: cu ? cu.name : '',
+      stat_date: $('#adDate', ad).value || TODAY,
+      platform: $('#adPlat', ad).value.trim(),
+      spend: Number($('#adSpend', ad).value || 0),
+      impressions: Number($('#adImp', ad).value || 0),
+      clicks: Number($('#adClicks', ad).value || 0),
+      leads: Number($('#adLeads', ad).value || 0),
+      note: $('#adNote', ad).value.trim()
+    };
+    try { await api('/api/ad-spend', { method: 'POST', body }); await reload('投放已记录'); }
+    catch (e) { toast(e.message); }
+  };
 
   const c = el('div', 'card');
   const h = el('div', 'card-h');
