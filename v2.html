@@ -403,6 +403,12 @@ a{color:var(--brand);text-decoration:none}
 .ql-add .btn{height:34px;flex:0 0 auto;white-space:nowrap}
 .ql-tip{flex:1 1 100%;font-size:11.5px;color:var(--text-4);text-align:right;line-height:1.5}
 
+/* 内容排期 */
+.chk{display:flex;align-items:center;gap:7px;height:34px;font-size:12.5px;color:var(--text-2);cursor:pointer}
+.chk input{width:15px;height:15px;accent-color:var(--brand);cursor:pointer}
+.form-foot .danger{color:#cb2634;border-color:#f5c2c7}
+.form-foot .danger:hover{background:#fff1f2;border-color:#ee9aa2}
+
 /* 中等宽度：KPI 换两行 */
 @media (max-width:1240px){
   .kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -532,7 +538,8 @@ async function api(path, opt = {}) {
 }
 
 const S = { user: null, data: null };
-const UI = { customerId: null, taskId: null, finId: null, finRange: 'month', finEditing: null, newCustomer: false, newTask: false, newFin: false };
+const UI = { customerId: null, taskId: null, finId: null, finRange: 'month', finEditing: null, newCustomer: false, newTask: false, newFin: false,
+  newPlan: false, planId: null, planPlatform: '全部' };
 
 /* ============================================================
    1. 业务常量
@@ -545,6 +552,11 @@ const FIN_CATEGORY = {
   income: ['代运营服务费', '视频剪辑', '软件销售', '广告分成', '其他收入'],
   expense: ['投放花费', '外包费用', '软件订阅', '设备采购', '差旅', '其他支出']
 };
+const PLAN_PLATFORMS = ['公众号', '知乎', '百家号', '短视频', '客户号'];
+const WRITE_STATUS = ['待写', '写作中', '已完稿', '已发布'];
+const REVIEW_STATUS = ['未审', '待审', '已通过', '需修改'];
+const WRITE_TONE = { '待写': 'gray', '写作中': 'blue', '已完稿': 'purple', '已发布': 'green' };
+const REVIEW_TONE = { '未审': 'gray', '待审': 'orange', '已通过': 'green', '需修改': 'red' };
 
 function pill(text, tone) { return '<span class="pill pill-' + (tone || 'gray') + '">' + esc(text) + '</span>'; }
 function statusPill(st) { const s = String(st || '待沟通'); return pill(s, STATUS_TONE[s] || 'gray'); }
@@ -1284,14 +1296,147 @@ function taskBlock(t) {
    8. 内容排期（B4）
    ============================================================ */
 function renderContent(view) {
-  view.appendChild(pageHead('内容排期', '公众号 / 知乎 / 百家号 / 短视频 / 客户代运营'));
-  const b = el('div', 'build');
-  b.innerHTML =
-    '<div class="build-card"><div class="top"><h3>排期表</h3><span class="badge">B4 上线</span></div>' +
-    '<ul><li>平台：公众号 / 知乎 / 百家号 / 短视频 / 客户号</li><li>标题、选题来源、负责人</li><li>写作状态、审核状态、发布时间、发布链接</li><li>数据复盘（阅读、点赞、涨粉）</li></ul></div>' +
-    '<div class="build-card"><div class="top"><h3>只给客户看什么</h3><span class="badge">已定</span></div>' +
-    '<ul><li>客户端只看经过确认的数据</li><li>内部端保留成本、利润、投放策略</li><li>客户看板不含任何内部字段</li></ul></div>';
-  view.appendChild(b);
+  view.appendChild(pageHead('内容排期', '公众号 / 知乎 / 百家号 / 短视频 / 客户代运营：谁在写、写到哪、发没发、数据怎么样',
+    '<button class="btn btn-primary btn-sm" id="pNew">+ 新建内容</button>'));
+
+  /* 新建表单 */
+  if (UI.newPlan) {
+    const c = el('div', 'card');
+    c.innerHTML = '<div class="card-h"><h3>新建内容</h3><span class="hint">标题必填，其余可以后补</span></div><div class="card-b">' +
+      '<div class="form-grid">' +
+      fgInput('pTitle', '标题', 'text', '', '如 中小商家最容易踩的 5 个罚款坑', true) +
+      fgSelect('pPlatform', '平台', PLAN_PLATFORMS.map(x => ({ v: x, t: x })), '公众号') +
+      fgInput('pSource', '选题来源', 'text', '', '如 每日热点 / 客户咨询 / 自选') +
+      fgInput('pOwner', '负责人', 'text', (S.user && S.user.display_name) || '', '谁负责写') +
+      fgSelect('pWrite', '写作状态', WRITE_STATUS.map(x => ({ v: x, t: x })), '待写') +
+      fgSelect('pReview', '审核状态', REVIEW_STATUS.map(x => ({ v: x, t: x })), '未审') +
+      fgInput('pPublish', '计划发布时间', 'date', '') +
+      fgText('pNote', '备注 / 写作要求', '', '角度、字数、忌口、参考资料…', 'span3') +
+      '</div>' +
+      '<div class="form-foot"><button class="btn btn-primary btn-sm" id="pSave">保存排期</button>' +
+      '<button class="btn btn-ghost btn-sm" id="pCancel">取消</button></div></div>';
+    view.appendChild(c);
+    $('#pCancel', c).onclick = () => { UI.newPlan = false; route(); };
+    $('#pSave', c).onclick = async () => {
+      const title = $('#pTitle', c).value.trim();
+      if (!title) return toast('标题不能为空');
+      const body = {
+        title, platform: $('#pPlatform', c).value, source: $('#pSource', c).value.trim(),
+        owner_name: $('#pOwner', c).value.trim(), write_status: $('#pWrite', c).value,
+        review_status: $('#pReview', c).value, publish_at: $('#pPublish', c).value || null,
+        note: $('#pNote', c).value.trim()
+      };
+      try { await api('/api/content', { method: 'POST', body }); UI.newPlan = false; await reload('已加入排期'); }
+      catch (e) { toast(e.message); }
+    };
+  } else {
+    const b = view.querySelector('#pNew'); if (b) b.onclick = () => { UI.newPlan = true; UI.planId = null; route(); };
+  }
+
+  const all = planList();
+  const todo = all.filter(p => p.write_status !== '已发布' && p.write_status !== '已完稿');
+  const review = all.filter(p => p.review_status === '待审' || p.review_status === '需修改');
+  const live = all.filter(p => p.write_status === '已发布');
+
+  const sum = el('div', 'fin-sum');
+  sum.style.gridTemplateColumns = 'repeat(auto-fit,minmax(160px,1fr))';
+  sum.innerHTML =
+    '<div class="s"><div class="lab">在排期</div><div class="num">' + all.length + '</div><div class="foot">条内容</div></div>' +
+    '<div class="s"><div class="lab">待写 / 写作中</div><div class="num">' + todo.length + '</div><div class="foot">还在写</div></div>' +
+    '<div class="s"><div class="lab">待审 / 待改</div><div class="num">' + review.length + '</div><div class="foot">需要处理</div></div>' +
+    '<div class="s"><div class="lab">已发布</div><div class="num">' + live.length + '</div><div class="foot">条已上线</div></div>';
+  view.appendChild(sum);
+
+  /* 平台筛选 */
+  const bar = el('div', 'card');
+  const barH = el('div', 'card-h');
+  barH.innerHTML = '<h3>排期表</h3><span class="hint">点一行展开明细</span>' +
+    '<span class="more"><span class="seg" style="flex-wrap:wrap">' +
+    ['全部'].concat(PLAN_PLATFORMS).map(p => '<button data-plat="' + esc(p) + '" class="' + (UI.planPlatform === p ? 'on' : '') + '">' + esc(p) + '</button>').join('') +
+    '</span></span>';
+  bar.appendChild(barH);
+  barH.querySelectorAll('[data-plat]').forEach(b => b.onclick = () => { UI.planPlatform = b.dataset.plat; UI.planId = null; route(); });
+
+  const rows = (UI.planPlatform === '全部' ? all : all.filter(p => p.platform === UI.planPlatform))
+    .slice().sort((a, b) => String(a.publish_at || '9999').localeCompare(String(b.publish_at || '9999')));
+
+  const box = el('div', 'list');
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty"><span class="ico">📅</span>' +
+      (all.length ? '这个平台还没有排期' : '还没有内容排期') +
+      '<div class="sub">点右上「新建内容」，把第一篇排进来</div></div>';
+  } else {
+    rows.forEach(p => box.appendChild(planRow(p)));
+  }
+  bar.appendChild(box);
+  view.appendChild(bar);
+}
+
+function planList() { return (S.data && S.data.content_plans) || []; }
+
+function planRow(p) {
+  const wrap = el('div');
+  const pub = p.publish_at ? String(p.publish_at).slice(0, 10) : '';
+  const row = el('div', 'row click');
+  row.innerHTML = '<div class="main-t"><div class="t1">' + esc(p.title || '未命名') +
+    (p.source ? '<span style="color:var(--text-3);font-weight:400"> · ' + esc(p.source) + '</span>' : '') + '</div>' +
+    '<div class="t2"><span>' + esc(p.platform || '—') + '</span>' +
+    (p.owner_name ? '<span>' + esc(p.owner_name) + '</span>' : '') +
+    '<span>' + (pub ? esc(pub) : '未定时间') + '</span>' +
+    ((p.views || p.likes) ? '<span>阅读 ' + Number(p.views || 0).toLocaleString('zh-CN') + ' · 赞 ' + Number(p.likes || 0).toLocaleString('zh-CN') + '</span>' : '') +
+    '</div></div>' +
+    '<div class="tail">' + pill(p.write_status || '待写', WRITE_TONE[p.write_status] || 'gray') +
+    (p.review_status ? pill(p.review_status, REVIEW_TONE[p.review_status] || 'gray') : '') + '</div>';
+  row.onclick = () => { UI.planId = UI.planId === p.id ? null : p.id; route(); };
+  wrap.appendChild(row);
+  if (UI.planId === p.id) wrap.appendChild(planDetail(p));
+  return wrap;
+}
+
+function planDetail(p) {
+  const d = el('div', 'detail');
+  const opt = (arr, cur) => arr.map(x => '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+  d.innerHTML = '<div class="form-grid">' +
+    '<div class="fg span2"><label>标题<b>*</b></label><input class="input" id="pdTitle" value="' + esc(p.title || '') + '" /></div>' +
+    '<div class="fg"><label>平台</label><select class="select" id="pdPlat">' + opt(PLAN_PLATFORMS, p.platform) + '</select></div>' +
+    '<div class="fg"><label>选题来源</label><input class="input" id="pdSource" value="' + esc(p.source || '') + '" /></div>' +
+    '<div class="fg"><label>负责人</label><input class="input" id="pdOwner" value="' + esc(p.owner_name || '') + '" /></div>' +
+    '<div class="fg"><label>写作状态</label><select class="select" id="pdWrite">' + opt(WRITE_STATUS, p.write_status || '待写') + '</select></div>' +
+    '<div class="fg"><label>审核状态</label><select class="select" id="pdReview">' + opt(REVIEW_STATUS, p.review_status || '未审') + '</select></div>' +
+    '<div class="fg"><label>发布时间</label><input class="input" type="date" id="pdPub" value="' + esc(p.publish_at ? String(p.publish_at).slice(0, 10) : '') + '" /></div>' +
+    '<div class="fg span2"><label>发布链接</label><input class="input" id="pdLink" value="' + esc(p.link || '') + '" placeholder="发出来以后把链接贴这里" /></div>' +
+    '<div class="fg"><label>阅读 / 播放</label><input class="input" type="number" id="pdViews" value="' + esc(p.views || 0) + '" /></div>' +
+    '<div class="fg"><label>点赞</label><input class="input" type="number" id="pdLikes" value="' + esc(p.likes || 0) + '" /></div>' +
+    '<div class="fg"><label>涨粉</label><input class="input" type="number" id="pdFans" value="' + esc(p.fans || 0) + '" /></div>' +
+    '<div class="fg"><label>数据给客户看</label><label class="chk"><input type="checkbox" id="pdConfirm"' + (p.data_confirmed ? ' checked' : '') + ' /> 勾选后客户端才显示这组数据</label></div>' +
+    '<div class="fg span3"><label>备注 / 写作要求</label><textarea class="textarea" id="pdNote">' + esc(p.note || '') + '</textarea></div>' +
+    '</div>' +
+    '<div class="form-foot"><button class="btn btn-primary btn-sm" id="pdSave">保存</button>' +
+    (isAdmin() ? '<button class="btn btn-ghost btn-sm danger" id="pdDel">删除这条</button>' : '') +
+    '<span class="tip">最近更新 ' + esc(fmtTime(p.updated_at || p.created_at)) + '</span></div>';
+  d.querySelector('#pdSave').onclick = async () => {
+    const title = d.querySelector('#pdTitle').value.trim();
+    if (!title) return toast('标题不能为空');
+    const body = {
+      title, platform: d.querySelector('#pdPlat').value, source: d.querySelector('#pdSource').value.trim(),
+      owner_name: d.querySelector('#pdOwner').value.trim(),
+      write_status: d.querySelector('#pdWrite').value, review_status: d.querySelector('#pdReview').value,
+      publish_at: d.querySelector('#pdPub').value || null, link: d.querySelector('#pdLink').value.trim(),
+      views: Number(d.querySelector('#pdViews').value || 0), likes: Number(d.querySelector('#pdLikes').value || 0),
+      fans: Number(d.querySelector('#pdFans').value || 0),
+      data_confirmed: d.querySelector('#pdConfirm').checked,
+      note: d.querySelector('#pdNote').value.trim()
+    };
+    try { await api('/api/content/' + p.id, { method: 'PATCH', body }); await reload('排期已保存'); }
+    catch (e) { toast(e.message); }
+  };
+  const del = d.querySelector('#pdDel');
+  if (del) del.onclick = async () => {
+    if (!confirm('删除「' + (p.title || '') + '」？')) return;
+    try { await api('/api/content/' + p.id, { method: 'DELETE' }); UI.planId = null; await reload('已删除'); }
+    catch (e) { toast(e.message); }
+  };
+  return d;
 }
 
 /* ============================================================
