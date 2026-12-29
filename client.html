@@ -79,7 +79,8 @@ const cpl=(spend,leads)=>leads>0?money(spend/leads):'—';
 async function main(){
   const token=new URLSearchParams(location.search).get('token')||location.pathname.split('/').filter(Boolean).pop();
   try{
-    const res=await fetch('/api/client/'+encodeURIComponent(token),{headers:{'Content-Type':'application/json'}});
+    const API_BASE='https://pjgdfkofweltyelltlur.supabase.co/functions/v1/workbench';
+    const res=await fetch(API_BASE+'/api/client/'+encodeURIComponent(token),{headers:{'Content-Type':'application/json'}});
     const data=await res.json().catch(()=>({}));
     if(!res.ok) throw new Error(data.error||'看板暂不可用');
     render(data);
