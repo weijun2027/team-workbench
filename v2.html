@@ -231,6 +231,63 @@ a{color:var(--brand);text-decoration:none}
 .cust .meta{margin-top:10px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text-3)}
 .cust .meta span b{color:var(--text-2);font-weight:400}
 
+/* ============ 主页：问候 + KPI + 功能卡 + 两栏 ============ */
+.greet{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.greet .hi{font-size:20px;font-weight:600;letter-spacing:.2px}
+.greet .meta{font-size:12.5px;color:var(--text-3);padding-bottom:2px}
+.greet .live{margin-left:auto;font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px;padding-bottom:2px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(0,180,42,.14)}
+
+.kpi-row{display:grid;grid-template-columns:1.2fr repeat(5,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px 12px;box-shadow:var(--shadow);min-width:0}
+.kpi .lab{font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:5px}
+.kpi .num{font-size:29px;font-weight:600;line-height:1.12;letter-spacing:-.6px;margin-top:7px;white-space:nowrap}
+.kpi .num small{font-size:13px;font-weight:500;margin-left:3px;letter-spacing:0}
+.kpi .foot{font-size:11px;color:var(--text-4);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.hero{background:linear-gradient(135deg,#3370ff 0%,#6a5bff 100%);border:none;color:#fff;box-shadow:0 6px 18px rgba(51,112,255,.28)}
+.kpi.hero .lab{color:rgba(255,255,255,.85)}
+.kpi.hero .num{font-size:31px}
+.kpi.hero .foot{color:rgba(255,255,255,.75)}
+.kpi .num.warn{color:var(--orange)}
+.kpi .num.bad{color:var(--red)}
+.kpi .num.ok{color:var(--green)}
+
+.feat-h{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.feat-h h3{font-size:14px;font-weight:600}
+.feat-h .hint{font-size:11.5px;color:var(--text-4)}
+.feat-h .more{margin-left:auto;font-size:12px;color:var(--text-3);cursor:pointer}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-bottom:16px}
+.feat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;
+  transition:.14s;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.feat:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(29,33,41,.09);border-color:#dbe4ff}
+.feat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,#3370ff)}
+.feat .tile{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:13px;color:#fff}
+.feat .nm{font-size:13.5px;font-weight:600;margin-top:9px}
+.feat .ds{font-size:11.5px;color:var(--text-3);margin-top:3px;line-height:1.45;min-height:32px}
+.feat .bdg{position:absolute;right:12px;top:12px;font-size:11px;color:var(--text-2);background:#f2f3f5;
+  border-radius:9px;padding:0 7px;line-height:17px}
+.feat .bdg.hot{background:#fff3e8;color:#cb4a00}
+
+.cols{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
+.cols > div > .card + .card{margin-top:14px}
+
+/* 迷你柱状趋势 */
+.spark{display:flex;align-items:flex-end;gap:7px;height:96px;padding-top:6px}
+.spark .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.spark .bar i{width:100%;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#8ab0ff,#3370ff);display:block;min-height:3px}
+.spark .bar em{font-size:10px;color:var(--text-4);font-style:normal}
+.spark .bar b{font-size:10.5px;color:var(--text-2);font-weight:500}
+
+/* 进度条列表 */
+.prow{padding:10px 16px;border-bottom:1px solid var(--line-2)}
+.prow:last-child{border-bottom:none}
+.prow .l1{display:flex;align-items:center;gap:8px;font-size:13px}
+.prow .l1 .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .l2{display:flex;align-items:center;gap:8px;margin-top:6px}
+.prow .l2 .sub{font-size:11px;color:var(--text-4);white-space:nowrap}
+.track{flex:1;height:5px;border-radius:3px;background:#f0f1f3;overflow:hidden}
+.track i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#3370ff,#7d5cff)}
+
 /* toast */
 #toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(12px);background:rgba(29,33,41,.9);
   color:#fff;font-size:13px;padding:9px 16px;border-radius:8px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
@@ -247,6 +304,9 @@ a{color:var(--brand);text-decoration:none}
   .nav-item .cnt{display:none}
   .side-foot{display:none}
   .stats{grid-template-columns:1fr 1fr}
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .cols{grid-template-columns:1fr}
+  .feat-grid{grid-template-columns:1fr 1fr}
   .grid-2,.grid-3,.build,.calc-wrap{grid-template-columns:1fr}
   .content{padding:14px}
   .topbar{padding:0 12px;gap:8px}
@@ -412,15 +472,15 @@ function dueTone(due) {
    2. 导航配置（加板块：这里加一条 + 写一个 render）
    ============================================================ */
 const MODULES = [
-  { key: 'dashboard', group: '工作区', label: '今日工作台', icon: '🏠', color: '#3370ff', crumb: '今日工作台', render: renderDashboard },
-  { key: 'customers', group: '工作区', label: '客户档案',   icon: '👥', color: '#00b42a', crumb: '客户档案',   render: renderCustomers },
-  { key: 'tasks',     group: '工作区', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   render: renderTasks },
-  { key: 'content',   group: '工作区', label: '内容排期',   icon: '📅', color: '#7d5cff', crumb: '内容排期',   render: renderContent },
-  { key: 'board',     group: '工作区', label: '客户看板',   icon: '📊', color: '#0fc6c2', crumb: '客户看板',   render: renderBoard },
-  { key: 'calc',      group: '工具',   label: '计算器',     icon: '🧮', color: '#3370ff', crumb: '工具 / 计算器', render: renderCalc },
-  { key: 'calendar',  group: '工具',   label: '营销日历',   icon: '🗓', color: '#ff7d00', crumb: '工具 / 营销日历', render: renderCalendar },
-  { key: 'links',     group: '工具',   label: '常用网址',   icon: '🔗', color: '#86909c', crumb: '工具 / 常用网址', render: renderLinks },
-  { key: 'editor',    group: '工具',   label: '文章编辑器', icon: '✍️', color: '#7d5cff', crumb: '工具 / 文章编辑器', render: renderEditor }
+  { key: 'dashboard', group: '工作区', label: '今日工作台', icon: '🏠', color: '#3370ff', crumb: '今日工作台', desc: '今天该干什么，一眼看清', render: renderDashboard },
+  { key: 'customers', group: '工作区', label: '客户档案',   icon: '👥', color: '#00b42a', crumb: '客户档案',   desc: '客户到哪一步、下一步做什么', render: renderCustomers },
+  { key: 'tasks',     group: '工作区', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   desc: '发布任务、进度、交付状态', render: renderTasks },
+  { key: 'content',   group: '工作区', label: '内容排期',   icon: '📅', color: '#7d5cff', crumb: '内容排期',   desc: '公众号/知乎/短视频排期', render: renderContent },
+  { key: 'board',     group: '工作区', label: '客户看板',   icon: '📊', color: '#0fc6c2', crumb: '客户看板',   desc: '给客户看的只读进度与数据', render: renderBoard },
+  { key: 'calc',      group: '工具',   label: '计算器',     icon: '🧮', color: '#3370ff', crumb: '工具 / 计算器', desc: '四则运算 + 投放指标速算', render: renderCalc },
+  { key: 'calendar',  group: '工具',   label: '营销日历',   icon: '🗓', color: '#ff7d00', crumb: '工具 / 营销日历', desc: '农历节日与电商大促', render: renderCalendar },
+  { key: 'links',     group: '工具',   label: '常用网址',   icon: '🔗', color: '#86909c', crumb: '工具 / 常用网址', desc: '后台入口一键到达', render: renderLinks },
+  { key: 'editor',    group: '工具',   label: '文章编辑器', icon: '✍️', color: '#7d5cff', crumb: '工具 / 文章编辑器', desc: '写作、排版、转公众号样式', render: renderEditor }
 ];
 const modByKey = k => MODULES.find(m => m.key === k) || MODULES[0];
 
@@ -475,42 +535,134 @@ function custList() { return (S.data && S.data.customers) || []; }
 function activeTasks() { return taskList().filter(t => !DONE_STATUS.includes(t.status)); }
 
 function renderDashboard(view) {
-  const tasks = taskList();
-  const act = activeTasks();
+  const d = new Date();
+  const hh = d.getHours();
+  const hi = hh < 6 ? '凌晨好' : hh < 11 ? '上午好' : hh < 13 ? '中午好' : hh < 18 ? '下午好' : '晚上好';
+  const name = (S.user && (S.user.display_name || S.user.email)) || '';
+  const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const tasks = taskList(), act = activeTasks();
   const todayDue = act.filter(t => String(t.due_date || '').slice(0, 10) === TODAY);
-  const overdue = act.filter(t => { const d = dayDiff(TODAY, String(t.due_date || '').slice(0, 10)); return d !== null && d < 0; });
+  const overdue = act.filter(t => { const x = dayDiff(TODAY, String(t.due_date || '').slice(0, 10)); return x !== null && x < 0; });
   const waitClient = act.filter(t => ['待沟通', '已报价', '待素材', '待验收'].includes(t.status));
   const waitMoney = act.filter(t => t.status === '待付款');
-  const stuck = act.filter(t => t.status === '待素材' && t.due_date && dayDiff(TODAY, String(t.due_date).slice(0, 10)) < 0);
 
-  /* 统计卡 */
-  const stats = el('div', 'stats');
-  stats.innerHTML =
-    statCard('今日待办', todayDue.length, '今天到期 ' + todayDue.length + ' 项', '') +
-    statCard('逾期任务', overdue.length, overdue.length ? '需要今天处理' : '暂无逾期', overdue.length ? 'bad' : '') +
-    statCard('待客户回复', waitClient.length, '沟通 / 报价 / 素材 / 验收', '') +
-    statCard('待收款', waitMoney.length, waitMoney.length ? '有款项未到账' : '暂无', waitMoney.length ? 'warn' : '');
-  view.appendChild(stats);
+  /* —— 顶部问候（次要信息，一行小字） —— */
+  const g = el('div', 'greet');
+  g.innerHTML = '<div class="hi">' + hi + '，' + esc(name) + '</div>' +
+    '<div class="meta">' + d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · ' + WEEK[d.getDay()] + '</div>' +
+    '<div class="live"><span class="dot"></span>数据实时同步 · ' + pad(hh) + ':' + pad(d.getMinutes()) + '</div>';
+  view.appendChild(g);
 
-  /* 四区 */
-  const grid = el('div', 'grid-2');
-  grid.appendChild(zoneCard('今天要做什么', todayDue, '还没有今天的任务', '新建任务后，到期日是今天的会出现在这里'));
-  grid.appendChild(zoneCard('逾期未完成', overdue, '没有逾期，很好', '截止日过了还没结款/归档的任务会出现在这里'));
-  grid.appendChild(zoneCard('等待客户', waitClient, '暂时没有卡在客户那边的任务', '状态为待沟通 / 已报价 / 待素材 / 待验收的任务'));
-  grid.appendChild(zoneCard('待收款', waitMoney, '没有待收款项目', '状态为「待付款」的项目会出现在这里'));
-  view.appendChild(grid);
+  /* —— KPI：一张主卡 + 五个大数字 —— */
+  const ym = TODAY.slice(0, 7);
+  const spends = (S.data && S.data.ad_spend) || [];
+  const monthRows = spends.filter(r => String(r.stat_date || '').startsWith(ym));
+  const monthSpend = monthRows.reduce((s, r) => s + Number(r.spend || 0), 0);
+  const monthLeads = monthRows.reduce((s, r) => s + Number(r.leads || 0), 0);
+  const custTotal = custList().length;
 
-  /* 阻塞提示 */
-  if (stuck.length) {
-    const c = el('div', 'card');
-    c.innerHTML = '<div class="card-h"><h3>需要催一下</h3><span class="hint">已经逾期且在等素材的任务</span></div>';
-    const box = el('div', 'list');
-    stuck.slice(0, 8).forEach(t => box.appendChild(taskRow(t)));
-    c.appendChild(box); view.appendChild(c);
-  }
+  const kpi = el('div', 'kpi-row');
+  kpi.innerHTML =
+    '<div class="kpi hero"><div class="lab">今天</div>' +
+    '<div class="num">' + d.getDate() + '<small>日</small></div>' +
+    '<div class="foot">' + (d.getMonth() + 1) + ' 月 · ' + WEEK[d.getDay()] + ' · 待办 ' + (todayDue.length + overdue.length) + ' 项</div></div>' +
+    kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(ym)).length + ' 位' : '还没有客户') +
+    kpiCard('本月收入', '—', '', 'B3 录入回款后自动统计') +
+    kpiCard('本月投放', monthSpend ? '¥' + monthSpend.toLocaleString('zh-CN', { maximumFractionDigits: 0 }) : '¥0', '', monthRows.length ? monthLeads + ' 条线索 · ' + monthRows.length + ' 条记录' : '本月还没有投放记录') +
+    kpiCard('进行中任务', act.length, '项', todayDue.length ? '今天到期 ' + todayDue.length + ' 项' : '今天没有到期任务') +
+    kpiCard('逾期任务', overdue.length, '项', overdue.length ? '需要今天处理' : '暂无逾期', overdue.length ? 'bad' : 'ok');
+  view.appendChild(kpi);
+
+  /* —— 功能卡片：所有模块都在主页出现，颜色区分 —— */
+  const fh = el('div', 'feat-h');
+  fh.innerHTML = '<h3>功能入口</h3><span class="hint">点卡片进入，与左侧导航一致</span>';
+  view.appendChild(fh);
+  const fg = el('div', 'feat-grid');
+  const badgeOf = (k) => {
+    if (k === 'customers') return { n: custTotal, txt: custTotal ? String(custTotal) : '新建' };
+    if (k === 'tasks') return { n: tasks.length, txt: act.length + ' 进行', hot: overdue.length > 0 };
+    if (k === 'board') { const n = ((S.data && S.data.client_links) || []).length; return { n, txt: n ? String(n) : '未生成' }; }
+    if (k === 'content') return { n: 0, txt: '待建' };
+    if (k === 'calc' || k === 'links') return { n: 1, txt: '可用' };
+    return { n: 0, txt: '待建' };
+  };
+  MODULES.filter(m => m.key !== 'dashboard').forEach(m => {
+    const b = badgeOf(m.key);
+    const card = el('div', 'feat');
+    card.style.setProperty('--c', m.color);
+    card.innerHTML = '<span class="tile" style="background:' + m.color + '">' + m.icon + '</span>' +
+      '<span class="bdg' + (b.hot ? ' hot' : '') + '">' + esc(b.txt) + '</span>' +
+      '<div class="nm">' + esc(m.label) + '</div><div class="ds">' + esc(m.desc || '') + '</div>';
+    card.onclick = () => { location.hash = '#/' + m.key; };
+    fg.appendChild(card);
+  });
+  view.appendChild(fg);
+
+  /* —— 内容两栏：左主（任务）右辅（数据） —— */
+  const cols = el('div', 'cols');
+  const left = el('div');
+  left.appendChild(zoneCard('今天要做什么', todayDue, '还没有今天的任务', '到期日是今天的任务会出现在这里'));
+  left.appendChild(progressCard(tasks));
+  const right = el('div');
+  right.appendChild(trendCard(spends));
+  right.appendChild(zoneCard('待收款', waitMoney, '没有待收款项目', '状态为「待付款」的项目会出现在这里'));
+  cols.appendChild(left); cols.appendChild(right);
+  view.appendChild(cols);
 }
-function statCard(label, num, foot, tone) {
-  return '<div class="stat"><div class="lab">' + esc(label) + '</div><div class="num ' + (tone || '') + '">' + num + '</div><div class="foot">' + esc(foot) + '</div></div>';
+function kpiCard(label, num, unit, foot, tone) {
+  return '<div class="kpi"><div class="lab">' + esc(label) + '</div>' +
+    '<div class="num ' + (tone || '') + '">' + esc(String(num)) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div>' +
+    '<div class="foot">' + esc(foot) + '</div></div>';
+}
+function progressCard(tasks) {
+  const c = el('div', 'card');
+  const open = tasks.filter(t => !DONE_STATUS.includes(t.status));
+  c.innerHTML = '<div class="card-h"><h3>任务进度</h3><span class="hint">' + open.length + ' 项进行中</span>' +
+    '<span class="more"><span data-goto="tasks">查看全部</span></span></div>';
+  const box = el('div', 'list');
+  if (!open.length) {
+    box.innerHTML = '<div class="empty"><span class="ico">◔</span>还没有进行中的任务<div class="sub">发布任务后，这里显示每条任务的推进程度</div></div>';
+  } else {
+    open.slice(0, 6).forEach(t => {
+      const idx = Math.max(0, TASK_STATUS.findIndex(s => s.key === t.status));
+      const pct = Math.round(idx / (TASK_STATUS.length - 1) * 100);
+      const row = el('div', 'prow');
+      row.innerHTML = '<div class="l1"><span class="t">' + esc(t.title || '未命名任务') + '</span>' + statusPill(t.status) + '</div>' +
+        '<div class="l2"><span class="sub">' + esc(t.owner_name || '未指派') + '</span>' +
+        '<span class="track"><i style="width:' + Math.max(6, pct) + '%"></i></span>' +
+        '<span class="sub">' + pct + '%</span></div>';
+      box.appendChild(row);
+    });
+  }
+  c.appendChild(box);
+  c.querySelector('[data-goto]').onclick = () => { location.hash = '#/tasks'; };
+  return c;
+}
+function trendCard(spends) {
+  const c = el('div', 'card');
+  const days = [];
+  for (let i = 6; i >= 0; i--) { const dd = new Date(); dd.setDate(dd.getDate() - i); days.push(ymd(dd)); }
+  const map = {};
+  spends.forEach(r => { const k = String(r.stat_date || '').slice(0, 10); if (k) map[k] = (map[k] || 0) + Number(r.spend || 0); });
+  const vals = days.map(k => map[k] || 0);
+  const max = Math.max(...vals, 1);
+  const anyData = vals.some(v => v > 0);
+  c.innerHTML = '<div class="card-h"><h3>近 7 日投放</h3><span class="hint">花费（元）</span></div>';
+  const box = el('div', 'card-b');
+  if (!anyData) {
+    box.innerHTML = '<div class="dashed">最近 7 天还没有投放记录<div style="margin-top:4px;color:#c0c4cc">录入投流数据后这里显示趋势柱状图</div></div>';
+  } else {
+    const sp = el('div', 'spark');
+    days.forEach((k, i) => {
+      const b = el('div', 'bar');
+      const h = Math.round(vals[i] / max * 74);
+      b.innerHTML = '<b>' + (vals[i] ? Math.round(vals[i]) : '') + '</b><i style="height:' + Math.max(vals[i] ? 4 : 2, h) + 'px"></i><em>' + k.slice(5) + '</em>';
+      sp.appendChild(b);
+    });
+    box.appendChild(sp);
+  }
+  c.appendChild(box);
+  return c;
 }
 function zoneCard(title, items, emptyTitle, emptySub) {
   const c = el('div', 'card');
