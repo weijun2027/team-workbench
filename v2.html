@@ -65,6 +65,17 @@ a{color:var(--brand);text-decoration:none}
 .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text-2)}
 .btn-ghost:hover{border-color:#c9d8ff;color:var(--brand)}
 .btn-danger{background:#fff;border:1px solid #ffd6d3;color:#cb2634}
+.btn-success{background:#12b76a;border:1px solid #12b76a;color:#fff}
+.btn-success:hover{background:#0a9c58;border-color:#0a9c58}
+
+/* 团队公告 */
+.notice-card .notice-form{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px dashed var(--line)}
+.notice-list{display:flex;flex-direction:column;gap:10px}
+.ntc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,#fafbff,#fff)}
+.ntc-h{display:flex;align-items:center;gap:10px;font-size:13px}
+.ntc-h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntc-t{font-size:11.5px;color:var(--text-4)}
+.ntc-c{margin-top:5px;font-size:12.5px;color:var(--text-2);line-height:1.7;white-space:pre-wrap}
 .btn-danger:hover{background:#fff1f0}
 .btn-block{width:100%}
 .login-foot{margin-top:16px;font-size:12px;color:var(--text-4);text-align:center}
@@ -621,7 +632,7 @@ async function api(path, opt = {}) {
 }
 
 const S = { user: null, data: null };
-const UI = { customerId: null, taskId: null, finId: null, finRange: 'month', finEditing: null, newCustomer: false, newTask: false, newFin: false,
+const UI = { customerId: null, taskId: null, mine: false, finId: null, finRange: 'month', finEditing: null, newCustomer: false, newTask: false, newFin: false,
   newPlan: false, planId: null, planPlatform: '全部' };
 
 /* ============================================================
@@ -818,6 +829,9 @@ function renderDashboard(view) {
   $$('.kpi', kpi).forEach(n => { const k = n.dataset.go; if (k) n.onclick = () => go(k); });
   view.appendChild(kpi);
 
+  const nc = noticeCard();
+  view.appendChild(nc);
+
   const fh = el('div', 'feat-h');
   fh.innerHTML = '<h3>功能入口</h3><span class="hint">点卡片进入，与左侧导航一致</span>';
   view.appendChild(fh);
@@ -867,6 +881,54 @@ function renderDashboard(view) {
   fh.classList.add('rise'); fh.style.animationDelay = '.1s';
   fg.classList.add('rise'); fg.style.animationDelay = '.14s';
   cols.classList.add('rise'); cols.style.animationDelay = '.18s';
+}
+
+/* 团队公告：管理员发布，员工首页显著位置能看到 */
+function noticeCard() {
+  const list = ((S.data && S.data.notices) || []).slice(0, 5);
+  const c = el('div', 'card lift notice-card');
+  c.innerHTML = '<div class="card-h"><h3>📢 团队公告</h3><span class="hint">' +
+    (list.length ? '最新的在最上面 · 员工打开就能看到' : '还没有公告') + '</span></div>';
+  const b = el('div', 'card-b');
+
+  if (isAdmin()) {
+    const form = el('div', 'notice-form');
+    form.innerHTML = '<input class="input" id="nTitle" placeholder="标题，如 本周排期调整（可不填）" />' +
+      '<textarea class="textarea" id="nText" style="min-height:58px" placeholder="要告诉大家的事：任务安排、要求、时间节点、注意事项…"></textarea>' +
+      '<div class="form-foot" style="border:none;padding:8px 0 2px"><button class="btn btn-primary btn-sm" id="nSave">发布公告</button>' +
+      '<span class="tip">发布后所有员工打开工作台都能看到</span></div>';
+    b.appendChild(form);
+  }
+
+  const box = el('div', 'notice-list');
+  if (!list.length) {
+    box.innerHTML = '<div class="dashed">' + (isAdmin() ? '上面输入内容，发布第一条公告' : '暂时没有公告') + '</div>';
+  } else {
+    list.forEach(n => {
+      const row = el('div', 'ntc');
+      row.innerHTML = '<div class="ntc-h"><b>' + esc(n.title || '通知') + '</b>' +
+        '<span class="ntc-t">' + esc(fmtTime(n.created_at).slice(5, 16)) + ' · ' + esc(n.created_by_name || '') + '</span>' +
+        (isAdmin() ? '<button class="btn btn-ghost btn-xs" data-ndel="' + n.id + '">删</button>' : '') + '</div>' +
+        '<div class="ntc-c">' + esc(n.content || '') + '</div>';
+      box.appendChild(row);
+    });
+  }
+  b.appendChild(box);
+  c.appendChild(b);
+
+  const save = $('#nSave', b);
+  if (save) save.onclick = async () => {
+    const content = $('#nText', b).value.trim();
+    if (!content) return toast('先写要通知的内容');
+    try {
+      await api('/api/notices', { method: 'POST', body: { title: $('#nTitle', b).value.trim(), content } });
+      await reload('公告已发布');
+    } catch (e) { toast(e.message); }
+  };
+  $$('[data-ndel]', b).forEach(x => armConfirm(x, '确认删？', async () => {
+    try { await api('/api/notices/' + x.dataset.ndel, { method: 'DELETE' }); await reload('公告已删除'); } catch (e) { toast(e.message); }
+  }));
+  return c;
 }
 
 /* 常用网址：主页上的立体快捷按钮 */
@@ -1377,7 +1439,10 @@ function customerDetail(cu) {
    ============================================================ */
 function renderTasks(view) {
   view.appendChild(pageHead('项目任务', '发布任务、指派负责人、推进状态，每一步都有记录',
-    isAdmin() ? '<button class="btn btn-primary btn-sm" id="tNew">+ 发布任务</button>' : '<span class="pill pill-gray">员工不可发布任务</span>'));
+    (isAdmin() ? '<button class="btn btn-primary btn-sm" id="tNew">+ 发布任务</button>' : '<span class="pill pill-gray">员工不可发布任务</span>') +
+    '<button class="btn btn-ghost btn-sm" id="tMine">' + (UI.mine ? '看全部任务' : '只看我的') + '</button>'));
+  const tm = view.querySelector('#tMine');
+  if (tm) tm.onclick = () => { UI.mine = !UI.mine; route(); };
 
   if (UI.newTask && isAdmin()) {
     const opts = [{ v: '', t: '不关联' }].concat(custList().map(c => ({ v: c.id, t: c.name })));
@@ -1414,12 +1479,14 @@ function renderTasks(view) {
     const b = view.querySelector('#tNew'); if (b) b.onclick = () => { UI.newTask = true; route(); };
   }
 
-  const all = taskList();
+  const all0 = taskList();
+  const all = UI.mine ? all0.filter(t => S.user && t.owner_id === S.user.id) : all0;
   const c = el('div', 'card');
-  c.innerHTML = '<div class="card-h"><h3>全部任务</h3><span class="hint">' + all.length + ' 条 · 点一行看明细</span></div>';
+  c.innerHTML = '<div class="card-h"><h3>' + (UI.mine ? '我的任务' : '全部任务') + '</h3><span class="hint">' + all.length + ' 条 · 点一行看明细</span></div>';
   const box = el('div', 'list');
   if (!all.length) {
-    box.innerHTML = '<div class="empty"><span class="ico">✅</span>还没有任务<div class="sub">' + (isAdmin() ? '点右上「发布任务」开始' : '等管理员发布任务') + '</div></div>';
+    box.innerHTML = '<div class="empty"><span class="ico">✅</span>' + (UI.mine ? '还没有指派给你的任务' : '还没有任务') +
+      '<div class="sub">' + (isAdmin() ? '点右上「发布任务」开始' : (UI.mine ? '在全部任务里点开一个，选「我来接手」' : '等管理员发布任务')) + '</div></div>';
   } else {
     all.slice().sort((a, b) => String(a.due_date || '9999').localeCompare(String(b.due_date || '9999')))
       .forEach(t => box.appendChild(taskBlock(t)));
@@ -1447,6 +1514,8 @@ function taskBlock(t) {
     '</div>' +
     '<div class="form-foot">' +
     '<button class="btn btn-primary btn-sm" id="tUpd">保存</button>' +
+    (S.user && t.owner_id !== S.user.id ? '<button class="btn btn-ghost btn-sm" id="tTake">我来接手</button>' : '') +
+    (!['已结款', '已归档'].includes(t.status) ? '<button class="btn btn-success btn-sm" id="tDone">标记完成</button>' : '') +
     (isAdmin() ? '<button class="btn btn-danger btn-sm" id="tDel">删除任务</button>' : '') +
     '<span class="tip">' + (t.done_at ? '完成于 ' + esc(String(t.done_at).slice(0, 10)) : '未完成') + '</span>' +
     '</div>' +
@@ -1472,6 +1541,16 @@ function taskBlock(t) {
   };
   const del = $('#tDel', d); if (del) armConfirm(del, '确认删除任务？', async () => {
     try { await api('/api/tasks/' + t.id, { method: 'DELETE' }); UI.taskId = null; await reload('已删除'); } catch (e) { toast(e.message); }
+  });
+  const take = $('#tTake', d); if (take) take.onclick = async () => {
+    try {
+      await api('/api/tasks/' + t.id, { method: 'PATCH', body: { owner_id: S.user.id, owner_name: S.user.display_name || S.user.email, status: '制作中' } });
+      await api('/api/tasks/' + t.id + '/logs', { method: 'POST', body: { content: (S.user.display_name || '我') + ' 接手了这个任务' } }).catch(() => {});
+      await reload('已接手，任务出现在「我的任务」里');
+    } catch (e) { toast(e.message); }
+  };
+  const done = $('#tDone', d); if (done) armConfirm(done, '确认标记完成？', async () => {
+    try { await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '已结款' } }); await reload('已标记完成'); } catch (e) { toast(e.message); }
   });
   $('#logSave', d).onclick = async () => {
     const v = $('#logInput', d).value.trim();
