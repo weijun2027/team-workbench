@@ -32,7 +32,10 @@
   .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
   @media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}body{padding:18px 14px 36px}.head h1{font-size:20px}}
 </style>
-</head>
+<script>
+window.__WB_API='https://pjgdfkofweltyelltlur.supabase.co/functions/v1/879e75be-4c37-452a-bd33-dc4ae76028d2';window.__WB_PAGES='https://weijun2027.github.io/team-workbench';
+(function(){var f=window.fetch;window.fetch=function(u,o){if(typeof u==='string'&&u.indexOf('/api/')===0){u=window.__WB_API+u;}o=o||{};var h=new Headers(o.headers||{});var t=localStorage.getItem('wb_token');if(t)h.set('Authorization','Bearer '+t);o.headers=h;return f(u,o).then(function(res){try{var s=String(u);if(s.indexOf('/api/auth/login')>-1&&res.ok){res.clone().json().then(function(d){if(d&&d.token)localStorage.setItem('wb_token',d.token);}).catch(function(){});}else if(s.indexOf('/api/auth/logout')>-1){localStorage.removeItem('wb_token');}}catch(e){}return res;});};})();
+</script></head>
 <body>
 <div class="wrap">
   <div class="head">
