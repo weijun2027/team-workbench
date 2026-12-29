@@ -684,7 +684,7 @@ function taskRow(t) {
   row.innerHTML = '<div class="main-t"><div class="t1">' + esc(t.title || '未命名任务') + '</div>' +
     '<div class="t2"><span>' + esc(t.customer_name || '未关联客户') + '</span><span>' + esc(t.owner_name || '未指派') + '</span></div></div>' +
     '<div class="tail">' + (t.due_date ? pill(dueText(t.due_date), dueTone(t.due_date)) : '') + statusPill(t.status) + '</div>';
-  row.onclick = () => { UI.taskId = t.id; go('tasks'); };
+  row.onclick = () => { UI.taskId = (UI.taskId === t.id ? null : t.id); if (currentKey() === 'tasks') route(); else go('tasks'); };
   return row;
 }
 function progressCard(tasks) {
