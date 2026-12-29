@@ -267,6 +267,13 @@ a{color:var(--brand);text-decoration:none}
 .cust .hd .nm{font-size:14px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cust .meta{margin-top:10px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--text-3)}
 .cust .meta span b{color:var(--text-2);font-weight:400}
+.cust-strip{margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.cust-strip .cs{font-size:11.5px;color:var(--text-2);background:#f2f4f8;border-radius:999px;padding:3px 9px;line-height:1.5}
+.cust-strip .cs b{font-weight:600;color:var(--text-1)}
+.cust-strip .cs.orange{background:#fff4e6;color:#b95b00}
+.cust-strip .cs.red{background:#ffece8;color:#cb2634}
+.cust-strip .cs.green{background:#e8f7ec;color:#0a7a2f}
+.cust-strip .cs.gray{background:#f5f6f8;color:#7c8492}
 
 /* 收支 */
 .fin-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
@@ -471,7 +478,7 @@ a{color:var(--brand);text-decoration:none}
 .ed-state{color:var(--text-4)}
 
 /* 中等宽度：KPI 换两行 */
-@media (max-width:1240px){
+@media (max-width:1180px){
   .kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}
   .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .form-grid .span3{grid-column:span 2}
@@ -624,6 +631,8 @@ const TASK_STATUS = ['待沟通', '已报价', '待付款', '待素材', '制作
 const DONE_STATUS = ['已结款', '已归档'];
 const STATUS_TONE = { '待沟通': 'gray', '已报价': 'blue', '待付款': 'orange', '待素材': 'purple', '制作中': 'cyan', '待验收': 'blue', '已结款': 'green', '已归档': 'gray' };
 const CUSTOMER_TYPES = ['电商', '餐饮', '花店', '本地生活', '视频剪辑', '其他'];
+const CUST_STAGES = ['待沟通', '已报价', '待签约', '合作中', '制作中', '待收款', '已结款', '暂停', '已结束'];
+const CONTRACT_STATUS = ['未签', '洽谈中', '已签', '已续签', '已到期'];
 const FIN_CATEGORY = {
   income: ['代运营服务费', '视频剪辑', '软件销售', '广告分成', '其他收入'],
   expense: ['投放花费', '外包费用', '软件订阅', '设备采购', '差旅', '其他支出']
@@ -841,9 +850,11 @@ function renderDashboard(view) {
   const cols = el('div', 'cols');
   const left = el('div');
   left.appendChild(zoneCard('今天要做什么', todayDue, '还没有今天的任务', '到期日是今天的任务会出现在这里'));
+  left.appendChild(zoneCard('待客户确认', waitClient, '没有在等客户回复的事', '状态为「待沟通 / 已报价 / 待素材 / 待验收」的任务会出现在这里'));
   left.appendChild(progressCard(tasks));
   const right = el('div');
   right.appendChild(trendCard(spends));
+  right.appendChild(followCard());
   right.appendChild(zoneCard('待收款', waitMoney, '没有待收款项目', '状态为「待付款」的项目会出现在这里'));
   cols.appendChild(left); cols.appendChild(right);
   view.appendChild(cols);
@@ -980,6 +991,36 @@ function progressCard(tasks) {
   }
   c.appendChild(box);
   c.querySelector('[data-goto]').onclick = () => go('tasks');
+  return c;
+}
+function followCard() {
+  const c = el('div', 'card lift');
+  const rows = custList().filter(x => x.next_follow)
+    .map(x => ({ x, d: dayDiff(TODAY, String(x.next_follow).slice(0, 10)) }))
+    .filter(o => o.d !== null && o.d <= 2)
+    .sort((a, b) => a.d - b.d);
+  c.innerHTML = '<div class="card-h"><h3>待跟进客户</h3><span class="hint">' + (rows.length ? rows.length + ' 位要联系' : '近期都安排好了') + '</span></div>';
+  const box = el('div', 'card-b');
+  if (!rows.length) {
+    box.innerHTML = '<div class="dashed">没有临近的跟进计划<div style="margin-top:4px;color:#c0c4cc">在客户档案里填「下次跟进」，到日子这里会提醒你</div></div>';
+  } else {
+    const list = el('div', 'list');
+    rows.forEach(o => {
+      const cu = o.x;
+      const row = el('div', 'row');
+      const tone = o.d < 0 ? 'red' : (o.d === 0 ? 'orange' : 'gray');
+      const when = o.d < 0 ? '逾期 ' + Math.abs(o.d) + ' 天' : (o.d === 0 ? '今天跟进' : o.d + ' 天后');
+      row.innerHTML = '<div class="main-t"><div class="t1">' + esc(cu.name || '未命名') + ' ' + statusPill(cu.stage) + '</div>' +
+        '<div class="t2">' + (cu.contact ? '<span>联系人 ' + esc(cu.contact) + '</span>' : '') +
+        (cu.project ? '<span>' + esc(cu.project) + '</span>' : '') +
+        (cu.phone ? '<span>' + esc(cu.phone) + '</span>' : '') + '</div></div>' +
+        '<div class="tail">' + pill(when, tone) + '</div>';
+      row.onclick = () => { UI.customerId = cu.id; go('customers'); };
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+  }
+  c.appendChild(box);
   return c;
 }
 function trendCard(spends) {
@@ -1165,11 +1206,15 @@ function renderCustomers(view) {
     c.innerHTML = '<div class="card-h"><h3>新建客户</h3><span class="hint">名称必填，其余可以后补</span></div><div class="card-b">' +
       '<div class="form-grid">' +
       fgInput('cName', '客户名称', 'text', '', '如 某某餐饮', true) +
-      fgInput('cContact', '联系人', 'text', '', '张三') +
-      fgInput('cPhone', '电话 / 微信', 'text', '', '138…') +
+      fgInput('cContact', '联系人', 'text', '', '王姐') +
+      fgInput('cPhone', '电话', 'text', '', '138…') +
+      fgInput('cWechat', '微信号', 'text', '', '微信号 / 微信昵称') +
       fgSelect('cType', '客户类型', CUSTOMER_TYPES.map(x => ({ v: x, t: x })), CUSTOMER_TYPES[0]) +
       fgInput('cProject', '当前合作项目', 'text', '', '如 抖音代运营 / 视频剪辑') +
-      fgSelect('cStage', '当前阶段', TASK_STATUS.map(x => ({ v: x, t: x })), '待沟通') +
+      fgSelect('cStage', '当前阶段', CUST_STAGES.map(x => ({ v: x, t: x })), '待沟通') +
+      fgInput('cQuote', '报价金额（元/期）', 'number', '', '如 6800') +
+      fgSelect('cContract', '合同状态', CONTRACT_STATUS.map(x => ({ v: x, t: x })), '未签') +
+      fgInput('cFollow', '下次跟进', 'date', '') +
       fgText('cNote', '备注 / 需求', '', '客户的核心需求、忌口、特殊要求…', 'span3') +
       '</div>' +
       '<div class="form-foot"><button class="btn btn-primary btn-sm" id="cSave">保存客户</button>' +
@@ -1181,8 +1226,12 @@ function renderCustomers(view) {
       if (!name) return toast('客户名称不能为空');
       const body = {
         name, contact: $('#cContact', c).value.trim(), phone: $('#cPhone', c).value.trim(),
-        ctype: $('#cType', c).value, project: $('#cProject', c).value.trim(),
-        stage: $('#cStage', c).value, note: $('#cNote', c).value.trim()
+        wechat: $('#cWechat', c).value.trim(), ctype: $('#cType', c).value,
+        project: $('#cProject', c).value.trim(), stage: $('#cStage', c).value,
+        quote_amount: Number($('#cQuote', c).value) || null,
+        contract_status: $('#cContract', c).value,
+        next_follow: $('#cFollow', c).value || null,
+        note: $('#cNote', c).value.trim()
       };
       try { await api('/api/customers', { method: 'POST', body }); UI.newCustomer = false; await reload('客户已保存'); } catch (e) { toast(e.message); }
     };
@@ -1199,13 +1248,33 @@ function renderCustomers(view) {
     const grid = el('div', 'cust-grid');
     list.forEach(cu => {
       const div = el('div', 'cust');
+      const tk = taskList().filter(t => t.customer_id === cu.id);
+      const doing = tk.filter(t => t.status !== '已结款' && t.status !== '已归档').length;
+      const inc = finList().filter(f => f.customer_id === cu.id && f.kind === 'income').reduce((s, f) => s + Number(f.amount || 0), 0);
+      const incM = finList().filter(f => f.customer_id === cu.id && f.kind === 'income' && String(f.stat_date || '').slice(0, 7) === THIS_MONTH).reduce((s, f) => s + Number(f.amount || 0), 0);
+      const memos = ((S.data && S.data.memos) || []).filter(m => m.customer_id === cu.id);
+      const lastTalk = memos.length ? fmtTime(memos[0].created_at).slice(5, 16) : '';
+      const nf = cu.next_follow ? String(cu.next_follow).slice(0, 10) : '';
+      const nfDiff = nf ? dayDiff(TODAY, nf) : null;
+      const nfTxt = !nf ? '未安排' : (nfDiff === 0 ? '今天跟进' : (nfDiff > 0 ? nfDiff + ' 天后跟进' : '已逾期 ' + Math.abs(nfDiff) + ' 天'));
+      const nfTone = nfDiff === null ? '' : (nfDiff < 0 ? ' red' : (nfDiff <= 1 ? ' orange' : ''));
       div.innerHTML = '<div class="hd"><div class="avatar" style="background:linear-gradient(135deg,#00b42a,#0fc6c2)">' + esc((cu.name || '?').slice(0, 1)) + '</div>' +
         '<div class="nm">' + esc(cu.name || '未命名') + '</div>' + statusPill(cu.stage) + '</div>' +
         '<div class="meta">' +
         (cu.ctype ? '<span>类型：<b>' + esc(cu.ctype) + '</b></span>' : '') +
         '<span>联系人：<b>' + esc(cu.contact || '—') + '</b></span>' +
-        '<span>电话：<b>' + esc(cu.phone || '—') + '</b></span>' +
+        (cu.phone ? '<span>电话：<b>' + esc(cu.phone) + '</b></span>' : '') +
+        (cu.wechat ? '<span>微信：<b>' + esc(cu.wechat) + '</b></span>' : '') +
         (cu.project ? '<span>项目：<b>' + esc(cu.project) + '</b></span>' : '') +
+        (cu.contract_status ? '<span>合同：<b>' + esc(cu.contract_status) + '</b></span>' : '') +
+        (cu.quote_amount ? '<span>报价：<b>' + money(cu.quote_amount) + '</b></span>' : '') +
+        '</div>' +
+        '<div class="cust-strip">' +
+        '<span class="cs' + nfTone + '">' + esc(nfTxt) + '</span>' +
+        '<span class="cs">进行中 <b>' + doing + '</b> 个任务</span>' +
+        '<span class="cs">累计收款 <b>' + money(inc) + '</b></span>' +
+        (incM ? '<span class="cs green">本月 <b>' + money(incM) + '</b></span>' : '') +
+        (lastTalk ? '<span class="cs gray">最近沟通 ' + esc(lastTalk) + '</span>' : '<span class="cs gray">还没沟通记录</span>') +
         '</div>';
       div.onclick = () => { UI.customerId = UI.customerId === cu.id ? null : cu.id; route(); };
       grid.appendChild(div);
@@ -1229,10 +1298,14 @@ function customerDetail(cu) {
   body.innerHTML = '<div class="form-grid">' +
     fgInput('cuName', '客户名称', 'text', cu.name, '') +
     fgInput('cuContact', '联系人', 'text', cu.contact, '') +
-    fgInput('cuPhone', '电话 / 微信', 'text', cu.phone, '') +
+    fgInput('cuPhone', '电话', 'text', cu.phone, '') +
+    fgInput('cuWechat', '微信号', 'text', cu.wechat, '') +
     fgSelect('cuType', '客户类型', CUSTOMER_TYPES.map(x => ({ v: x, t: x })), cu.ctype || CUSTOMER_TYPES[0]) +
     fgInput('cuProject', '当前合作项目', 'text', cu.project, '') +
-    fgSelect('cuStage', '当前阶段', TASK_STATUS.map(x => ({ v: x, t: x })), cu.stage || '待沟通') +
+    fgSelect('cuStage', '当前阶段', CUST_STAGES.map(x => ({ v: x, t: x })), cu.stage && CUST_STAGES.includes(cu.stage) ? cu.stage : '待沟通') +
+    fgInput('cuQuote', '报价金额（元/期）', 'number', cu.quote_amount != null ? cu.quote_amount : '', '') +
+    fgSelect('cuContract', '合同状态', CONTRACT_STATUS.map(x => ({ v: x, t: x })), cu.contract_status && CONTRACT_STATUS.includes(cu.contract_status) ? cu.contract_status : '未签') +
+    fgInput('cuFollow', '下次跟进', 'date', cu.next_follow ? String(cu.next_follow).slice(0, 10) : '') +
     fgText('cuNote', '备注 / 需求 / 沟通要点', cu.note, '', 'span3') +
     '</div>' +
     '<div class="form-foot"><button class="btn btn-primary btn-sm" id="cuSave">保存</button>' +
@@ -1242,8 +1315,12 @@ function customerDetail(cu) {
   $('#cuSave', body).onclick = async () => {
     const body2 = {
       name: $('#cuName', body).value.trim(), contact: $('#cuContact', body).value.trim(),
-      phone: $('#cuPhone', body).value.trim(), ctype: $('#cuType', body).value,
+      phone: $('#cuPhone', body).value.trim(), wechat: $('#cuWechat', body).value.trim(),
+      ctype: $('#cuType', body).value,
       project: $('#cuProject', body).value.trim(), stage: $('#cuStage', body).value,
+      quote_amount: Number($('#cuQuote', body).value) || null,
+      contract_status: $('#cuContract', body).value,
+      next_follow: $('#cuFollow', body).value || null,
       note: $('#cuNote', body).value.trim()
     };
     if (!body2.name) return toast('客户名称不能为空');
@@ -1457,7 +1534,7 @@ function renderContent(view) {
   const sum = el('div', 'fin-sum');
   sum.style.gridTemplateColumns = 'repeat(auto-fit,minmax(160px,1fr))';
   sum.innerHTML =
-    '<div class="s"><div class="lab">在排期</div><div class="num">' + all.length + '</div><div class="foot">条内容</div></div>' +
+    '<div class="s"><div class="lab">内容总数</div><div class="num">' + all.length + '</div><div class="foot">全部排期条目</div></div>' +
     '<div class="s"><div class="lab">待写 / 写作中</div><div class="num">' + todo.length + '</div><div class="foot">还在写</div></div>' +
     '<div class="s"><div class="lab">待审 / 待改</div><div class="num">' + review.length + '</div><div class="foot">需要处理</div></div>' +
     '<div class="s"><div class="lab">已发布</div><div class="num">' + live.length + '</div><div class="foot">条已上线</div></div>';
@@ -1581,7 +1658,7 @@ function renderBoard(view) {
     '<div class="s"><div class="lab">客户数</div><div class="num">' + custs.length + '</div><div class="foot">位在合作</div></div>' +
     '<div class="s"><div class="lab">有效看板链接</div><div class="num">' + active.length + '</div><div class="foot">共 ' + links.length + ' 个</div></div>' +
     '<div class="s"><div class="lab">本月投放</div><div class="num">' + money(monthSpend) + '</div><div class="foot">全部客户合计</div></div>' +
-    '<div class="s"><div class="lab">最近被查看</div><div class="num" style="font-size:15px">' + (lastView ? fmtTime(lastView).slice(0, 16) : '还没人看') + '</div><div class="foot">客户打开链接的时间</div></div>';
+    '<div class="s"><div class="lab">最近被查看</div><div class="num" style="font-size:24px">' + (lastView ? fmtTime(lastView).slice(5, 16) : '—') + '</div><div class="foot">' + (lastView ? '客户打开链接的时间' : '客户还没打开过看板') + '</div></div>';
   view.appendChild(sum);
 
   /* 录入投放数据 */
