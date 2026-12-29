@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>投流花费看板</title>
+<style>
+  :root{--bg:#f5f7fb;--panel:#fff;--text:#172033;--muted:#667085;--line:#e4e7ec;--primary:#2563eb;--primary-soft:#eff6ff;--green:#16a34a;--amber:#d97706;--radius:16px;--shadow:0 8px 26px rgba(16,24,40,.06)}
+  *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);padding:28px 20px 48px}
+  .wrap{max-width:1080px;margin:0 auto}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+  .head h1{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+  .head p{margin:0;color:var(--muted);font-size:13px}
+  .ro{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);color:#1d4ed8;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .stat{padding:16px}.stat .l{color:var(--muted);font-size:13px;margin-bottom:8px}.stat .v{font-size:25px;font-weight:800;letter-spacing:-.03em}.stat .n{margin-top:6px;color:var(--muted);font-size:12px}
+  .panel{margin-bottom:18px;overflow:hidden}
+  .panel-h{padding:16px 20px 13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .panel-h h2{margin:0;font-size:16px}.panel-h span{color:var(--muted);font-size:12px}
+  .panel-b{padding:16px 20px 20px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;color:var(--muted);font-size:12px;font-weight:800;padding:9px 10px;background:#f8fafc;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 10px;border-bottom:1px solid #f1f3f5;font-size:14px}tr:last-child td{border-bottom:0}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px;overflow-x:auto}
+  .bar{flex:1 1 0;min-width:14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+  .bar i{display:block;width:100%;max-width:26px;background:linear-gradient(180deg,#60a5fa,#2563eb);border-radius:6px 6px 2px 2px;min-height:2px}
+  .bar b{font-weight:600;font-size:10px;color:var(--muted);white-space:nowrap}
+  .empty,.err{padding:48px 20px;text-align:center;color:var(--muted)}
+  .err{color:#b42318}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+  @media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}body{padding:18px 14px 36px}.head h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1 id="cust-name">投流花费看板</h1>
+      <p id="cust-meta">正在加载数据…</p>
+    </div>
+    <div class="ro">只读视图 · 数据由服务方维护</div>
+  </div>
+
+  <div id="loading" class="panel"><div class="empty">正在加载…</div></div>
+  <div id="error" class="panel hidden"><div class="err" id="error-text">链接无效</div></div>
+
+  <div id="content" class="hidden">
+    <div class="stats">
+      <div class="stat"><div class="l">本月花费</div><div class="v" id="k-month-spend">—</div><div class="n" id="k-month-note">—</div></div>
+      <div class="stat"><div class="l">累计花费</div><div class="v" id="k-total-spend">—</div><div class="n">自合作开始累计</div></div>
+      <div class="stat"><div class="l">本月线索</div><div class="v" id="k-month-leads">—</div><div class="n" id="k-month-cpl">单条线索成本 —</div></div>
+      <div class="stat"><div class="l">累计线索</div><div class="v" id="k-total-leads">—</div><div class="n" id="k-total-cpl">单条线索成本 —</div></div>
+    </div>
+
+    <div class="panel"><div class="panel-h"><h2>每日花费</h2><span>最近 60 条投放记录</span></div><div class="panel-b"><div class="bars" id="chart"></div></div></div>
+
+    <div class="panel"><div class="panel-h"><h2>按月汇总</h2><span>最近 12 个月</span></div><div class="panel-b"><div style="overflow-x:auto"><table><thead><tr><th>月份</th><th class="num">花费</th><th class="num">曝光</th><th class="num">点击</th><th class="num">线索</th><th class="num">单条线索成本</th></tr></thead><tbody id="month-table"></tbody></table></div></div></div>
+
+    <div class="panel"><div class="panel-h"><h2>按平台汇总</h2><span>全周期</span></div><div class="panel-b"><div style="overflow-x:auto"><table><thead><tr><th>平台</th><th class="num">花费</th><th class="num">线索</th><th class="num">点击率</th><th class="num">单条线索成本</th></tr></thead><tbody id="platform-table"></tbody></table></div></div></div>
+
+    <div class="panel"><div class="panel-h"><h2>投放明细</h2><span>最近 200 条</span></div><div class="panel-b"><div style="overflow-x:auto"><table><thead><tr><th>日期</th><th>平台</th><th class="num">花费</th><th class="num">曝光</th><th class="num">点击</th><th class="num">线索</th><th>备注</th></tr></thead><tbody id="row-table"></tbody></table></div></div></div>
+
+    <div class="foot" id="generated"></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const int=n=>Number(n||0).toLocaleString('zh-CN');
+const cpl=(spend,leads)=>leads>0?money(spend/leads):'—';
+
+async function main(){
+  const token=new URLSearchParams(location.search).get('token')||location.pathname.split('/').filter(Boolean).pop();
+  try{
+    const res=await fetch('/api/client/'+encodeURIComponent(token),{headers:{'Content-Type':'application/json'}});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(data.error||'看板暂不可用');
+    render(data);
+  }catch(e){
+    $('#loading').classList.add('hidden');
+    $('#error').classList.remove('hidden');
+    $('#error-text').textContent=e.message||'链接无效或已停用';
+  }
+}
+
+function render(d){
+  $('#loading').classList.add('hidden');
+  $('#content').classList.remove('hidden');
+  $('#cust-name').textContent=d.customer.name||'投流花费看板';
+  $('#cust-meta').textContent=[d.customer.company,d.customer.stage].filter(Boolean).join('　·　')||'投流花费与线索数据';
+
+  const m=d.summary.month,t=d.summary.total;
+  $('#k-month-spend').textContent=money(m.spend);
+  $('#k-month-note').textContent=`曝光 ${int(m.impressions)}　点击 ${int(m.clicks)}`;
+  $('#k-total-spend').textContent=money(t.spend);
+  $('#k-month-leads').textContent=int(m.leads);
+  $('#k-month-cpl').textContent='单条线索成本 '+cpl(m.spend,m.leads);
+  $('#k-total-leads').textContent=int(t.leads);
+  $('#k-total-cpl').textContent='单条线索成本 '+cpl(t.spend,t.leads);
+
+  const days=d.by_day||[];
+  const max=Math.max(...days.map(x=>x.spend),1);
+  $('#chart').innerHTML=days.length?days.map(x=>`<div class="bar" title="${esc(x.date)} 花费 ${money(x.spend)}｜线索 ${int(x.leads)}"><b>${money(x.spend)}</b><i style="height:${Math.max(4,Math.round(x.spend/max*110))}px"></i><b>${esc(String(x.date).slice(5))}</b></div>`).join(''):'<div class="empty">暂无投放记录</div>';
+
+  $('#month-table').innerHTML=(d.by_month||[]).length?d.by_month.map(x=>`<tr><td>${esc(x.month)}</td><td class="num">${money(x.spend)}</td><td class="num">${int(x.impressions)}</td><td class="num">${int(x.clicks)}</td><td class="num">${int(x.leads)}</td><td class="num">${cpl(x.spend,x.leads)}</td></tr>`).join(''):'<tr><td colspan="6"><div class="empty">暂无数据</div></td></tr>';
+
+  $('#platform-table').innerHTML=(d.by_platform||[]).length?d.by_platform.map(x=>`<tr><td>${esc(x.platform)}</td><td class="num">${money(x.spend)}</td><td class="num">${int(x.leads)}</td><td class="num">${x.impressions>0?((x.clicks/x.impressions*100).toFixed(2)+'%'):'—'}</td><td class="num">${cpl(x.spend,x.leads)}</td></tr>`).join(''):'<tr><td colspan="5"><div class="empty">暂无数据</div></td></tr>';
+
+  $('#row-table').innerHTML=(d.rows||[]).length?d.rows.map(r=>`<tr><td>${esc(r.date||'')}</td><td>${esc(r.platform||'未标注')}</td><td class="num">${money(r.spend)}</td><td class="num">${int(r.impressions)}</td><td class="num">${int(r.clicks)}</td><td class="num">${int(r.leads)}</td><td>${esc(r.note||'')}</td></tr>`).join(''):'<tr><td colspan="7"><div class="empty">暂无数据</div></td></tr>';
+
+  $('#generated').textContent='数据更新时间：'+(d.generated_at||'').replace('T',' ').slice(0,16);
+}
+main();
+</script>
+</body>
+</html>
