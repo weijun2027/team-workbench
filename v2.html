@@ -409,6 +409,67 @@ a{color:var(--brand);text-decoration:none}
 .form-foot .danger{color:#cb2634;border-color:#f5c2c7}
 .form-foot .danger:hover{background:#fff1f2;border-color:#ee9aa2}
 
+/* 二次确认 */
+.btn.armed{background:#fff1f2 !important;color:#cb2634 !important;border-color:#ee9aa2 !important;box-shadow:0 0 0 3px rgba(203,38,52,.10)}
+/* 看板说明小列表 */
+.mini-t{font-size:12.5px;font-weight:700;color:var(--text-2);margin-bottom:8px}
+.mini-ul{margin:0;padding-left:17px;font-size:12.5px;color:var(--text-3);line-height:1.85}
+.mini-ul li{margin-bottom:2px}
+/* 导航滚动条不挡视线 */
+.nav,.side{scrollbar-width:none;-ms-overflow-style:none}
+.nav::-webkit-scrollbar,.side::-webkit-scrollbar{height:0;width:0}
+
+/* 营销日历 */
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cal-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:12px 14px 16px}
+.cal-wk{font-size:11px;color:var(--text-4);text-align:center;padding:3px 0}
+.cal-c{min-height:62px;border-radius:9px;border:1px solid transparent;padding:6px 5px;display:flex;flex-direction:column;gap:2px;background:#fbfcfe;transition:background .15s,border-color .15s;overflow:hidden}
+.cal-c:hover{background:#f2f6ff;border-color:#dbe6ff}
+.cal-c.rest{background:#fff9f7}
+.cal-c.today{background:linear-gradient(135deg,#3370ff,#5b8cff);color:#fff;box-shadow:0 6px 16px rgba(51,112,255,.25)}
+.cal-d{font-size:14px;font-weight:700;line-height:1.2}
+.cal-l{font-size:10px;color:var(--text-4);line-height:1.2;white-space:nowrap;overflow:hidden}
+.cal-c.today .cal-l{color:rgba(255,255,255,.82)}
+.cal-f{font-size:9.5px;line-height:1.35;padding:1px 4px;border-radius:4px;background:#eef3ff;color:#2f6bff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cal-f.big{background:#fff1e6;color:#c45800;font-weight:700}
+.cal-f.mine{background:#f1eaff;color:#6b46e0}
+.cal-c.today .cal-f{background:rgba(255,255,255,.24);color:#fff}
+.ev-list{display:flex;flex-direction:column;gap:2px}
+.ev{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px dashed #eef0f5}
+.ev:last-child{border-bottom:0}
+.ev-d{flex:0 0 46px;font-size:11.5px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.ev-n{flex:1 1 auto;font-size:12.5px;color:var(--text-1);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-w{flex:0 0 auto;font-size:11px;color:var(--text-4);white-space:nowrap}
+.ev-w.on{color:#2f6bff;font-weight:700}
+.ev-w.past{color:var(--text-4);opacity:.6}
+.tag-big{font-style:normal;font-size:9.5px;padding:1px 5px;border-radius:4px;background:#fff1e6;color:#c45800;margin-left:5px;font-weight:700}
+.tag-mine{font-style:normal;font-size:9.5px;padding:1px 5px;border-radius:4px;background:#f1eaff;color:#6b46e0;margin-left:5px;font-weight:700}
+.cal-add{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.cal-add input,.cal-add select{flex:1 1 110px;min-width:0;height:34px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;color:var(--text-1);outline:none}
+.cal-add input:focus{border-color:#9fbcff;box-shadow:0 0 0 3px rgba(51,112,255,.10)}
+
+/* 文章编辑器 */
+.ed-top{display:flex;gap:10px;align-items:center;padding:4px 0 12px;flex-wrap:wrap}
+.ed-title{flex:1 1 260px;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;font-weight:600;color:var(--text-1);background:#fff;outline:none}
+.ed-title:focus{border-color:#9fbcff;box-shadow:0 0 0 3px rgba(51,112,255,.10)}
+.ed-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 10px;background:#f8fafd;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.ed-btn{height:29px;padding:0 10px;border:1px solid #dfe4ee;background:#fff;border-radius:8px;font-size:12px;color:var(--text-2);cursor:pointer;transition:.15s}
+.ed-btn:hover{background:#eef4ff;border-color:#c9dbff;color:#2f6bff}
+.ed-btn:active{transform:translateY(1px)}
+.ed-sep{width:1px;height:18px;background:#e2e7f0;margin:0 4px}
+.ed-area{min-height:360px;padding:22px 24px;font-size:15px;line-height:1.95;color:#1e293b;background:#fff;border:1px solid var(--line);border-radius:10px;outline:none;overflow-wrap:break-word}
+.ed-area:focus{border-color:#9fbcff;box-shadow:0 0 0 3px rgba(51,112,255,.08)}
+.ed-area:empty::before{content:attr(data-ph);color:#b7bfcc;font-size:13px}
+.ed-area h2{font-size:19px;margin:16px 0 10px;letter-spacing:-.01em}
+.ed-area h3{font-size:16px;margin:14px 0 8px}
+.ed-area blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #3370ff;background:#f6f9ff;color:#40506b;border-radius:0 6px 6px 0}
+.ed-area ul,.ed-area ol{margin:8px 0;padding-left:24px}
+.ed-area li{margin:3px 0}
+.ed-area hr{border:0;border-top:1px dashed #dfe3ea;margin:18px 0}
+.ed-area p{margin:8px 0}
+.ed-foot{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap;font-size:12px;color:var(--text-3)}
+.ed-state{color:var(--text-4)}
+
 /* 中等宽度：KPI 换两行 */
 @media (max-width:1240px){
   .kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -519,6 +580,21 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200);
+}
+/* 两段点击确认：第一次点变红提示，第二次点才执行；4 秒自动复原 */
+function armConfirm(btn, label, fn) {
+  let armed = false, timer = null;
+  const restore = () => { armed = false; btn.textContent = btn._old || btn.textContent; btn.classList.remove('armed'); };
+  btn._old = btn.textContent;
+  btn.onclick = (ev) => {
+    if (!armed) {
+      armed = true; btn.textContent = label || '再点一次确认'; btn.classList.add('armed');
+      clearTimeout(timer); timer = setTimeout(restore, 4000);
+      return;
+    }
+    clearTimeout(timer); restore();
+    fn(ev);
+  };
 }
 const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
 const setToken = (v) => v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY);
@@ -741,9 +817,13 @@ function renderDashboard(view) {
     if (k === 'customers') return { txt: custTotal ? custTotal + ' 位' : '新建' };
     if (k === 'tasks') return { txt: act.length + ' 进行', hot: overdue.length > 0 };
     if (k === 'finance') return { txt: mFin.length ? money(mIn - mOut) : '记账', ok: mFin.length > 0 };
+    if (k === 'content') {
+      const ps = planList();
+      const pend = ps.filter(p => p.write_status !== '已发布').length;
+      return { txt: ps.length ? (pend ? pend + ' 条待发' : '全部已发') : '新建', ok: ps.length > 0 && !pend };
+    }
     if (k === 'board') { const n = ((S.data && S.data.client_links) || []).length; return { txt: n ? n + ' 个' : '未生成' }; }
-    if (k === 'content') return { txt: '待建' };
-    if (k === 'calc' || k === 'links') return { txt: '可用', ok: true };
+    if (k === 'calc' || k === 'links' || k === 'calendar' || k === 'editor') return { txt: '可用', ok: true };
     return { txt: '待建' };
   };
   MODULES.filter(m => m.key !== 'dashboard').forEach(m => {
@@ -1065,11 +1145,10 @@ function finRow(r) {
       '<span class="tip">点击同一行可收起</span></div>';
     wrap.appendChild(d);
     $('#fEdit', d).onclick = (e) => { e.stopPropagation(); UI.finEditing = r.id; route(); };
-    const del = $('#fDel', d); if (del) del.onclick = async (e) => {
+    const del = $('#fDel', d); if (del) armConfirm(del, '确认删除这笔？', async (e) => {
       e.stopPropagation();
-      if (!confirm('确定删除这笔记录？')) return;
       try { await api('/api/finance/' + r.id, { method: 'DELETE' }); UI.finId = null; await reload('已删除'); } catch (err) { toast(err.message); }
-    };
+    });
   }
   return wrap;
 }
@@ -1280,10 +1359,9 @@ function taskBlock(t) {
     if (!body.title) return toast('任务名称不能为空');
     try { await api('/api/tasks/' + t.id, { method: 'PATCH', body }); await reload('已保存'); } catch (e) { toast(e.message); }
   };
-  const del = $('#tDel', d); if (del) del.onclick = async () => {
-    if (!confirm('确定删除这个任务？')) return;
+  const del = $('#tDel', d); if (del) armConfirm(del, '确认删除任务？', async () => {
     try { await api('/api/tasks/' + t.id, { method: 'DELETE' }); UI.taskId = null; await reload('已删除'); } catch (e) { toast(e.message); }
-  };
+  });
   $('#logSave', d).onclick = async () => {
     const v = $('#logInput', d).value.trim();
     if (!v) return toast('记录内容不能为空');
@@ -1307,6 +1385,7 @@ function renderContent(view) {
       fgInput('pTitle', '标题', 'text', '', '如 中小商家最容易踩的 5 个罚款坑', true) +
       fgSelect('pPlatform', '平台', PLAN_PLATFORMS.map(x => ({ v: x, t: x })), '公众号') +
       fgInput('pSource', '选题来源', 'text', '', '如 每日热点 / 客户咨询 / 自选') +
+      fgSelect('pCustomer', '所属客户（客户看板会显示）', [{ v: '', t: '不指定（自家号）' }].concat(custList().map(c => ({ v: c.id, t: c.name }))), '') +
       fgInput('pOwner', '负责人', 'text', (S.user && S.user.display_name) || '', '谁负责写') +
       fgSelect('pWrite', '写作状态', WRITE_STATUS.map(x => ({ v: x, t: x })), '待写') +
       fgSelect('pReview', '审核状态', REVIEW_STATUS.map(x => ({ v: x, t: x })), '未审') +
@@ -1320,10 +1399,13 @@ function renderContent(view) {
     $('#pSave', c).onclick = async () => {
       const title = $('#pTitle', c).value.trim();
       if (!title) return toast('标题不能为空');
+      const cid = $('#pCustomer', c).value;
+      const cu = custList().find(x => x.id === cid);
       const body = {
         title, platform: $('#pPlatform', c).value, source: $('#pSource', c).value.trim(),
         owner_name: $('#pOwner', c).value.trim(), write_status: $('#pWrite', c).value,
         review_status: $('#pReview', c).value, publish_at: $('#pPublish', c).value || null,
+        customer_id: cid || null, customer_name: cu ? cu.name : '',
         note: $('#pNote', c).value.trim()
       };
       try { await api('/api/content', { method: 'POST', body }); UI.newPlan = false; await reload('已加入排期'); }
@@ -1381,6 +1463,7 @@ function planRow(p) {
   row.innerHTML = '<div class="main-t"><div class="t1">' + esc(p.title || '未命名') +
     (p.source ? '<span style="color:var(--text-3);font-weight:400"> · ' + esc(p.source) + '</span>' : '') + '</div>' +
     '<div class="t2"><span>' + esc(p.platform || '—') + '</span>' +
+    (p.customer_name ? '<span>' + esc(p.customer_name) + '</span>' : '') +
     (p.owner_name ? '<span>' + esc(p.owner_name) + '</span>' : '') +
     '<span>' + (pub ? esc(pub) : '未定时间') + '</span>' +
     ((p.views || p.likes) ? '<span>阅读 ' + Number(p.views || 0).toLocaleString('zh-CN') + ' · 赞 ' + Number(p.likes || 0).toLocaleString('zh-CN') + '</span>' : '') +
@@ -1399,6 +1482,10 @@ function planDetail(p) {
   d.innerHTML = '<div class="form-grid">' +
     '<div class="fg span2"><label>标题<b>*</b></label><input class="input" id="pdTitle" value="' + esc(p.title || '') + '" /></div>' +
     '<div class="fg"><label>平台</label><select class="select" id="pdPlat">' + opt(PLAN_PLATFORMS, p.platform) + '</select></div>' +
+    '<div class="fg"><label>所属客户</label><select class="select" id="pdCust">' +
+    '<option value="">不指定（自家号）</option>' +
+    custList().map(c => '<option value="' + esc(c.id) + '"' + (c.id === p.customer_id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') +
+    '</select></div>' +
     '<div class="fg"><label>选题来源</label><input class="input" id="pdSource" value="' + esc(p.source || '') + '" /></div>' +
     '<div class="fg"><label>负责人</label><input class="input" id="pdOwner" value="' + esc(p.owner_name || '') + '" /></div>' +
     '<div class="fg"><label>写作状态</label><select class="select" id="pdWrite">' + opt(WRITE_STATUS, p.write_status || '待写') + '</select></div>' +
@@ -1417,6 +1504,8 @@ function planDetail(p) {
   d.querySelector('#pdSave').onclick = async () => {
     const title = d.querySelector('#pdTitle').value.trim();
     if (!title) return toast('标题不能为空');
+    const cid = d.querySelector('#pdCust').value;
+    const cu = custList().find(x => x.id === cid);
     const body = {
       title, platform: d.querySelector('#pdPlat').value, source: d.querySelector('#pdSource').value.trim(),
       owner_name: d.querySelector('#pdOwner').value.trim(),
@@ -1425,17 +1514,17 @@ function planDetail(p) {
       views: Number(d.querySelector('#pdViews').value || 0), likes: Number(d.querySelector('#pdLikes').value || 0),
       fans: Number(d.querySelector('#pdFans').value || 0),
       data_confirmed: d.querySelector('#pdConfirm').checked,
+      customer_id: cid || null, customer_name: cu ? cu.name : '',
       note: d.querySelector('#pdNote').value.trim()
     };
     try { await api('/api/content/' + p.id, { method: 'PATCH', body }); await reload('排期已保存'); }
     catch (e) { toast(e.message); }
   };
   const del = d.querySelector('#pdDel');
-  if (del) del.onclick = async () => {
-    if (!confirm('删除「' + (p.title || '') + '」？')) return;
+  if (del) armConfirm(del, '确认删除这条？', async () => {
     try { await api('/api/content/' + p.id, { method: 'DELETE' }); UI.planId = null; await reload('已删除'); }
     catch (e) { toast(e.message); }
-  };
+  });
   return d;
 }
 
@@ -1443,29 +1532,85 @@ function planDetail(p) {
    9. 客户只读看板
    ============================================================ */
 function renderBoard(view) {
-  view.appendChild(pageHead('客户只读看板', '每个客户一个专属链接，只展示项目进度与投放数据'));
+  view.appendChild(pageHead('客户看板', '每个客户一个专属链接，只展示项目进度、需要提供的素材与投放数据',
+    '<button class="btn btn-ghost btn-sm" id="bGoto">去客户档案</button>'));
   const links = (S.data && S.data.client_links) || [];
+  const custs = custList();
+  const spends = (S.data && S.data.ad_spend) || [];
+
+  const active = links.filter(l => l.is_active);
+  const monthSpend = spends.filter(r => String(r.stat_date || '').startsWith(THIS_MONTH)).reduce((s, r) => s + Number(r.spend || 0), 0);
+  const lastView = links.map(l => l.last_viewed_at).filter(Boolean).sort().pop();
+  const sum = el('div', 'fin-sum');
+  sum.style.gridTemplateColumns = 'repeat(auto-fit,minmax(160px,1fr))';
+  sum.innerHTML =
+    '<div class="s"><div class="lab">客户数</div><div class="num">' + custs.length + '</div><div class="foot">位在合作</div></div>' +
+    '<div class="s"><div class="lab">有效看板链接</div><div class="num">' + active.length + '</div><div class="foot">共 ' + links.length + ' 个</div></div>' +
+    '<div class="s"><div class="lab">本月投放</div><div class="num">' + money(monthSpend) + '</div><div class="foot">全部客户合计</div></div>' +
+    '<div class="s"><div class="lab">最近被查看</div><div class="num" style="font-size:15px">' + (lastView ? fmtTime(lastView).slice(0, 16) : '还没人看') + '</div><div class="foot">客户打开链接的时间</div></div>';
+  view.appendChild(sum);
+
   const c = el('div', 'card');
-  c.innerHTML = '<div class="card-h"><h3>客户链接</h3><span class="hint">' + links.length + ' 个</span></div>';
+  const h = el('div', 'card-h');
+  h.innerHTML = '<h3>客户链接</h3><span class="hint">复制发给客户，对方只能看、不能改</span>';
+  c.appendChild(h);
   const box = el('div', 'list');
   if (!links.length) {
-    box.innerHTML = '<div class="empty"><span class="ico">📊</span>还没有客户链接<div class="sub">在「客户档案」点开客户，用「生成客户看板链接」创建</div></div>';
+    box.innerHTML = '<div class="empty"><span class="ico">📊</span>还没有客户看板链接' +
+      '<div class="sub">去「客户档案」点开一个客户，用「生成客户看板链接」创建</div></div>';
   } else {
     links.forEach(l => {
+      const cu = custs.find(x => x.id === l.customer_id);
       const url = PAGES + '/client.html?token=' + l.token;
+      const cuSpend = spends.filter(r => r.customer_id === l.customer_id && String(r.stat_date || '').startsWith(THIS_MONTH))
+        .reduce((s, r) => s + Number(r.spend || 0), 0);
       const row = el('div', 'row');
-      row.innerHTML = '<div class="main-t"><div class="t1">' + esc(l.label || '客户看板') + '</div>' +
-        '<div class="t2"><span>' + esc(url.slice(0, 46)) + '…</span></div></div>' +
+      row.innerHTML = '<div class="main-t"><div class="t1">' + esc(l.label || (cu && cu.name) || '客户看板') +
+        (cu && cu.company ? '<span style="color:var(--text-3);font-weight:400"> · ' + esc(cu.company) + '</span>' : '') + '</div>' +
+        '<div class="t2"><span>' + (cu ? esc(cu.stage || '未标注阶段') : '客户已删除') + '</span>' +
+        '<span>本月投放 ' + money(cuSpend) + '</span>' +
+        '<span>' + (l.last_viewed_at ? '客户上次查看 ' + fmtTime(l.last_viewed_at) : '客户还没打开过') + '</span></div></div>' +
         '<div class="tail">' + (l.is_active ? pill('有效', 'green') : pill('已停用', 'gray')) +
         '<button class="btn btn-ghost btn-xs" data-copy="' + esc(url) + '">复制</button>' +
-        '<a class="btn btn-ghost btn-xs" href="' + esc(url) + '" target="_blank">打开</a></div>';
+        '<a class="btn btn-ghost btn-xs" href="' + esc(url) + '" target="_blank" rel="noreferrer">打开</a>' +
+        '<button class="btn btn-ghost btn-xs" data-toggle="' + l.id + '" data-active="' + (l.is_active ? '1' : '') + '">' + (l.is_active ? '停用' : '启用') + '</button>' +
+        (isAdmin() ? '<button class="btn btn-ghost btn-xs" data-del="' + l.id + '" data-name="' + esc(l.label || '') + '">撤销</button>' : '') +
+        '</div>';
       box.appendChild(row);
     });
   }
-  c.appendChild(box); view.appendChild(c);
+  c.appendChild(box);
+  view.appendChild(c);
+
+  const tip = el('div', 'card');
+  tip.innerHTML = '<div class="card-h"><h3>客户能看到什么</h3><span class="hint">只读、不可改</span></div><div class="card-b">' +
+    '<div class="grid-2">' +
+    '<div><div class="mini-t">看得到</div><ul class="mini-ul">' +
+    '<li>项目名称与当前进度、预计完成时间</li>' +
+    '<li>需要他提供哪些素材</li>' +
+    '<li>本月与累计花费、曝光、点击、线索、单条线索成本</li>' +
+    '<li>按天 / 按月 / 按平台的数据图表</li>' +
+    '<li>已确认的内容数据（阅读、点赞、原文链接）</li></ul></div>' +
+    '<div><div class="mini-t">看不到</div><ul class="mini-ul">' +
+    '<li>成本、利润、内部报价与回款</li>' +
+    '<li>内部沟通记录、修改意见、任务备注</li>' +
+    '<li>其他客户的数据</li>' +
+    '<li>未勾选「数据给客户看」的内容数据</li></ul></div></div></div>';
+  view.appendChild(tip);
+
   $$('[data-copy]', view).forEach(b2 => b2.onclick = () => {
     navigator.clipboard.writeText(b2.dataset.copy).then(() => toast('链接已复制'), () => toast('复制失败，请手选'));
   });
+  const g2 = $('#bGoto', view); if (g2) g2.onclick = () => go('customers');
+  $$('[data-toggle]', view).forEach(b3 => b3.onclick = async () => {
+    const on = b3.dataset.active === '1';
+    try { await api('/api/client-links/' + b3.dataset.toggle, { method: 'PATCH', body: { is_active: !on } }); await reload(on ? '已停用该链接' : '已重新启用'); }
+    catch (e) { toast(e.message); }
+  });
+  $$('[data-del]', view).forEach(b4 => armConfirm(b4, '确认撤销？', async () => {
+    try { await api('/api/client-links/' + b4.dataset.del, { method: 'DELETE' }); await reload('已撤销链接'); }
+    catch (e) { toast(e.message); }
+  }));
 }
 
 /* ============================================================
@@ -1527,29 +1672,199 @@ function mLine(label, id) {
 }
 
 /* ============================================================
-   11. 营销日历
+   11. 营销日历（农历 + 节日 + 电商大促 + 自己的纪念日）
    ============================================================ */
-function renderCalendar(view) {
-  view.appendChild(pageHead('营销日历', '节日、纪念日、电商大促节点，带农历'));
-  const c = el('div', 'card');
-  const d = new Date();
-  const week = ['日', '一', '二', '三', '四', '五', '六'];
-  let cells = '';
-  const first = new Date(d.getFullYear(), d.getMonth(), 1);
-  const startPad = first.getDay();
-  const daysIn = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-  for (let i = 0; i < startPad; i++) cells += '<div></div>';
-  for (let i = 1; i <= daysIn; i++) {
-    const isToday = i === d.getDate();
-    cells += '<div style="aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:13px;' +
-      (isToday ? 'background:#3370ff;color:#fff;font-weight:600' : 'color:#4e5969') + '">' + i + '</div>';
+const LUNAR_INFO = [
+  0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,
+  0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977,
+  0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970,
+  0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60, 0x186e3, 0x092e0, 0x1c8d7, 0x0c950,
+  0x0d4a0, 0x1d8a6, 0x0b550, 0x056a0, 0x1a5b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0b557,
+  0x06ca0, 0x0b550, 0x15355, 0x04da0, 0x0a5b0, 0x14573, 0x052b0, 0x0a9a8, 0x0e950, 0x06aa0,
+  0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05260, 0x0f263, 0x0d950, 0x05b57, 0x056a0,
+  0x096d0, 0x04dd5, 0x04ad0, 0x0a4d0, 0x0d4d4, 0x0d250, 0x0d558, 0x0b540, 0x0b6a0, 0x195a6,
+  0x095b0, 0x049b0, 0x0a974, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0af46, 0x0ab60, 0x09570,
+  0x04af5, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06b58, 0x055c0, 0x0ab60, 0x096d5, 0x092e0,
+  0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5,
+  0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930,
+  0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530,
+  0x05aa0, 0x076a3, 0x096d0, 0x04afb, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45,
+  0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0,
+  0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06b20, 0x1a6c4, 0x0aae0,
+  0x092e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4,
+  0x052d0, 0x0a9b8, 0x0a950, 0x0b4a0, 0x0b6a6, 0x0ad50, 0x055a0, 0x0aba4, 0x0a5b0, 0x052b0,
+  0x0b273, 0x06930, 0x07337, 0x06aa0, 0x0ad50, 0x14b55, 0x04b60, 0x0a570, 0x054e4, 0x0d160,
+  0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a2d0, 0x0d150, 0x0f252,
+  0x0d520
+];
+const LUNAR_MONTH = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
+const LUNAR_DAY = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+  '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+  '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+
+function lYearDays(y) { let i, sum = 348; for (i = 0x8000; i > 0x8; i >>= 1) sum += (LUNAR_INFO[y - 1900] & i) ? 1 : 0; return sum + leapDays(y); }
+function leapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+function leapDays(y) { if (leapMonth(y)) return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29; return 0; }
+function lunarMonthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+function solar2lunar(y, m, d) {
+  if (y < 1900 || y > 2100) return null;
+  const base = new Date(1900, 0, 31);
+  let offset = Math.floor((new Date(y, m - 1, d) - base) / 86400000);
+  let i, temp = 0, leap = 0;
+  for (i = 1900; i < 2101 && offset > 0; i++) { temp = lYearDays(i); offset -= temp; }
+  if (offset < 0) { offset += temp; i--; }
+  const year = i;
+  leap = leapMonth(i);
+  let isLeap = false;
+  for (i = 1; i < 13 && offset > 0; i++) {
+    if (leap > 0 && i === (leap + 1) && !isLeap) { --i; isLeap = true; temp = leapDays(year); }
+    else { temp = lunarMonthDays(year, i); }
+    if (isLeap && i === (leap + 1)) isLeap = false;
+    offset -= temp;
   }
-  c.innerHTML = '<div class="card-h"><h3>' + d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月</h3><span class="hint">B5 接入农历与节日</span></div>' +
-    '<div class="card-b"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px;text-align:center;font-size:11px;color:#a9aeb8">' +
-    week.map(w => '<div>' + w + '</div>').join('') + '</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">' + cells + '</div>' +
-    '<div class="dashed" style="margin-top:14px">B5 将加上：农历日期、传统节日、电商大促（618/双11/年货节）、你自定义的纪念日，并支持提前提醒</div></div>';
-  view.appendChild(c);
+  if (offset === 0 && leap > 0 && i === leap + 1) { if (isLeap) isLeap = false; else { isLeap = true; --i; } }
+  if (offset < 0) { offset += temp; --i; }
+  return { lYear: year, lMonth: i, lDay: offset + 1, isLeap };
+}
+function lunarLabel(l) {
+  if (!l) return '';
+  if (l.lDay === 1) return (l.isLeap ? '闰' : '') + LUNAR_MONTH[l.lMonth - 1] + '月';
+  return LUNAR_DAY[l.lDay - 1];
+}
+const SOLAR_FEST = {
+  '1-1': '元旦', '2-14': '情人节', '3-8': '妇女节 / 女王节', '3-12': '植树节', '4-1': '愚人节',
+  '5-1': '劳动节', '5-4': '青年节', '5-20': '520', '6-1': '儿童节', '6-18': '618 大促',
+  '7-1': '建党节', '8-1': '建军节', '9-9': '99 划算节', '9-10': '教师节',
+  '10-1': '国庆节', '11-11': '双 11', '12-12': '双 12', '12-24': '平安夜', '12-25': '圣诞节', '12-31': '跨年'
+};
+const LUNAR_FEST = {
+  '1-1': '春节', '1-15': '元宵节', '2-2': '龙抬头', '5-5': '端午节', '7-7': '七夕',
+  '7-15': '中元节', '8-15': '中秋节', '9-9': '重阳节', '12-8': '腊八节', '12-23': '小年'
+};
+const BIG_PROMO = { '6-18': 1, '11-11': 1, '12-12': 1, '1-1': 0, '3-8': 0, '9-9': 0, '5-20': 0 };
+const ANNIV_KEY = 'wb_anniv';
+function getAnniv() { try { return JSON.parse(localStorage.getItem(ANNIV_KEY) || '[]'); } catch (e) { return []; } }
+function setAnniv(v) { localStorage.setItem(ANNIV_KEY, JSON.stringify(v)); }
+function weekFest(y, m, d) {
+  const dt = new Date(y, m - 1, d);
+  const wd = dt.getDay();
+  if (m === 5 && wd === 0 && d >= 8 && d <= 14) return '母亲节';
+  if (m === 6 && wd === 0 && d >= 15 && d <= 21) return '父亲节';
+  if (m === 11 && wd === 4 && d >= 22 && d <= 28) return '感恩节';
+  return '';
+}
+function festivalsOf(y, m, d) {
+  const out = [];
+  const sf = SOLAR_FEST[m + '-' + d]; if (sf) out.push({ name: sf, big: !!BIG_PROMO[m + '-' + d] });
+  const wf = weekFest(y, m, d); if (wf) out.push({ name: wf, big: false });
+  const l = solar2lunar(y, m, d);
+  if (l) {
+    const lf = LUNAR_FEST[l.lMonth + '-' + l.lDay];
+    if (lf) out.push({ name: lf, big: false, lunar: true });
+    if (l.lMonth === 12 && l.lDay === lunarMonthDays(l.lYear, 12)) out.push({ name: '除夕', big: false, lunar: true });
+  }
+  const key = y + '-' + pad(m) + '-' + pad(d);
+  getAnniv().filter(a => a.date === key).forEach(a => out.push({ name: a.name, big: false, mine: true }));
+  return out;
+}
+
+function renderCalendar(view) {
+  view.appendChild(pageHead('营销日历', '农历、传统节日、电商大促，加上你自己的纪念日',
+    '<button class="btn btn-ghost btn-sm" id="calToday">回到今天</button>'));
+
+  const today = new Date();
+  const st = { y: today.getFullYear(), m: today.getMonth() + 1 };
+
+  const cols = el('div', 'cols');
+  const leftCard = el('div', 'card');
+  const rightWrap = el('div');
+  cols.appendChild(leftCard); cols.appendChild(rightWrap);
+  view.appendChild(cols);
+
+  const drawLeft = () => {
+    const week = ['日', '一', '二', '三', '四', '五', '六'];
+    const first = new Date(st.y, st.m - 1, 1);
+    const startPad = first.getDay();
+    const daysIn = new Date(st.y, st.m, 0).getDate();
+    let cells = week.map(w => '<div class="cal-wk">' + w + '</div>').join('');
+    for (let i = 0; i < startPad; i++) cells += '<div></div>';
+    for (let i = 1; i <= daysIn; i++) {
+      const isToday = st.y === today.getFullYear() && st.m === today.getMonth() + 1 && i === today.getDate();
+      const fs = festivalsOf(st.y, st.m, i);
+      const l = solar2lunar(st.y, st.m, i);
+      const wd = new Date(st.y, st.m - 1, i).getDay();
+      const festHtml = fs.slice(0, 2).map(f => '<span class="cal-f' + (f.big ? ' big' : '') + (f.mine ? ' mine' : '') + '">' + esc(f.name) + '</span>').join('');
+      cells += '<div class="cal-c' + (isToday ? ' today' : '') + (wd === 0 || wd === 6 ? ' rest' : '') + '" title="' + esc(st.y + '-' + pad(st.m) + '-' + pad(i) + ' ' + ((l ? '农历' + LUNAR_MONTH[l.lMonth - 1] + '月' + LUNAR_DAY[l.lDay - 1] : ''))) + '">' +
+        '<div class="cal-d">' + i + '</div>' +
+        '<div class="cal-l">' + esc(lunarLabel(l)) + '</div>' + festHtml + '</div>';
+    }
+    leftCard.innerHTML = '<div class="cal-h">' +
+      '<div style="display:flex;align-items:center;gap:8px"><button class="btn btn-ghost btn-xs" id="calPrev">‹ 上月</button>' +
+      '<b style="font-size:15px">' + st.y + ' 年 ' + st.m + ' 月</b>' +
+      '<button class="btn btn-ghost btn-xs" id="calNext">下月 ›</button></div>' +
+      '<span class="hint" id="calLunar">' + (function () { const l = solar2lunar(today.getFullYear(), today.getMonth() + 1, today.getDate()); return l ? ('今天 农历' + LUNAR_MONTH[l.lMonth - 1] + '月' + LUNAR_DAY[l.lDay - 1]) : ''; })() + '</span>' +
+      '</div><div class="cal-w">' + cells + '</div>';
+    $('#calPrev', leftCard).onclick = () => { st.m--; if (st.m < 1) { st.m = 12; st.y--; } drawLeft(); drawRight(); };
+    $('#calNext', leftCard).onclick = () => { st.m++; if (st.m > 12) { st.m = 1; st.y++; } drawLeft(); drawRight(); };
+  };
+
+  const drawRight = () => {
+    const daysIn = new Date(st.y, st.m, 0).getDate();
+    const items = [];
+    for (let i = 1; i <= daysIn; i++) {
+      const fs = festivalsOf(st.y, st.m, i);
+      fs.forEach(f => items.push({ d: i, name: f.name, big: f.big, mine: f.mine }));
+    }
+    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+    const lines = items.map(it => {
+      const dt = new Date(st.y, st.m - 1, it.d);
+      const diff = Math.round((dt - todayStart) / 86400000);
+      const when = diff === 0 ? '就是今天' : diff > 0 ? ('还有 ' + diff + ' 天') : (diff + ' 天前');
+      return { ...it, diff, when };
+    }).sort((a, b) => a.diff - b.diff);
+
+    rightWrap.innerHTML =
+      '<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>本月节点</h3><span class="hint">' + (lines.length ? lines.length + ' 个' : '暂无') + '</span></div>' +
+      '<div class="card-b"><div class="ev-list">' +
+      (lines.length ? lines.map(it =>
+        '<div class="ev"><span class="ev-d">' + st.m + '/' + it.d + '</span>' +
+        '<span class="ev-n">' + esc(it.name) + (it.big ? '<i class="tag-big">大促</i>' : '') + (it.mine ? '<i class="tag-mine">我的</i>' : '') + '</span>' +
+        '<span class="ev-w' + (it.diff === 0 ? ' on' : (it.diff < 0 ? ' past' : '')) + '">' + esc(it.when) + '</span></div>').join('')
+        : '<div class="empty" style="padding:16px 0">本月没有节日节点</div>') +
+      '</div></div></div>' +
+      '<div class="card"><div class="card-h"><h3>我的纪念日</h3><span class="hint">只存在这台电脑上</span></div><div class="card-b">' +
+      '<div class="cal-add"><input id="anName" placeholder="名称，如 结婚纪念日" /><input id="anDate" type="date" /><button class="btn btn-primary btn-xs" id="anAdd">添加</button></div>' +
+      '<div class="ev-list" id="anList"></div></div></div>';
+
+    const paintA = () => {
+      const box = $('#anList', rightWrap); const list = getAnniv();
+      if (!list.length) { box.innerHTML = '<div class="empty" style="padding:14px 0">还没有，加一个试试（到期会出现在日历上）</div>'; return; }
+      box.innerHTML = list.map((a, i) => {
+        const dt = new Date(a.date + 'T00:00:00');
+        const diff = Math.round((dt - todayStart) / 86400000);
+        const md = a.date.slice(5).replace('-', '/');
+        return '<div class="ev"><span class="ev-d">' + md + '</span><span class="ev-n">' + esc(a.name) + '<i class="tag-mine">我的</i></span>' +
+          '<span class="ev-w' + (diff === 0 ? ' on' : '') + '">' + (diff >= 0 ? '还有 ' + diff + ' 天' : diff + ' 天前') + '</span>' +
+          '<button class="btn btn-ghost btn-xs" data-an="' + i + '">删</button></div>';
+      }).join('');
+      $$('[data-an]', box).forEach(b => b.onclick = () => {
+        const v = getAnniv(); v.splice(Number(b.dataset.an), 1); setAnniv(v); paintA(); drawLeft(); toast('已删除');
+      });
+    };
+    $('#anAdd', rightWrap).onclick = () => {
+      const n = $('#anName', rightWrap).value.trim(), d = $('#anDate', rightWrap).value;
+      if (!n || !d) return toast('名称和日期都要填');
+      const v = getAnniv(); v.push({ name: n, date: d }); setAnniv(v);
+      $('#anName', rightWrap).value = ''; $('#anDate', rightWrap).value = '';
+      paintA(); drawLeft(); toast('已加入日历');
+    };
+    paintA();
+  };
+
+  drawLeft(); drawRight();
+  const t2 = $('#calToday', view); if (t2) t2.onclick = () => {
+    st.y = today.getFullYear(); st.m = today.getMonth() + 1; drawLeft(); drawRight();
+  };
 }
 
 /* ============================================================
@@ -1595,17 +1910,150 @@ function renderLinks(view) {
 }
 
 /* ============================================================
-   13. 文章编辑器（B5）
+   13. 文章编辑器
    ============================================================ */
+const DRAFT_KEY = 'wb_draft';
+function getDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { return null; } }
+function saveDraft(d) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {} }
+function countWords(text) {
+  const s = String(text || '').replace(/\s+/g, '');
+  return s.length;
+}
+
 function renderEditor(view) {
-  view.appendChild(pageHead('文章编辑器', '公众号 / 知乎 / 百家号 排版与草稿'));
-  const b = el('div', 'build');
-  b.innerHTML =
-    '<div class="build-card"><div class="top"><h3>编辑器能力</h3><span class="badge">B5 上线</span></div>' +
-    '<ul><li>富文本编辑：标题、加粗、引用、列表、分割线</li><li>一键转公众号样式（重点用加粗替换 ** 符号）</li><li>字数统计、去 AI 味检查清单</li><li>草稿本地保存，可直接复制到平台后台</li></ul></div>' +
-    '<div class="build-card"><div class="top"><h3>为什么放这里</h3><span class="badge">说明</span></div>' +
-    '<ul><li>你的日更流程是采集 → 写作 → 改写 → 发布</li><li>中间两步放在工作台里，少开窗口</li><li>写完直接进内容排期，状态自动变「待审」</li></ul></div>';
-  view.appendChild(b);
+  view.appendChild(pageHead('文章编辑器', '写正文、排版、一键复制到公众号后台，随时存进内容排期'));
+
+  const draft = getDraft() || { title: '', html: '', platform: '公众号', at: 0 };
+
+  const c = el('div', 'card');
+  c.innerHTML =
+    '<div class="card-b" style="padding-bottom:0">' +
+    '<div class="ed-top">' +
+    '<input id="edTitle" class="ed-title" placeholder="标题写这里，例如：中小商家最怕的 5 个罚款坑" value="' + esc(draft.title || '') + '" />' +
+    '<select id="edPlat" class="select" style="max-width:150px">' +
+    PLAN_PLATFORMS.map(p => '<option' + (p === draft.platform ? ' selected' : '') + '>' + esc(p) + '</option>').join('') +
+    '</select></div>' +
+    '<div class="ed-toolbar" id="edBar">' +
+    [['h2', '大标题'], ['h3', '小标题'], ['b', '加粗'], ['i', '斜体'], ['u', '下划线'],
+     ['ul', '• 列表'], ['ol', '1. 列表'], ['quote', '引用'], ['hr', '分割线'], ['clear', '清格式']]
+      .map(x => '<button class="ed-btn" data-cmd="' + x[0] + '">' + x[1] + '</button>').join('') +
+    '<span class="ed-sep"></span>' +
+    '<button class="ed-btn" id="edFix">转公众号格式</button>' +
+    '<button class="ed-btn" id="edCopy">复制正文</button>' +
+    '</div>' +
+    '<div class="ed-area" id="edArea" contenteditable="true" data-ph="在这里写正文。工具栏的「转公众号格式」会把 **重点** 自动换成加粗，并整理空行。">' + (draft.html || '') + '</div>' +
+    '</div>' +
+    '<div class="ed-foot"><span id="edCount">0 字</span><span id="edSaveState" class="ed-state">草稿会存在这台电脑上</span>' +
+    '<span style="flex:1"></span>' +
+    '<button class="btn btn-ghost btn-sm" id="edClear">清空</button>' +
+    '<button class="btn btn-ghost btn-sm" id="edSave">保存草稿</button>' +
+    '<button class="btn btn-primary btn-sm" id="edToPlan">存进内容排期</button></div>';
+  view.appendChild(c);
+
+  const area = $('#edArea', c);
+  const titleInput = $('#edTitle', c);
+  const platSel = $('#edPlat', c);
+  const cnt = $('#edCount', c);
+  const stateEl = $('#edSaveState', c);
+
+  const refreshCount = () => { cnt.textContent = countWords(area.innerText) + ' 字'; };
+  let timer = null;
+  const autosave = () => {
+    clearTimeout(timer);
+    stateEl.textContent = '正在保存…';
+    timer = setTimeout(() => {
+      saveDraft({ title: titleInput.value, html: area.innerHTML, platform: platSel.value, at: Date.now() });
+      stateEl.textContent = '已自动保存 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+    }, 700);
+  };
+  area.addEventListener('input', () => { refreshCount(); autosave(); });
+  titleInput.addEventListener('input', autosave);
+  platSel.addEventListener('change', autosave);
+  refreshCount();
+  if (draft.at) stateEl.textContent = '上次保存 ' + fmtTime(draft.at);
+
+  $('#edBar', c).querySelectorAll('[data-cmd]').forEach(btn => {
+    btn.onmousedown = (e) => e.preventDefault();
+    btn.onclick = () => {
+      const k = btn.dataset.cmd;
+      area.focus();
+      if (k === 'h2') document.execCommand('formatBlock', false, 'h2');
+      else if (k === 'h3') document.execCommand('formatBlock', false, 'h3');
+      else if (k === 'quote') document.execCommand('formatBlock', false, 'blockquote');
+      else if (k === 'b') document.execCommand('bold');
+      else if (k === 'i') document.execCommand('italic');
+      else if (k === 'u') document.execCommand('underline');
+      else if (k === 'ul') document.execCommand('insertUnorderedList');
+      else if (k === 'ol') document.execCommand('insertOrderedList');
+      else if (k === 'hr') document.execCommand('insertHorizontalRule');
+      else if (k === 'clear') document.execCommand('removeFormat');
+      refreshCount(); autosave();
+    };
+  });
+
+  $('#edFix', c).onclick = () => {
+    let html = area.innerHTML;
+    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/^([^<>\n]{0,30})\*\*([^*]+)\*\*/g, '$1<strong>$2</strong>');
+    html = html.replace(/<div><br\s*\/?><\/div>/g, '<p><br></p>');
+    html = html.replace(/<div>/g, '<p>').replace(/<\/div>/g, '</p>');
+    html = html.replace(/(<p><br><\/p>){3,}/g, '<p><br></p><p><br></p>');
+    area.innerHTML = html;
+    refreshCount(); autosave();
+    toast('已转成公众号格式');
+  };
+
+  const htmlForCopy = () => {
+    let html = area.innerHTML;
+    if (!html.trim()) html = '<p>' + esc(area.innerText) + '</p>';
+    return html;
+  };
+  $('#edCopy', c).onclick = async () => {
+    try {
+      const html = htmlForCopy();
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([area.innerText], { type: 'text/plain' })
+        })]);
+      } else {
+        await navigator.clipboard.writeText(area.innerText);
+      }
+      toast('正文已复制，去公众号后台粘贴');
+    } catch (e) {
+      try { await navigator.clipboard.writeText(area.innerText); toast('已复制纯文本'); }
+      catch (e2) { toast('复制失败，请手动全选复制'); }
+    }
+  };
+
+  $('#edSave', c).onclick = () => {
+    saveDraft({ title: titleInput.value, html: area.innerHTML, platform: platSel.value, at: Date.now() });
+    stateEl.textContent = '已保存 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+    toast('草稿已保存');
+  };
+
+  $('#edClear', c).onclick = (e) => armConfirm(e.currentTarget, '确认清空？', () => {
+    area.innerHTML = ''; titleInput.value = '';
+    saveDraft({ title: '', html: '', platform: platSel.value, at: Date.now() });
+    refreshCount(); stateEl.textContent = '已清空';
+  });
+
+  $('#edToPlan', c).onclick = async () => {
+    const title = titleInput.value.trim();
+    if (!title) return toast('先写个标题');
+    if (!area.innerText.trim()) return toast('正文还是空的');
+    try {
+      await api('/api/content', {
+        method: 'POST',
+        body: {
+          title, platform: platSel.value, source: '编辑器直写', owner_name: (S.user && S.user.display_name) || '',
+          write_status: '已完稿', review_status: '待审', note: area.innerText.slice(0, 200)
+        }
+      });
+      saveDraft({ title: '', html: '', platform: platSel.value, at: Date.now() });
+      await reload('已存进内容排期，状态为「已完稿 / 待审」');
+    } catch (e) { toast(e.message); }
+  };
 }
 
 /* ============================================================
