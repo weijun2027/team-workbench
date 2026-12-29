@@ -330,6 +330,73 @@ a{color:var(--brand);text-decoration:none}
   color:#fff;font-size:13px;padding:9px 16px;border-radius:8px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ============================================================
+   主页画风增强 + 立体按钮
+   ============================================================ */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+.rise{animation:rise .46s cubic-bezier(.22,.61,.36,1) both}
+
+.main{background:
+  radial-gradient(1000px 460px at 6% -14%, #e9f0ff 0%, rgba(233,240,255,0) 62%),
+  radial-gradient(820px 400px at 102% -6%, #eef9ff 0%, rgba(238,249,255,0) 58%),
+  var(--bg)}
+.greet{padding-bottom:2px}
+.greet .hi{letter-spacing:.3px;background:linear-gradient(92deg,#1d2129 0%,#33499a 62%,#4c5bd4 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.greet .live{padding:3px 9px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+
+.kpi{position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,rgba(51,112,255,0),rgba(51,112,255,.55),rgba(125,92,255,.4),rgba(51,112,255,0));
+  opacity:0;transition:opacity .2s}
+.kpi:hover::after{opacity:1}
+.kpi .num{transition:transform .18s}
+.kpi:hover .num{transform:translateY(-1px)}
+.kpi.hero{background:linear-gradient(120deg,#3370ff 0%,#5b53ff 45%,#8a5cff 100%);
+  background-size:190% 190%;animation:heroShift 9s ease infinite}
+.kpi.hero::before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 70%);right:-46px;top:-64px}
+.kpi.hero::after{display:none}
+
+.feat{will-change:transform}
+.feat .tile{transition:transform .18s ease, box-shadow .18s ease}
+.feat:hover{box-shadow:0 14px 28px -14px var(--c),0 4px 10px rgba(29,33,41,.06)}
+.feat:hover .tile{transform:translateY(-1px) scale(1.08)}
+.feat::before{background:var(--c,#3370ff);background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 55%,#ffffff))}
+.feat .bdg{transition:.18s}
+.feat:hover .bdg{transform:translateY(-1px)}
+
+.cols .card.lift:hover{box-shadow:0 16px 34px -20px #3370ff,0 4px 12px rgba(29,33,41,.06)}
+.prow:hover{background:linear-gradient(90deg,#f5f9ff,#ffffff)}
+
+/* 立体网址按钮 */
+.ql-card .card-b{padding:16px}
+.qlinks{display:flex;flex-wrap:wrap;gap:13px 13px;align-items:center}
+.qbtn{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 17px;
+  border-radius:10px;color:#fff;font-size:13px;font-weight:500;letter-spacing:.2px;text-decoration:none;
+  background:linear-gradient(180deg,var(--c1),var(--c2));
+  box-shadow:0 5px 0 var(--cd),0 9px 16px -7px var(--c1),inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 -1px 0 rgba(0,0,0,.06);
+  transition:transform .12s ease,box-shadow .12s ease,filter .18s ease;
+  animation:pop .28s ease both}
+.qbtn:hover{transform:translateY(-2px);filter:brightness(1.05);
+  box-shadow:0 7px 0 var(--cd),0 16px 24px -10px var(--c1),inset 0 1px 0 rgba(255,255,255,.5)}
+.qbtn:active{transform:translateY(3px);
+  box-shadow:0 2px 0 var(--cd),0 4px 10px -6px var(--c1),inset 0 1px 0 rgba(255,255,255,.35)}
+.qbtn .ic{font-size:13px;line-height:1;opacity:.92}
+.qbtn .x{display:none;margin-left:2px;font-size:12px;opacity:.7;padding:0 1px}
+.qbtn:hover .x{display:inline-block}
+.qbtn .x:hover{opacity:1}
+.ql-add{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.ql-add input{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;outline:none;transition:.15s;min-width:120px}
+.ql-add input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(51,112,255,.1)}
+.ql-add input.n{flex:1 1 130px}
+.ql-add input.u{flex:2 1 220px}
+.ql-add .btn{height:34px}
+.ql-tip{font-size:11.5px;color:var(--text-4);margin-left:auto;align-self:center;white-space:nowrap}
+
 /* 中等宽度：KPI 换两行 */
 @media (max-width:1240px){
   .kpi-row{grid-template-columns:repeat(3,1fr)}
@@ -658,6 +725,84 @@ function renderDashboard(view) {
   right.appendChild(zoneCard('待收款', waitMoney, '没有待收款项目', '状态为「待付款」的项目会出现在这里'));
   cols.appendChild(left); cols.appendChild(right);
   view.appendChild(cols);
+
+  view.appendChild(quickLinksCard());
+
+  /* 入场动效：逐块浮现 */
+  g.classList.add('rise');
+  kpi.classList.add('rise'); kpi.style.animationDelay = '.05s';
+  fh.classList.add('rise'); fh.style.animationDelay = '.1s';
+  fg.classList.add('rise'); fg.style.animationDelay = '.14s';
+  cols.classList.add('rise'); cols.style.animationDelay = '.18s';
+}
+
+/* 常用网址：主页上的立体快捷按钮 */
+const QL_PALETTE = [
+  ['#5b8cff', '#3370ff', '#1d4ed8'],
+  ['#3ddc84', '#12b76a', '#0a8a4f'],
+  ['#ffb056', '#ff7d00', '#c95f00'],
+  ['#a98bff', '#7d5cff', '#5b3fd1'],
+  ['#4fe0dd', '#0fc6c2', '#0a9995'],
+  ['#ff8a8a', '#f5484c', '#c62f34'],
+  ['#ffd166', '#f0a30a', '#b87800'],
+  ['#8b9bff', '#5c6ac4', '#3f4a99'],
+  ['#7dd3fc', '#0ea5e9', '#0369a1'],
+  ['#c084fc', '#a855f7', '#7e22ce']
+];
+function quickLinksCard() {
+  const c = el('div', 'card lift ql-card');
+  const head = el('div', 'card-h');
+  head.innerHTML = '<h3>常用网址</h3><span class="hint">点一下直接打开 · 每加一个自动换颜色</span>' +
+    '<span class="more"><span data-manage>管理</span></span>';
+  head.querySelector('[data-manage]').onclick = () => go('links');
+  c.appendChild(head);
+
+  const body = el('div', 'card-b');
+  const box = el('div', 'qlinks');
+  const ls = getLinks();
+  if (!ls.length) {
+    box.innerHTML = '<div class="dashed" style="flex:1 1 100%">还没有网址，下面输入名称和网址添加，会生成一个立体按钮</div>';
+  } else {
+    ls.forEach((l, i) => {
+      const p = QL_PALETTE[i % QL_PALETTE.length];
+      const a = el('a', 'qbtn');
+      a.href = l.url; a.target = '_blank'; a.rel = 'noreferrer';
+      a.style.setProperty('--c1', p[0]); a.style.setProperty('--c2', p[1]); a.style.setProperty('--cd', p[2]);
+      a.style.animationDelay = (i * 40) + 'ms';
+      const host = l.url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      a.innerHTML = '<span class="ic">🔗</span><span>' + esc(l.name) + '</span>' +
+        '<span class="x" title="删除这个网址">✕</span>';
+      a.title = host;
+      a.querySelector('.x').onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        setLinks(getLinks().filter((x, j) => j !== i));
+        route(); toast('已删除「' + l.name + '」');
+      };
+      box.appendChild(a);
+    });
+  }
+  body.appendChild(box);
+
+  const add = el('div', 'ql-add');
+  add.innerHTML = '<input class="n" id="qName" placeholder="名称，如 抖音后台" />' +
+    '<input class="u" id="qUrl" placeholder="网址，如 douyin.com" />' +
+    '<button class="btn btn-primary btn-sm" id="qAdd">+ 添加按钮</button>' +
+    '<span class="ql-tip">保存在本机浏览器 · 和左侧「常用网址」同一份数据</span>';
+  body.appendChild(add);
+  add.querySelector('#qAdd').onclick = () => {
+    const n = add.querySelector('#qName').value.trim();
+    const u = add.querySelector('#qUrl').value.trim();
+    if (!n || !u) return toast('名称和网址都要填');
+    const url = /^https?:\/\//.test(u) ? u : 'https://' + u;
+    const v = getLinks(); v.push({ name: n, url }); setLinks(v);
+    route(); toast('已添加「' + n + '」');
+  };
+  add.querySelector('#qUrl').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') add.querySelector('#qAdd').click();
+  });
+
+  c.appendChild(body);
+  return c;
 }
 function kpiCard(label, num, unit, foot, tone, target) {
   return '<div class="kpi" data-go="' + (target || '') + '"><div class="lab">' + esc(label) + '</div>' +
