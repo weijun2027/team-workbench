@@ -638,7 +638,22 @@ function route() {
   /* 入场动效兜底：动画播完后立刻清掉动画属性，后台标签页也不会把位移帧冻结住 */
   setTimeout(function () {
     $$('.rise').forEach(function (n) { n.style.animation = 'none'; });
+    fitNums();
   }, 760);
+}
+
+/* 金额数字自适应：位数变多时自动缩字号，避免撑破卡片 */
+function fitNums() {
+  $$('.kpi .num, .fin-sum .num').forEach(function (n) {
+    n.style.fontSize = '';
+    var guard = 0;
+    while (n.scrollWidth > n.clientWidth + 1 && guard < 10) {
+      var fs = parseFloat(getComputedStyle(n).fontSize);
+      if (!(fs > 12)) break;
+      n.style.fontSize = (fs - 2) + 'px';
+      guard++;
+    }
+  });
 }
 
 /* 统一页头：标题 + 说明 + 返回主页 + 自定义按钮 */
