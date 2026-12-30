@@ -1095,13 +1095,16 @@ function progressCard(tasks) {
       '<input class="input name" id="qTitle" placeholder="加一条任务，例如 周五前交剪片" />' +
       '<input class="input" id="qOwner" placeholder="负责人" />' +
       '<select class="input" id="qStat">' + TASK_STATUS.map(s => '<option value="' + s + '"' + (s === '待沟通' ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
+      '<input class="input" type="date" id="qDue" title="截止日期（填今天就会出现在「今天要做什么」）" value="' + TODAY + '" style="flex:0 0 132px" />' +
       '<button class="btn btn-primary btn-sm" id="qSave">添加</button>';
     c.appendChild(add);
     const doSave = async () => {
       const title = $('#qTitle', add).value.trim();
       if (!title) return toast('先写任务名');
+      const body = { title, owner_name: $('#qOwner', add).value.trim(), status: $('#qStat', add).value };
+      if ($('#qDue', add).value) body.due_date = $('#qDue', add).value;
       try {
-        await api('/api/tasks', { method: 'POST', body: { title, owner_name: $('#qOwner', add).value.trim(), status: $('#qStat', add).value } });
+        await api('/api/tasks', { method: 'POST', body });
         await reload('任务已添加');
       } catch (e) { toast(e.message); }
     };
