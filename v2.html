@@ -757,7 +757,7 @@ async function api(path, opt = {}) {
 
 const S = { user: null, data: null };
 const UI = { customerId: null, taskId: null, mine: false, finId: null, finRange: 'month', finEditing: null, newCustomer: false, newTask: false, newFin: false,
-  newPlan: false, planId: null, planPlatform: '全部' };
+  newPlan: false, planId: null, planPlatform: '全部', newLedger: false };
 
 /* ============================================================
    1. 业务常量
@@ -825,6 +825,7 @@ const MODULES = [
   { key: 'dashboard', group: '工作台', label: '今日工作台', icon: '🏠', color: '#3370ff', crumb: '今日工作台', desc: '今天该干什么，一眼看清', render: renderDashboard },
   { key: 'tasks',     group: '工作台', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   desc: '发布任务、进度、交付状态', render: renderTasks },
   { key: 'bonus',     group: '工作台', label: '每日红包',   icon: '🎁', color: '#f5484c', crumb: '每日红包',   desc: '每天点 5 次，月底统一发放', render: renderBonus },
+  { key: 'ledger',    group: '工作台', label: '我的收支',   icon: '💴', color: '#00b42a', crumb: '我的收支',   desc: '自己的记账本，公司看不到别人', render: renderLedger },
   { key: 'links',     group: '工作台', label: '常用网址',   icon: '🔗', color: '#5b8cff', crumb: '常用网址', desc: '后台入口一键到达', render: renderLinks },
   { key: 'customers', group: '客户',   label: '客户档案',   icon: '👥', color: '#00b42a', crumb: '客户档案',   desc: '客户到哪一步、数据随时录', render: renderCustomers },
   { key: 'deliverables', group: '客户', label: '交付记录', icon: '📦', color: '#12b76a', crumb: '交付记录', desc: '按天记条数，客户页自动同步', render: renderDeliverables },
@@ -915,6 +916,89 @@ function pageHead(title, desc, buttons) {
 function taskList() { return (S.data && S.data.tasks) || []; }
 function custList() { return (S.data && S.data.customers) || []; }
 function finList() { return (S.data && S.data.finance) || []; }
+/* 个人记账本：每人一份，跟公司收支完全分开 */
+function ledgerList() { return (S.data && S.data.ledger) || []; }
+const LEDGER_CATS = {
+  in: ['工资', '红包', '接单', '其他'],
+  out: ['吃饭', '交通', '日用', '娱乐', '其他']
+};
+function renderLedger(view) {
+  view.appendChild(pageHead('我的收支', '这本账只有你自己看得到，花在哪、赚了多少，随手记一笔',
+    '<button class="btn btn-primary btn-sm" id="lgNew">+ 记一笔</button>'));
+
+  const list = ledgerList();
+  const mon = TODAY.slice(0, 7);
+  const mine = list.filter(r => String(r.entry_date || '').slice(0, 7) === mon);
+  const ins = mine.filter(r => r.kind === 'in').reduce((s, r) => s + Number(r.amount || 0), 0);
+  const outs = mine.filter(r => r.kind === 'out').reduce((s, r) => s + Number(r.amount || 0), 0);
+  const sum = el('div', 'fin-sum');
+  sum.innerHTML =
+    '<div class="s in"><div class="lab">本月收入</div><div class="num">' + money(ins) + '</div><div class="foot">' + mine.filter(r => r.kind === 'in').length + ' 笔进账</div></div>' +
+    '<div class="s out"><div class="lab">本月支出</div><div class="num">' + money(outs) + '</div><div class="foot">' + mine.filter(r => r.kind === 'out').length + ' 笔花销</div></div>' +
+    '<div class="s"><div class="lab">本月结余</div><div class="num">' + money(ins - outs) + '</div><div class="foot">收入 − 支出</div></div>';
+  view.appendChild(sum);
+
+  if (UI.newLedger) {
+    const c = el('div', 'card');
+    c.innerHTML = '<div class="card-h"><h3>记一笔</h3><span class="hint">金额必填，日期默认今天</span></div><div class="card-b">' +
+      '<div class="form-grid">' +
+      fgSelect('lgKind', '类型', [{ v: 'out', t: '支出' }, { v: 'in', t: '收入' }], 'out') +
+      fgInput('lgAmount', '金额（元）', 'number', '', '如 35.5', true) +
+      fgInput('lgDate', '日期', 'date', TODAY) +
+      fgSelect('lgCat', '类别', LEDGER_CATS.out.map(x => ({ v: x, t: x })), LEDGER_CATS.out[0]) +
+      fgInput('lgNote', '备注', 'text', '', '这笔钱花在哪 / 从哪来的') +
+      '</div>' +
+      '<div class="form-foot"><button class="btn btn-primary btn-sm" id="lgSave">保存</button>' +
+      '<button class="btn btn-ghost btn-sm" id="lgCancel">取消</button></div></div>';
+    view.appendChild(c);
+    const kind = $('#lgKind', c), cat = $('#lgCat', c);
+    kind.onchange = () => {
+      cat.innerHTML = LEDGER_CATS[kind.value === 'in' ? 'in' : 'out'].map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+    };
+    $('#lgCancel', c).onclick = () => { UI.newLedger = false; route(); };
+    $('#lgSave', c).onclick = async () => {
+      const amount = Number($('#lgAmount', c).value);
+      if (!(amount > 0)) return toast('金额要大于 0');
+      try {
+        await api('/api/ledger', {
+          method: 'POST',
+          body: { kind: kind.value, amount, category: cat.value, entry_date: $('#lgDate', c).value || TODAY, note: $('#lgNote', c).value.trim() }
+        });
+        UI.newLedger = false; await reload('已记账');
+      } catch (e) { toast(e.message); }
+    };
+  } else {
+    const b = view.querySelector('#lgNew');
+    if (b) b.onclick = () => { UI.newLedger = true; route(); };
+  }
+
+  const card = el('div', 'card');
+  card.innerHTML = '<div class="card-h"><h3>明细</h3><span class="hint">' + list.length + ' 笔 · 只在本账号可见</span></div>';
+  const box = el('div', 'list');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty"><span class="ico">💴</span>还没有记账' +
+      '<div class="sub">' + '点右上「记一笔」，收入花销都能记' + '</div></div>';
+  } else {
+    list.slice().sort((a, b) => String(b.entry_date || '').localeCompare(String(a.entry_date || ''))).slice(0, 200).forEach(r => {
+      const isIn = r.kind === 'in';
+      const row = el('div', 'row');
+      row.innerHTML = '<div class="main-t"><div class="t1">' + esc(r.category || (isIn ? '收入' : '支出')) +
+        (r.note ? ' <span style="color:#86909c;font-weight:400">· ' + esc(r.note) + '</span>' : '') + '</div>' +
+        '<div class="t2"><span>' + esc(String(r.entry_date || '').slice(5)) + '</span><span>' + (isIn ? '收入' : '支出') + '</span></div></div>' +
+        '<div class="tail"><b style="color:' + (isIn ? '#12b76a' : '#f5484c') + ';font-variant-numeric:tabular-nums">' +
+        (isIn ? '+' : '−') + money(r.amount) + '</b> <button class="btn btn-ghost btn-xs" data-del="' + r.id + '">删</button></div>';
+      row.querySelector('[data-del]').onclick = (e) => {
+        e.stopPropagation();
+        armConfirm(e.target, '确认删除这笔？', async () => {
+          try { await api('/api/ledger/' + r.id, { method: 'DELETE' }); await reload('已删除'); } catch (err) { toast(err.message); }
+        });
+      };
+      box.appendChild(row);
+    });
+  }
+  card.appendChild(box);
+  view.appendChild(card);
+}
 function logList() { return (S.data && S.data.task_logs) || []; }
 function activeTasks() { return taskList().filter(t => !DONE_STATUS.includes(t.status)); }
 function monthFin(rows) { return rows.filter(r => String(r.stat_date || '').startsWith(THIS_MONTH)); }
