@@ -211,9 +211,9 @@ function seriesList(d) {
     data: (d.cumulative || []).map(p => ({ date: p.date, v: p.total }))
   }];
   if (md.has_data) {
-    list.push({ name: '曝光', hint: '近 30 天，按录入日', color: '#3370ff', unit: '', data: days.map(x => ({ date: x.date, v: x.impressions })) });
-    list.push({ name: '点击', hint: '近 30 天，按录入日', color: '#0ba5a5', unit: '', data: days.map(x => ({ date: x.date, v: x.clicks })) });
+    list.push({ name: '曝光量', hint: '播放数 + 点击数，近 30 天', color: '#3370ff', unit: '', data: days.map(x => ({ date: x.date, v: (Number(x.views || 0) + Number(x.clicks || 0)) })) });
     list.push({ name: '线索', hint: '近 30 天，按录入日', color: '#12b76a', unit: '条', data: days.map(x => ({ date: x.date, v: x.leads })) });
+    list.push({ name: '已沟通', hint: '近 30 天，按录入日', color: '#0ba5a5', unit: '个', data: days.map(x => ({ date: x.date, v: x.talked })) });
     list.push({ name: '投流花费', hint: '近 30 天，按录入日', color: '#ff7d00', unit: '元', data: days.map(x => ({ date: x.date, v: x.spend })) });
     list.push({ name: '播放量', hint: '近 30 天，按录入日', color: '#7b5cff', unit: '', data: days.map(x => ({ date: x.date, v: x.views })) });
   }
@@ -247,9 +247,10 @@ function render(d) {
     <div class="badge"><span class="dot"></span>${hasToday ? '今天已交付 ' + todayItems + ' 条' : '数据更新至 ' + fmtTime(d.generated_at)}</div>
   </div>`;
 
+  const kTip = (v, im, o) => '视频 ' + num(v || 0) + ' · 图文 ' + num(im || 0) + (o ? ' · 未标 ' + num(o) : '');
   const kpis = `<div class="cards">
-    <div class="kpi blue"><div class="lab">本月交付</div><div class="num">${num(s.month_items)}<span>条</span></div><div class="tip">${today.getMonth() + 1} 月累计</div></div>
-    <div class="kpi purple"><div class="lab">累计交付</div><div class="num">${num(s.total_items)}<span>条</span></div><div class="tip">从 ${esc(s.first_date ? s.first_date.slice(5).replace('-', '/') : '—')} 开始</div></div>
+    <div class="kpi blue"><div class="lab">本月交付</div><div class="num">${num(s.month_items)}<span>条</span></div><div class="tip">${kTip(s.month_video, s.month_image, s.month_other)}</div></div>
+    <div class="kpi purple"><div class="lab">累计交付</div><div class="num">${num(s.total_items)}<span>条</span></div><div class="tip">${kTip(s.total_video, s.total_image, s.total_other)}</div></div>
     <div class="kpi green"><div class="lab">日均交付</div><div class="num">${s.avg_per_day || 0}<span>条</span></div><div class="tip">共 ${num(s.active_days)} 个交付日</div></div>
   </div>`;
 
@@ -271,19 +272,21 @@ function render(d) {
   let mediaHtml = '';
   if (md.has_data) {
     const m = md.month || {}, tot = md.total || {};
+    const expoM = Number(md.expo_month || 0), expoT = Number(md.expo_total || 0);
     mediaHtml += `<div class="cards cards-4" style="margin-bottom:14px">
       <div class="kpi orange"><div class="lab">本月投流花费</div><div class="num">${money(m.spend)}</div><div class="tip">累计 ${money(tot.spend)}</div></div>
-      <div class="kpi blue"><div class="lab">曝光</div><div class="num">${shortVal(m.impressions)}</div><div class="tip">累计 ${shortVal(tot.impressions)}</div></div>
-      <div class="kpi teal"><div class="lab">点击</div><div class="num">${shortVal(m.clicks)}</div><div class="tip">点击率 ${md.ctr}%</div></div>
+      <div class="kpi blue"><div class="lab">曝光量</div><div class="num">${shortVal(expoM)}</div><div class="tip">播放+点击 · 累计 ${shortVal(expoT)}</div></div>
       <div class="kpi green"><div class="lab">线索</div><div class="num">${num(m.leads)}<span>条</span></div><div class="tip">累计 ${num(tot.leads)} 条</div></div>
+      <div class="kpi teal"><div class="lab">已沟通</div><div class="num">${num(m.talked)}<span>个</span></div><div class="tip">累计 ${num(tot.talked)} 个</div></div>
     </div>`;
 
-    const widths = [100, 78, 58, 42];
+    const pct = v => (v == null ? '—' : v + '%');
+    const widths = [100, 78, 56, 38];
     const fv = [
-      { lab: '曝光', val: num(m.impressions) + ' 次', rate: '—' },
-      { lab: '点击', val: num(m.clicks) + ' 次', rate: '点击率 ' + md.ctr + '%' },
-      { lab: '线索', val: num(m.leads) + ' 条', rate: '线索率 ' + md.lead_rate + '%' },
-      { lab: '对接', val: num(m.contacts) + ' 个', rate: '对接率 ' + md.contact_rate + '%' }
+      { lab: '曝光量', val: num(expoM) + ' 次', rate: '播放+点击' },
+      { lab: '线索', val: num(m.leads) + ' 条', rate: '线索率 ' + pct(md.lead_rate) },
+      { lab: '已沟通', val: num(m.talked) + ' 个', rate: '沟通率 ' + pct(md.talk_rate) },
+      { lab: '对接', val: num(m.contacts) + ' 个', rate: '对接率 ' + pct(md.contact_rate) }
     ];
     mediaHtml += `<div class="card" style="margin-bottom:14px">
       <div class="ch"><h2>投放转化</h2><span class="hint">本月 · 右侧为上一级转化率</span></div>
@@ -294,13 +297,14 @@ function render(d) {
       <div class="meta">
         <span>发布 <b>${num(m.posts)}</b> 条<span class="sep">｜</span>累计 ${num(tot.posts)}</span>
         <span>播放 <b>${shortVal(m.views)}</b><span class="sep">｜</span>累计 ${shortVal(tot.views)}</span>
+        <span>点击 <b>${num(m.clicks)}</b> 次</span>
         <span>对接 <b>${num(m.contacts)}</b> 个<span class="sep">｜</span>累计 ${num(tot.contacts)}</span>
         <span>单条线索成本 <b>${md.cpl ? money(md.cpl) : '—'}</b></span>
       </div>
     </div>`;
 
     const pls = md.platforms || [];
-    if (pls.length > 1) {
+    if (pls.length > 0) {
       const pmax = Math.max(1, ...pls.map(p => Number(p.leads || 0)));
       mediaHtml += `<div class="card" style="margin-bottom:14px">
         <div class="ch"><h2>平台效果对比</h2><span class="hint">累计线索与花费</span></div>
@@ -325,7 +329,7 @@ function render(d) {
       ${recent.length ? `<ul class="tl">${recent.map(r => {
         const dt = new Date(r.date + 'T00:00:00');
         return `<li><div class="when">${fmtDate(r.date)}<br>${WD[dt.getDay()]}</div>
-          <div class="what"><div class="t">交付 <span class="pill">${num(r.items)} 条</span> ${esc(r.project || '')}</div>
+          <div class="what"><div class="t">${r.kind ? `<span class="pill" style="background:#f1ecff;color:#7b5cff">${esc(r.kind)}类</span> ` : ''}交付 <span class="pill">${num(r.items)} 条</span> ${esc(r.project || '')}</div>
           ${r.note ? `<div class="n">${esc(r.note)}</div>` : ''}</div></li>`;
       }).join('')}</ul>` : `<div class="empty">还没有交付记录</div>`}
     </details>
