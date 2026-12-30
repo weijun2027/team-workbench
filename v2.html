@@ -689,6 +689,8 @@ const TASK_STATUS = ['待沟通', '已报价', '待付款', '待素材', '制作
 const DONE_STATUS = ['已结款', '已归档'];
 const STATUS_TONE = { '待沟通': 'gray', '已报价': 'blue', '待付款': 'orange', '待素材': 'purple', '制作中': 'cyan', '待验收': 'blue', '已结款': 'green', '已归档': 'gray' };
 const CUSTOMER_TYPES = ['电商', '餐饮', '花店', '本地生活', '视频剪辑', '其他'];
+/* 数据录入用的平台清单（客户代运营实际在做的渠道） */
+const PLATFORMS = ['抖音', '视频号', '小红书', '快手', '公众号', '知乎', '百家号', '微博', 'B站', '美团/大众点评', '其他'];
 const CUST_STAGES = ['待沟通', '已报价', '待签约', '合作中', '制作中', '待收款', '已结款', '暂停', '已结束'];
 const CONTRACT_STATUS = ['未签', '洽谈中', '已签', '已续签', '已到期'];
 const FIN_CATEGORY = {
@@ -741,13 +743,13 @@ function fmtTime(t) {
    2. 导航配置
    ============================================================ */
 const MODULES = [
-  { key: 'dashboard', group: '工作区', label: '今日工作台', icon: '🏠', color: '#3370ff', crumb: '今日工作台', desc: '今天该干什么，一眼看清', render: renderDashboard },
-  { key: 'customers', group: '工作区', label: '客户档案',   icon: '👥', color: '#00b42a', crumb: '客户档案',   desc: '客户到哪一步、下一步做什么', render: renderCustomers },
-  { key: 'tasks',     group: '工作区', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   desc: '发布任务、进度、交付状态', render: renderTasks },
-  { key: 'finance',   group: '工作区', label: '收支记录',   icon: '💰', color: '#00b42a', crumb: '收支记录',   desc: '收入、支出与结余明细', render: renderFinance },
-  { key: 'content',   group: '工作区', label: '内容排期',   icon: '📅', color: '#7d5cff', crumb: '内容排期',   desc: '公众号/知乎/短视频排期', render: renderContent },
-  { key: 'deliverables', group: '工作区', label: '交付记录', icon: '📦', color: '#12b76a', crumb: '交付记录', desc: '按天记条数，客户页自动同步', render: renderDeliverables },
-  { key: 'board',     group: '工作区', label: '客户看板',   icon: '📊', color: '#0fc6c2', crumb: '客户看板',   desc: '给客户看的只读进度与数据', render: renderBoard },
+  { key: 'dashboard', group: '工作台', label: '今日工作台', icon: '🏠', color: '#3370ff', crumb: '今日工作台', desc: '今天该干什么，一眼看清', render: renderDashboard },
+  { key: 'tasks',     group: '工作台', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   desc: '发布任务、进度、交付状态', render: renderTasks },
+  { key: 'customers', group: '客户',   label: '客户档案',   icon: '👥', color: '#00b42a', crumb: '客户档案',   desc: '客户到哪一步、数据随时录', render: renderCustomers },
+  { key: 'deliverables', group: '客户', label: '交付记录', icon: '📦', color: '#12b76a', crumb: '交付记录', desc: '按天记条数，客户页自动同步', render: renderDeliverables },
+  { key: 'board',     group: '客户',   label: '客户看板',   icon: '📊', color: '#0fc6c2', crumb: '客户看板',   desc: '每个客户一条专属链接', render: renderBoard },
+  { key: 'finance',   group: '经营',   label: '收支记录',   icon: '💰', color: '#00b42a', crumb: '收支记录',   desc: '收入、支出与结余明细', render: renderFinance },
+  { key: 'content',   group: '经营',   label: '内容排期',   icon: '📅', color: '#7d5cff', crumb: '内容排期',   desc: '公众号/知乎/短视频排期', render: renderContent },
   { key: 'calc',      group: '工具',   label: '计算器',     icon: '🧮', color: '#3370ff', crumb: '工具 / 计算器', desc: '四则运算 + 投放指标速算', render: renderCalc },
   { key: 'calendar',  group: '工具',   label: '营销日历',   icon: '🗓', color: '#ff7d00', crumb: '工具 / 营销日历', desc: '农历节日与电商大促', render: renderCalendar },
   { key: 'links',     group: '工具',   label: '常用网址',   icon: '🔗', color: '#86909c', crumb: '工具 / 常用网址', desc: '后台入口一键到达', render: renderLinks },
@@ -1662,6 +1664,7 @@ function customerDetail(cu) {
     fgInput('cuProject', '当前合作项目', 'text', cu.project, '') +
     fgSelect('cuStage', '当前阶段', CUST_STAGES.map(x => ({ v: x, t: x })), cu.stage && CUST_STAGES.includes(cu.stage) ? cu.stage : '待沟通') +
     fgInput('cuQuote', '报价金额（元/期）', 'number', cu.quote_amount != null ? cu.quote_amount : '', '') +
+    (isAdmin() ? fgInput('cuPrice', '交付单价（元/条）', 'number', cu.unit_price != null ? cu.unit_price : '', '录交付时自动带出') : '') +
     fgSelect('cuContract', '合同状态', CONTRACT_STATUS.map(x => ({ v: x, t: x })), cu.contract_status && CONTRACT_STATUS.includes(cu.contract_status) ? cu.contract_status : '未签') +
     fgInput('cuFollow', '下次跟进', 'date', cu.next_follow ? String(cu.next_follow).slice(0, 10) : '') +
     fgText('cuNote', '备注 / 需求 / 沟通要点', cu.note, '', 'span3') +
@@ -1677,6 +1680,7 @@ function customerDetail(cu) {
       ctype: $('#cuType', body).value,
       project: $('#cuProject', body).value.trim(), stage: $('#cuStage', body).value,
       quote_amount: Number($('#cuQuote', body).value) || null,
+      ...(isAdmin() && $('#cuPrice', body) ? { unit_price: $('#cuPrice', body).value === '' ? null : Number($('#cuPrice', body).value) } : {}),
       contract_status: $('#cuContract', body).value,
       next_follow: $('#cuFollow', body).value || null,
       note: $('#cuNote', body).value.trim()
@@ -1698,6 +1702,85 @@ function customerDetail(cu) {
       await navigator.clipboard.writeText(url).catch(() => {});
       toast('客户专属页链接已复制，可直接发给客户');
       await reload();
+    } catch (e) { toast(e.message); }
+  };
+
+  /* 数据录入：交付条数 + 各平台发布 / 播放 / 线索 / 对接 / 投流 */
+  const mform = el('div', 'card-b');
+  const adm = isAdmin();
+  mform.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap">' +
+    '<b style="font-size:13px">数据录入</b>' +
+    '<span class="hint">按天录一行，空着的项不用填；填了交付条数会同时写进「交付记录」</span></div>' +
+    '<div class="form-grid">' +
+    fgInput('mtDate', '日期', 'date', TODAY) +
+    fgSelect('mtPlat', '平台', PLATFORMS.map(x => ({ v: x, t: x })), PLATFORMS[0]) +
+    fgInput('mtItems', '交付条数', 'number', '', '今天交了几条') +
+    fgInput('mtPosts', '发布条数', 'number', '', '发了几条作品') +
+    fgInput('mtViews', '播放量', 'number', '', '如 12000') +
+    fgInput('mtLeads', '线索量', 'number', '', '如 8') +
+    fgInput('mtContacts', '对接量', 'number', '', '私信/电话对接几个') +
+    fgInput('mtSpend', '投流花费（元）', 'number', '', '如 300') +
+    fgInput('mtImp', '曝光', 'number', '', '如 50000') +
+    fgInput('mtClicks', '点击', 'number', '', '如 800') +
+    (adm ? fgInput('mtPrice', '单价（元/条，可空）', 'number', cu.unit_price != null ? cu.unit_price : '', '') : '') +
+    fgInput('mtNote', '备注', 'text', '', '这批是什么内容') +
+    '</div>' +
+    '<div class="form-foot"><button class="btn btn-primary btn-sm" id="mtSave">保存这条数据</button>' +
+    '<span class="tip">' + (adm ? '保存即计入客户专属页' : '交付条数等管理员确认后计入，其余数据即时生效') + '</span></div>' +
+    '<div class="ev-list" id="mtList" style="margin-top:12px"></div>';
+  wrap.appendChild(mform);
+
+  const paintMetrics = () => {
+    const box = $('#mtList', mform);
+    const list = ((S.data && S.data.metrics) || []).filter(m => m.customer_id === cu.id)
+      .slice().sort((a, b) => String(b.stat_date || '').localeCompare(String(a.stat_date || '')));
+    if (!list.length) { box.innerHTML = '<div class="dashed">还没有录入数据，上面填一行保存</div>'; return; }
+    box.innerHTML = list.slice(0, 12).map(m => {
+      const bits = [
+        Number(m.items) ? '交付 ' + m.items + ' 条' : '',
+        Number(m.posts) ? '发布 ' + m.posts : '',
+        Number(m.views) ? '播放 ' + Number(m.views).toLocaleString('zh-CN') : '',
+        Number(m.leads) ? '线索 ' + m.leads : '',
+        Number(m.contacts) ? '对接 ' + m.contacts : '',
+        Number(m.spend) ? '花费 ' + money(m.spend) : '',
+        Number(m.impressions) ? '曝光 ' + Number(m.impressions).toLocaleString('zh-CN') : '',
+        Number(m.clicks) ? '点击 ' + m.clicks : '',
+        m.note ? esc(m.note) : ''
+      ].filter(Boolean).join(' · ');
+      return '<div class="ev" style="align-items:flex-start;flex-wrap:wrap">' +
+        '<span class="ev-d" style="flex:0 0 82px">' + esc(String(m.stat_date || '').slice(5, 10)) + '</span>' +
+        '<span class="ev-n" style="white-space:normal;line-height:1.6"><b>' + esc(m.platform || '未标平台') + '</b> ' + bits +
+        (m.created_by_name ? '<span style="color:var(--text-4)">（' + esc(m.created_by_name) + '）</span>' : '') + '</span>' +
+        '<button class="btn btn-ghost btn-xs" data-mtdel="' + m.id + '">删</button></div>';
+    }).join('');
+    $$('[data-mtdel]', box).forEach(b => armConfirm(b, '确认删除？', async () => {
+      try { await api('/api/metrics/' + b.dataset.mtdel, { method: 'DELETE' }); await reload('已删除'); }
+      catch (e) { toast(e.message); }
+    }));
+  };
+  paintMetrics();
+  $('#mtSave', mform).onclick = async () => {
+    const n = id => Number($('#' + id, mform).value || 0);
+    const body = {
+      customer_id: cu.id, customer_name: cu.name,
+      stat_date: $('#mtDate', mform).value || TODAY,
+      platform: $('#mtPlat', mform).value,
+      posts: n('mtPosts'), views: n('mtViews'), leads: n('mtLeads'), contacts: n('mtContacts'),
+      spend: n('mtSpend'), impressions: n('mtImp'), clicks: n('mtClicks'),
+      items: n('mtItems'), project: cu.project || '',
+      note: $('#mtNote', mform).value.trim()
+    };
+    if (adm && $('#mtPrice', mform)) {
+      const p = $('#mtPrice', mform).value;
+      body.unit_price = p === '' ? null : Number(p);
+    }
+    if (!body.items && !body.posts && !body.views && !body.leads && !body.contacts && !body.spend && !body.impressions && !body.clicks) {
+      return toast('至少填一个数字再保存');
+    }
+    try {
+      await api('/api/metrics', { method: 'POST', body });
+      await reload(adm ? '已保存，客户页同步' : '已提交，等管理员确认');
     } catch (e) { toast(e.message); }
   };
 
@@ -2121,12 +2204,10 @@ function renderBoard(view) {
         (cu && cu.company ? '<span style="color:var(--text-3);font-weight:400"> · ' + esc(cu.company) + '</span>' : '') + '</div>' +
         '<div class="t2"><span>' + (cu ? esc(cu.stage || '未标注阶段') : '客户已删除') + '</span>' +
         '<span>本月投放 ' + money(cuSpend) + '</span>' +
-        '<span>' + (l.show_amount ? '客户可见金额' : '客户不显示金额') + '</span>' +
         '<span>' + (l.last_viewed_at ? '客户上次查看 ' + fmtTime(l.last_viewed_at) : '客户还没打开过') + '</span></div></div>' +
         '<div class="tail">' + (l.is_active ? pill('有效', 'green') : pill('已停用', 'gray')) +
         '<button class="btn btn-ghost btn-xs" data-copy="' + esc(url) + '">复制</button>' +
         '<a class="btn btn-ghost btn-xs" href="' + esc(url) + '" target="_blank" rel="noreferrer">打开</a>' +
-        (isAdmin() ? '<button class="btn btn-ghost btn-xs" data-amount="' + l.id + '" data-on="' + (l.show_amount ? '1' : '') + '">' + (l.show_amount ? '隐藏金额' : '显示金额') + '</button>' : '') +
         '<button class="btn btn-ghost btn-xs" data-toggle="' + l.id + '" data-active="' + (l.is_active ? '1' : '') + '">' + (l.is_active ? '停用' : '启用') + '</button>' +
         '<a class="btn btn-ghost btn-xs" href="' + esc(oldUrl) + '" target="_blank" rel="noreferrer" title="旧版投放看板">投放版</a>' +
         (isAdmin() ? '<button class="btn btn-ghost btn-xs" data-del="' + l.id + '" data-name="' + esc(l.label || '') + '">撤销</button>' : '') +
