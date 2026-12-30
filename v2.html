@@ -65,6 +65,7 @@ a{color:var(--brand);text-decoration:none}
 .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text-2)}
 .btn-ghost:hover{border-color:#c9d8ff;color:var(--brand)}
 .btn-danger{background:#fff;border:1px solid #ffd6d3;color:#cb2634}
+.dv-num{font-weight:700;font-size:13px;color:var(--text-1)}
 .btn-success{background:#12b76a;border:1px solid #12b76a;color:#fff}
 .btn-success:hover{background:#0a9c58;border-color:#0a9c58}
 
@@ -745,6 +746,7 @@ const MODULES = [
   { key: 'tasks',     group: '工作区', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   desc: '发布任务、进度、交付状态', render: renderTasks },
   { key: 'finance',   group: '工作区', label: '收支记录',   icon: '💰', color: '#00b42a', crumb: '收支记录',   desc: '收入、支出与结余明细', render: renderFinance },
   { key: 'content',   group: '工作区', label: '内容排期',   icon: '📅', color: '#7d5cff', crumb: '内容排期',   desc: '公众号/知乎/短视频排期', render: renderContent },
+  { key: 'deliverables', group: '工作区', label: '交付记录', icon: '📦', color: '#12b76a', crumb: '交付记录', desc: '按天记条数，客户页自动同步', render: renderDeliverables },
   { key: 'board',     group: '工作区', label: '客户看板',   icon: '📊', color: '#0fc6c2', crumb: '客户看板',   desc: '给客户看的只读进度与数据', render: renderBoard },
   { key: 'calc',      group: '工具',   label: '计算器',     icon: '🧮', color: '#3370ff', crumb: '工具 / 计算器', desc: '四则运算 + 投放指标速算', render: renderCalc },
   { key: 'calendar',  group: '工具',   label: '营销日历',   icon: '🗓', color: '#ff7d00', crumb: '工具 / 营销日历', desc: '农历节日与电商大促', render: renderCalendar },
@@ -1301,6 +1303,182 @@ function renderFinance(view) {
   card.appendChild(box);
   view.appendChild(card);
 }
+/* ============================================================
+   交付记录（长期交付型：内部按天录入，客户页只读展示）
+   ============================================================ */
+function delivList() { return (S.data && S.data.deliveries) || []; }
+function delivConfirmed() { return delivList().filter(d => d.status === '已确认'); }
+function renderDeliverables(view) {
+  view.appendChild(pageHead('交付记录', '按天记一条：今天交付了几条。客户在自己专属页面随时看到最新进度',
+    '<button class="btn btn-primary btn-sm" id="dvNew">+ 记交付</button>'));
+
+  const admin = isAdmin();
+  const all = delivList();
+  const ok = delivConfirmed();
+  const mRows = all.filter(d => String(d.deliver_date || '').slice(0, 7) === THIS_MONTH);
+  const mOk = ok.filter(d => String(d.deliver_date || '').slice(0, 7) === THIS_MONTH);
+  const sumItems = arr => arr.reduce((s, d) => s + Number(d.items || 0), 0);
+  const sumAmt = arr => arr.reduce((s, d) => s + Number(d.items || 0) * Number(d.unit_price || 0), 0);
+  const pending = all.filter(d => d.status === '待确认');
+
+  const sum = el('div', 'fin-sum');
+  sum.innerHTML =
+    '<div class="s in"><div class="lab">本月交付</div><div class="num">' + sumItems(mOk).toLocaleString('zh-CN') + ' 条</div><div class="foot">' +
+      (pending.filter(d => String(d.deliver_date || '').slice(0, 7) === THIS_MONTH).length
+        ? '待确认 ' + sumItems(pending.filter(d => String(d.deliver_date || '').slice(0, 7) === THIS_MONTH)) + ' 条另计'
+        : mOk.length + ' 天有交付') + '</div></div>' +
+    '<div class="s"><div class="lab">累计交付</div><div class="num">' + sumItems(ok).toLocaleString('zh-CN') + ' 条</div><div class="foot">已确认记录合计</div></div>' +
+    (admin
+      ? '<div class="s out"><div class="lab">本月金额</div><div class="num">' + money(sumAmt(mOk)) + '</div><div class="foot">累计 ' + money(sumAmt(ok)) + '</div></div>'
+      : '<div class="s"><div class="lab">我的提交</div><div class="num">' + sumItems(all.filter(d => d.created_by === (S.user && S.user.id))).toLocaleString('zh-CN') + ' 条</div><div class="foot">全部记录（含待确认）</div></div>');
+  view.appendChild(sum);
+
+  /* 录入表单 */
+  if (UI.dvNew) {
+    const c = el('div', 'card');
+    c.innerHTML = '<div class="card-h"><h3>记一条交付</h3><span class="hint">按天录数字，如「今天交付 5 条」</span></div><div class="card-b">' +
+      '<div class="form-grid">' +
+      fgSelect('dvCust', '所属客户', custList().map(x => ({ v: x.id, t: x.name })), '') +
+      fgInput('dvProj', '项目 / 内容', 'text', '', '如 短视频代运营') +
+      fgInput('dvDate', '交付日期', 'date', TODAY) +
+      fgInput('dvItems', '交付条数', 'number', '', '如 5', true) +
+      (admin ? fgInput('dvPrice', '单价（元/条，可留空）', 'number', '', '留空则不计金额') : '') +
+      fgInput('dvNote', '备注（可选）', 'text', '', '如 第 3 批成片') +
+      '</div>' +
+      '<div class="form-foot"><button class="btn btn-primary btn-sm" id="dvSave">保存</button>' +
+      '<button class="btn btn-ghost btn-sm" id="dvCancel">取消</button>' +
+      '<span class="tip">' + (admin ? '管理员录入直接计入' : '提交后由管理员确认，确认后计入客户看板') + '</span></div></div>';
+    view.appendChild(c);
+    const csel = $('#dvCust', c);
+    const fillProj = () => {
+      const cu = custList().find(x => x.id === csel.value);
+      if (cu && !$('#dvProj', c).value) $('#dvProj', c).value = cu.project || '';
+      if (admin && cu && $('#dvPrice', c) && !$('#dvPrice', c).value && cu.unit_price != null) $('#dvPrice', c).value = cu.unit_price;
+    };
+    csel.onchange = fillProj;
+    fillProj();
+    $('#dvCancel', c).onclick = () => { UI.dvNew = false; route(); };
+    $('#dvSave', c).onclick = async () => {
+      const items = Number($('#dvItems', c).value);
+      if (!(items > 0)) return toast('交付条数要大于 0');
+      const cu = custList().find(x => x.id === csel.value);
+      const body = {
+        customer_id: csel.value || null,
+        customer_name: cu ? cu.name : '',
+        project: $('#dvProj', c).value.trim(),
+        deliver_date: $('#dvDate', c).value || TODAY,
+        items,
+        note: $('#dvNote', c).value.trim()
+      };
+      if (admin && $('#dvPrice', c)) body.unit_price = $('#dvPrice', c).value === '' ? null : Number($('#dvPrice', c).value);
+      try { await api('/api/deliveries', { method: 'POST', body }); UI.dvNew = false; await reload(admin ? '已记录' : '已提交，等管理员确认'); } catch (e) { toast(e.message); }
+    };
+  } else {
+    const btn = view.querySelector('#dvNew'); if (btn) btn.onclick = () => { UI.dvNew = true; UI.dvId = null; route(); };
+  }
+
+  /* 明细列表 */
+  const head = el('div', 'card-h');
+  head.innerHTML = '<h3>交付明细</h3><span class="hint">' + all.length + ' 条记录' +
+    (pending.length ? '，' + pending.length + ' 条待确认' : '') + '</span>';
+  const card = el('div', 'card');
+  card.appendChild(head);
+  const box = el('div', 'list');
+  if (!all.length) {
+    box.innerHTML = '<div class="empty"><span class="ico">📦</span>还没有交付记录<div class="sub">点右上「记交付」，每天填一个数字就行</div></div>';
+  } else {
+    all.slice().sort((a, b) => String(b.deliver_date || '').localeCompare(String(a.deliver_date || '')))
+      .forEach(d => box.appendChild(delivRow(d, admin)));
+  }
+  card.appendChild(box);
+  view.appendChild(card);
+}
+function delivRow(d, admin) {
+  const wrap = el('div');
+  const row = el('div', 'row click');
+  const items = Number(d.items || 0);
+  const amt = items * Number(d.unit_price || 0);
+  const isPending = d.status === '待确认';
+  row.innerHTML = '<div class="main-t"><div class="t1">' + esc(d.customer_name || '未指定客户') +
+      (d.project ? '<span style="color:var(--text-3);font-weight:400"> · ' + esc(d.project) + '</span>' : '') + '</div>' +
+    '<div class="t2"><span>' + esc(String(d.deliver_date || '').slice(0, 10)) + '</span>' +
+      (d.created_by_name ? '<span>录入 ' + esc(d.created_by_name) + '</span>' : '') +
+      (d.note ? '<span>' + esc(d.note) + '</span>' : '') + '</div></div>' +
+    '<div class="tail">' + (isPending ? pill('待确认', 'orange') : pill('已确认', 'green')) +
+      '<span class="dv-num">' + items + ' 条</span>' +
+      (admin && d.unit_price != null ? '<span class="amount-in">' + money(amt) + '</span>' : '') + '</div>';
+  row.onclick = () => { UI.dvId = UI.dvId === d.id ? null : d.id; UI.dvEdit = false; route(); };
+  wrap.appendChild(row);
+
+  if (UI.dvId === d.id) {
+    const dd = el('div', 'detail');
+    if (!admin) {
+      dd.innerHTML = '<div class="kv"><span>交付内容</span><b>' + esc(d.project || '—') + '</b></div>' +
+        '<div class="kv"><span>条数</span><b>' + items + ' 条</b></div>' +
+        '<div class="kv"><span>日期</span><b>' + esc(String(d.deliver_date || '').slice(0, 10)) + '</b></div>' +
+        (d.note ? '<div class="kv"><span>备注</span><b>' + esc(d.note) + '</b></div>' : '') +
+        '<div class="tip" style="padding:8px 0 0">' + (d.status === '待确认' ? '等待管理员确认后，客户页面才会显示这条。' : '已确认，客户页面可见。') + '</div>';
+      wrap.appendChild(dd);
+      return wrap;
+    }
+    if (UI.dvEdit) {
+      dd.innerHTML = '<div class="form-grid">' +
+        fgInput('dvEItems', '交付条数', 'number', items) +
+        fgInput('dvEDate', '交付日期', 'date', String(d.deliver_date || '').slice(0, 10)) +
+        fgInput('dvEProj', '项目 / 内容', 'text', d.project) +
+        fgInput('dvEPrice', '单价（元/条）', 'number', d.unit_price == null ? '' : d.unit_price) +
+        fgInput('dvENote', '备注', 'text', d.note) +
+        '</div><div class="form-foot"><button class="btn btn-primary btn-sm" id="dvESave">保存</button>' +
+        '<button class="btn btn-ghost btn-sm" id="dvECancel">取消</button>' +
+        '<button class="btn btn-danger btn-sm" id="dvEDel" style="margin-left:auto">删除</button></div>';
+      wrap.appendChild(dd);
+      $('#dvECancel', dd).onclick = () => { UI.dvEdit = false; route(); };
+      $('#dvESave', dd).onclick = async () => {
+        const body = {
+          items: Number($('#dvEItems', dd).value) || 0,
+          deliver_date: $('#dvEDate', dd).value,
+          project: $('#dvEProj', dd).value.trim(),
+          unit_price: $('#dvEPrice', dd).value === '' ? null : Number($('#dvEPrice', dd).value),
+          note: $('#dvENote', dd).value.trim()
+        };
+        if (!(body.items > 0)) return toast('交付条数要大于 0');
+        try { await api('/api/deliveries/' + d.id, { method: 'PATCH', body }); UI.dvEdit = false; await reload('已保存'); } catch (e) { toast(e.message); }
+      };
+      $('#dvEDel', dd).onclick = async () => {
+        if (!confirm('删除这条交付记录？删除后客户页面也会同步减少。')) return;
+        try { await api('/api/deliveries/' + d.id, { method: 'DELETE' }); UI.dvId = null; await reload('已删除'); } catch (e) { toast(e.message); }
+      };
+      return wrap;
+    }
+    dd.innerHTML = '<div class="kv"><span>客户</span><b>' + esc(d.customer_name || '—') + '</b></div>' +
+      '<div class="kv"><span>项目</span><b>' + esc(d.project || '—') + '</b></div>' +
+      '<div class="kv"><span>日期</span><b>' + esc(String(d.deliver_date || '').slice(0, 10)) + '</b></div>' +
+      '<div class="kv"><span>条数</span><b>' + items + ' 条</b></div>' +
+      '<div class="kv"><span>单价</span><b>' + (d.unit_price == null ? '未设置' : money(d.unit_price)) + '</b></div>' +
+      '<div class="kv"><span>金额</span><b>' + money(amt) + '</b></div>' +
+      '<div class="kv"><span>状态</span><b>' + esc(d.status || '已确认') + '</b></div>' +
+      (d.note ? '<div class="kv"><span>备注</span><b>' + esc(d.note) + '</b></div>' : '') +
+      '<div class="form-foot">' +
+      (isPending ? '<button class="btn btn-primary btn-sm" id="dvOk">确认计入</button>' : '<button class="btn btn-ghost btn-sm" id="dvBack">标记待确认</button>') +
+      '<button class="btn btn-ghost btn-sm" id="dvEdit">编辑</button>' +
+      '<button class="btn btn-danger btn-sm" id="dvDel" style="margin-left:auto">删除</button></div>';
+    wrap.appendChild(dd);
+    const okBtn = $('#dvOk', dd);
+    if (okBtn) okBtn.onclick = async () => {
+      try { await api('/api/deliveries/' + d.id, { method: 'PATCH', body: { status: '已确认' } }); await reload('已确认，客户页面可见'); } catch (e) { toast(e.message); }
+    };
+    const backBtn = $('#dvBack', dd);
+    if (backBtn) backBtn.onclick = async () => {
+      try { await api('/api/deliveries/' + d.id, { method: 'PATCH', body: { status: '待确认' } }); await reload('已改为待确认'); } catch (e) { toast(e.message); }
+    };
+    $('#dvEdit', dd).onclick = () => { UI.dvEdit = true; route(); };
+    $('#dvDel', dd).onclick = async () => {
+      if (!confirm('删除这条交付记录？')) return;
+      try { await api('/api/deliveries/' + d.id, { method: 'DELETE' }); UI.dvId = null; await reload('已删除'); } catch (e) { toast(e.message); }
+    };
+  }
+  return wrap;
+}
 function fgInput(id, label, type, value, ph, required) {
   return '<div class="fg"><label>' + esc(label) + (required ? '<b>*</b>' : '') + '</label>' +
     '<input class="input" id="' + id + '" type="' + type + '" value="' + esc(value || '') + '" placeholder="' + esc(ph || '') + '" /></div>';
@@ -1508,10 +1686,17 @@ function customerDetail(cu) {
   };
   head.querySelector('[data-link]').onclick = async () => {
     try {
+      const existing = ((S.data && S.data.client_links) || []).find(l => l.customer_id === cu.id && l.is_active);
+      if (existing) {
+        const url2 = PAGES + '/portal.html' + (existing.slug ? '?s=' + existing.slug : '?t=' + existing.token);
+        await navigator.clipboard.writeText(url2).catch(() => {});
+        toast('这个客户已有链接，已复制：' + url2);
+        return;
+      }
       const r = await api('/api/client-links', { method: 'POST', body: { customer_id: cu.id } });
-      const url = PAGES + '/client.html?token=' + r.item.token;
+      const url = PAGES + '/portal.html' + (r.item.slug ? '?s=' + r.item.slug : '?t=' + r.item.token);
       await navigator.clipboard.writeText(url).catch(() => {});
-      toast('看板链接已复制，可直接发给客户');
+      toast('客户专属页链接已复制，可直接发给客户');
       await reload();
     } catch (e) { toast(e.message); }
   };
@@ -1927,7 +2112,8 @@ function renderBoard(view) {
   } else {
     links.forEach(l => {
       const cu = custs.find(x => x.id === l.customer_id);
-      const url = PAGES + '/client.html?token=' + l.token;
+      const url = PAGES + '/portal.html' + (l.slug ? '?s=' + l.slug : '?t=' + l.token);
+      const oldUrl = PAGES + '/client.html?token=' + l.token;
       const cuSpend = spends.filter(r => r.customer_id === l.customer_id && String(r.stat_date || '').startsWith(THIS_MONTH))
         .reduce((s, r) => s + Number(r.spend || 0), 0);
       const row = el('div', 'row');
@@ -1935,11 +2121,14 @@ function renderBoard(view) {
         (cu && cu.company ? '<span style="color:var(--text-3);font-weight:400"> · ' + esc(cu.company) + '</span>' : '') + '</div>' +
         '<div class="t2"><span>' + (cu ? esc(cu.stage || '未标注阶段') : '客户已删除') + '</span>' +
         '<span>本月投放 ' + money(cuSpend) + '</span>' +
+        '<span>' + (l.show_amount ? '客户可见金额' : '客户不显示金额') + '</span>' +
         '<span>' + (l.last_viewed_at ? '客户上次查看 ' + fmtTime(l.last_viewed_at) : '客户还没打开过') + '</span></div></div>' +
         '<div class="tail">' + (l.is_active ? pill('有效', 'green') : pill('已停用', 'gray')) +
         '<button class="btn btn-ghost btn-xs" data-copy="' + esc(url) + '">复制</button>' +
         '<a class="btn btn-ghost btn-xs" href="' + esc(url) + '" target="_blank" rel="noreferrer">打开</a>' +
+        (isAdmin() ? '<button class="btn btn-ghost btn-xs" data-amount="' + l.id + '" data-on="' + (l.show_amount ? '1' : '') + '">' + (l.show_amount ? '隐藏金额' : '显示金额') + '</button>' : '') +
         '<button class="btn btn-ghost btn-xs" data-toggle="' + l.id + '" data-active="' + (l.is_active ? '1' : '') + '">' + (l.is_active ? '停用' : '启用') + '</button>' +
+        '<a class="btn btn-ghost btn-xs" href="' + esc(oldUrl) + '" target="_blank" rel="noreferrer" title="旧版投放看板">投放版</a>' +
         (isAdmin() ? '<button class="btn btn-ghost btn-xs" data-del="' + l.id + '" data-name="' + esc(l.label || '') + '">撤销</button>' : '') +
         '</div>';
       box.appendChild(row);
@@ -1977,6 +2166,11 @@ function renderBoard(view) {
     try { await api('/api/client-links/' + b4.dataset.del, { method: 'DELETE' }); await reload('已撤销链接'); }
     catch (e) { toast(e.message); }
   }));
+  $$('[data-amount]', view).forEach(b5 => b5.onclick = async () => {
+    const on = b5.dataset.on === '1';
+    try { await api('/api/client-links/' + b5.dataset.amount, { method: 'PATCH', body: { show_amount: !on } }); await reload(on ? '客户页面已隐藏金额' : '客户页面已显示金额'); }
+    catch (e) { toast(e.message); }
+  });
 }
 
 /* ============================================================

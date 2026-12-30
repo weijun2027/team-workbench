@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<title>项目交付进度</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --line:#e8eaf0; --t1:#141b2d; --t2:#5a6478; --t3:#9aa2b5;
+    --brand:#3370ff; --brand2:#7b5cff; --green:#12b76a; --orange:#ff7d00; --red:#f04438;
+    --radius:18px; --shadow:0 10px 30px rgba(20,27,45,.07), 0 2px 6px rgba(20,27,45,.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(900px 420px at 8% -10%, #e9f0ff 0%, rgba(233,240,255,0) 60%),
+               radial-gradient(760px 380px at 100% -6%, #f1ecff 0%, rgba(241,236,255,0) 58%), var(--bg);
+    color:var(--t1); line-height:1.55; padding:0 0 36px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  .hero{
+    margin:16px 0 14px; padding:22px 20px; border-radius:22px; color:#fff; position:relative; overflow:hidden;
+    background:linear-gradient(120deg,#3370ff 0%,#5b53ff 52%,#8a5cff 100%);
+    box-shadow:0 18px 38px -18px rgba(51,112,255,.55);
+  }
+  .hero::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.26),rgba(255,255,255,0) 70%);right:-70px;top:-96px}
+  .hero .kicker{font-size:12.5px;letter-spacing:1.2px;opacity:.86}
+  .hero h1{font-size:25px;font-weight:700;margin:6px 0 2px;letter-spacing:.4px}
+  .hero .sub{font-size:13.5px;opacity:.92}
+  .hero .badge{
+    display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;border-radius:999px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);font-size:12.5px;backdrop-filter:blur(4px);
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#5ee49a;box-shadow:0 0 0 3px rgba(94,228,154,.28))
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 13px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--c,#3370ff);opacity:.9}
+  .kpi .lab{font-size:12px;color:var(--t2)}
+  .kpi .num{font-size:27px;font-weight:800;letter-spacing:-.5px;margin-top:4px;line-height:1.12;color:var(--t1)}
+  .kpi .num span{font-size:13px;font-weight:600;color:var(--t2);margin-left:2px}
+  .kpi .tip{font-size:11.5px;color:var(--t3);margin-top:2px}
+  .kpi.blue{--c:#3370ff}.kpi.purple{--c:#7b5cff}.kpi.green{--c:#12b76a}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  .ch{display:flex;align-items:center;gap:8px;padding:16px 16px 0}
+  .ch h2{font-size:15px;font-weight:700;letter-spacing:.2px}
+  .ch .hint{font-size:12px;color:var(--t3);margin-left:auto}
+  .cb{padding:10px 14px 16px}
+  svg{display:block;width:100%;height:auto}
+  .axis{font-size:9px;fill:#9aa2b5}
+  .legend{display:flex;gap:14px;padding:0 16px 14px;font-size:12px;color:var(--t2);flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .tl{list-style:none}
+  .tl li{display:flex;gap:12px;padding:12px 16px;border-top:1px solid #f2f4f8}
+  .tl li:first-child{border-top:none}
+  .tl .when{width:74px;flex:0 0 74px;color:var(--t3);font-size:12px;padding-top:2px}
+  .tl .what{flex:1;min-width:0}
+  .tl .what .t{font-size:14px;font-weight:600}
+  .tl .what .n{font-size:12px;color:var(--t2);margin-top:1px;word-break:break-all}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;
+    background:#eef4ff;color:#3370ff}
+  .warn{display:flex;gap:12px;align-items:flex-start;background:#fff8ec;border:1px solid #ffe4bf;border-radius:14px;padding:13px 15px;margin-bottom:14px}
+  .warn .ic{font-size:18px;line-height:1.2}
+  .warn b{font-size:13.5px}
+  .warn .s{font-size:12.5px;color:#a35c00;margin-top:2px}
+  .warn ul{margin:6px 0 0 16px;font-size:12.5px;color:#7a4a00}
+  .money{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(120deg,#0ea36b,#3ddc84);
+    color:#fff;border-radius:16px;padding:15px 17px;margin-bottom:14px;box-shadow:0 12px 26px -16px rgba(14,163,107,.7)}
+  .money .l{font-size:12.5px;opacity:.9}
+  .money .v{font-size:22px;font-weight:800;margin-top:2px}
+  .empty{color:var(--t3);font-size:13px;text-align:center;padding:22px 0}
+  .foot{text-align:center;color:var(--t3);font-size:11.5px;padding:6px 0 0}
+  .loading{display:grid;place-items:center;min-height:70vh;color:var(--t3);font-size:14px}
+  .err{display:grid;place-items:center;min-height:70vh;text-align:center;padding:24px}
+  .err .big{font-size:44px}
+  .err h3{font-size:17px;margin:10px 0 4px}
+  .err p{font-size:13px;color:var(--t2)}
+  @media (max-width:420px){
+    .cards{gap:8px}
+    .kpi{padding:12px 11px}
+    .kpi .num{font-size:23px}
+    .hero h1{font-size:22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="loading">正在加载项目进度…</div></div>
+
+<script>
+const API = 'https://pjgdfkofweltyelltlur.supabase.co/functions/v1/workbench';
+const qs = new URLSearchParams(location.search);
+const TOKEN = qs.get('t') || '';
+const SLUG = qs.get('s') || '';
+const app = document.getElementById('app');
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Number(n || 0).toLocaleString('zh-CN');
+const money = n => '¥' + Number(n || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const fmtDate = d => { const x = new Date(d + 'T00:00:00'); return (x.getMonth() + 1) + '月' + x.getDate() + '日'; };
+const fmtTime = iso => { const d = new Date(iso); const p = n => String(n).padStart(2, '0'); return p(d.getHours()) + ':' + p(d.getMinutes()); };
+
+/* ---------- 图表：柱状（本月每日条数） ---------- */
+function barChart(days) {
+  const W = 640, H = 200, padL = 26, padR = 8, padT = 12, padB = 22;
+  const max = Math.max(1, ...days.map(d => d.items));
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+  const bw = Math.max(3, Math.min(16, innerW / days.length - 2.4));
+  let bars = '', labels = '', grid = '';
+  for (let g = 0; g <= 2; g++) {
+    const y = padT + innerH - (innerH * g / 2);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#eef0f5" stroke-width="1"/>`;
+    grid += `<text class="axis" x="${padL - 6}" y="${y + 3}" text-anchor="end">${Math.round(max * g / 2)}</text>`;
+  }
+  days.forEach((d, i) => {
+    const x = padL + (innerW / days.length) * i + ((innerW / days.length) - bw) / 2;
+    const h = d.items ? Math.max(2, (d.items / max) * innerH) : 0;
+    const y = padT + innerH - h;
+    const today = new Date();
+    const isToday = d.date === `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    if (h) {
+      bars += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="3" fill="${isToday ? 'url(#gToday)' : 'url(#gBar)'}"/>`;
+      if (d.items >= max * 0.55) bars += `<text class="axis" x="${(x + bw / 2).toFixed(2)}" y="${(y - 4).toFixed(2)}" text-anchor="middle" fill="#5a6478">${d.items}</text>`;
+    }
+    if (d.day === 1 || d.day % 5 === 0) labels += `<text class="axis" x="${(x + bw / 2).toFixed(2)}" y="${H - 6}" text-anchor="middle">${d.day}日</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="本月每日交付条数">
+    <defs>
+      <linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6a95ff"/><stop offset="100%" stop-color="#3370ff"/></linearGradient>
+      <linearGradient id="gToday" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8e6aff"/><stop offset="100%" stop-color="#6b46ff"/></linearGradient>
+    </defs>
+    ${grid}${bars}${labels}
+  </svg>`;
+}
+
+/* ---------- 图表：累计曲线 ---------- */
+function lineChart(points) {
+  const W = 640, H = 210, padL = 30, padR = 10, padT = 14, padB = 24;
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+  const max = Math.max(1, ...points.map(p => p.total));
+  const stepX = innerW / Math.max(1, points.length - 1);
+  const xy = points.map((p, i) => [padL + stepX * i, padT + innerH - (p.total / max) * innerH]);
+  const path = xy.map((c, i) => (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1)).join(' ');
+  const area = path + ` L ${(padL + innerW).toFixed(1)} ${padT + innerH} L ${padL} ${padT + innerH} Z`;
+  let grid = '', labels = '';
+  for (let g = 0; g <= 2; g++) {
+    const y = padT + innerH - (innerH * g / 2);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#eef0f5" stroke-width="1"/>`;
+    grid += `<text class="axis" x="${padL - 6}" y="${y + 3}" text-anchor="end">${Math.round(max * g / 2)}</text>`;
+  }
+  const tickEvery = Math.ceil(points.length / 6);
+  points.forEach((p, i) => {
+    if (i % tickEvery === 0 || i === points.length - 1) {
+      labels += `<text class="axis" x="${(padL + stepX * i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(p.date)}</text>`;
+    }
+  });
+  const last = xy[xy.length - 1] || [padL, padT + innerH];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="累计交付曲线">
+    <defs>
+      <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(123,92,255,.34)"/><stop offset="100%" stop-color="rgba(123,92,255,0)"/></linearGradient>
+      <linearGradient id="gLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#3370ff"/><stop offset="100%" stop-color="#7b5cff"/></linearGradient>
+    </defs>
+    ${grid}
+    <path d="${area}" fill="url(#gArea)"/>
+    <path d="${path}" fill="none" stroke="url(#gLine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.5" fill="#7b5cff" stroke="#fff" stroke-width="2.4"/>
+    <text class="axis" x="${(last[0] - 8).toFixed(1)}" y="${(last[1] - 10).toFixed(1)}" text-anchor="end" fill="#6b46ff" font-weight="700" font-size="11">${num(max)}</text>
+    ${labels}
+  </svg>`;
+}
+
+function render(d) {
+  const c = d.customer || {}, s = d.summary || {};
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const todayItems = s.today_items || 0;
+  const hasToday = todayItems > 0;
+
+  const hero = `<div class="hero">
+    <div class="kicker">项目交付进度</div>
+    <h1>${esc(c.name)}</h1>
+    <div class="sub">${esc(c.project || '长期内容交付')}${c.stage ? ' · ' + esc(c.stage) : ''}</div>
+    <div class="badge"><span class="dot"></span>${hasToday ? '今天已交付 ' + todayItems + ' 条' : '数据更新至 ' + fmtTime(d.generated_at)}</div>
+  </div>`;
+
+  const kpis = `<div class="cards">
+    <div class="kpi blue"><div class="lab">本月交付</div><div class="num">${num(s.month_items)}<span>条</span></div><div class="tip">${today.getMonth() + 1} 月累计</div></div>
+    <div class="kpi purple"><div class="lab">累计交付</div><div class="num">${num(s.total_items)}<span>条</span></div><div class="tip">从 ${esc(s.first_date ? s.first_date.slice(5).replace('-', '/') : '—')} 开始</div></div>
+    <div class="kpi green"><div class="lab">日均交付</div><div class="num">${s.avg_per_day || 0}<span>条</span></div><div class="tip">共 ${num(s.active_days)} 个交付日</div></div>
+  </div>`;
+
+  const moneyCard = (d.show_amount && d.amount)
+    ? `<div class="money"><div><div class="l">本期合计金额</div><div class="v">${money(d.amount.month)}</div></div>
+        <div style="text-align:right"><div class="l">累计合计</div><div class="v">${money(d.amount.total)}</div></div></div>`
+    : '';
+
+  const need = (d.need_material || []).length
+    ? `<div class="warn"><div class="ic">📌</div><div><b>需要您配合的事项</b><div class="s">以下内容在等您提供，补齐后我们会继续推进</div>
+        <ul>${d.need_material.map(x => `<li>${esc(x.title)}（${esc(x.status)}）</li>`).join('')}</ul></div></div>`
+    : '';
+
+  const barCard = `<div class="card">
+    <div class="ch"><h2>本月每日交付</h2><span class="hint">单位：条</span></div>
+    <div class="cb">${barChart(d.month_days || [])}</div>
+    <div class="legend"><span><i style="background:#3370ff"></i>每日交付条数</span><span><i style="background:#6b46ff"></i>今天</span></div>
+  </div>`;
+
+  const lineCard = `<div class="card">
+    <div class="ch"><h2>累计交付趋势</h2><span class="hint">近 45 天</span></div>
+    <div class="cb">${lineChart(d.cumulative || [])}</div>
+  </div>`;
+
+  const recent = (d.recent || []);
+  const tlCard = `<div class="card">
+    <div class="ch"><h2>交付记录</h2><span class="hint">最近 ${recent.length} 次</span></div>
+    ${recent.length ? `<ul class="tl">${recent.map(r => {
+      const dt = new Date(r.date + 'T00:00:00');
+      return `<li><div class="when">${fmtDate(r.date)}<br>${WD[dt.getDay()]}</div>
+        <div class="what"><div class="t">交付 <span class="pill">${num(r.items)} 条</span> ${esc(r.project || '')}</div>
+        ${r.note ? `<div class="n">${esc(r.note)}</div>` : ''}</div></li>`;
+    }).join('')}</ul>` : `<div class="empty">还没有交付记录</div>`}
+  </div>`;
+
+  const nextCard = d.next_due
+    ? `<div class="card"><div class="ch"><h2>下一批预计交付</h2><span class="hint">按计划排期</span></div>
+       <div class="cb" style="font-size:20px;font-weight:800;color:#3370ff">${fmtDate(d.next_due)} <span style="font-size:13px;font-weight:600;color:#5a6478">（${WD[new Date(d.next_due + 'T00:00:00').getDay()]}）</span></div></div>`
+    : '';
+
+  app.innerHTML = hero + kpis + moneyCard + need + barCard + lineCard + tlCard + nextCard +
+    `<div class="foot">数据实时同步 · 每次打开都是最新进度</div>`;
+}
+
+function showError(msg) {
+  app.innerHTML = `<div class="err"><div><div class="big">🔒</div><h3>${esc(msg)}</h3>
+    <p>这个链接可能已停用或已过期，请联系对接人重新获取。</p></div></div>`;
+}
+
+if (!TOKEN && !SLUG) showError('链接不完整');
+else {
+  fetch(API + '/api/c/delivery?' + (TOKEN ? 't=' + encodeURIComponent(TOKEN) : 's=' + encodeURIComponent(SLUG)), { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined })
+    .then(r => r.json().then(j => ({ ok: r.ok, j })))
+    .then(({ ok, j }) => { if (!ok) return showError(j.error || '链接无效'); render(j); })
+    .catch(() => { app.innerHTML = '<div class="loading">网络有点慢，请下拉刷新再试…</div>'; });
+}
+</script>
+</body>
+</html>
