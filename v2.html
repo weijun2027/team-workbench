@@ -1159,7 +1159,7 @@ function popAmount(amount, extra) {
   document.querySelectorAll('.bn-pop').forEach(x => x.remove());
   const d = document.createElement('div');
   d.className = 'bn-pop';
-  d.innerHTML = '+¥' + Number(amount).toFixed(2) + (extra ? '<small>连续签到奖励 +' + extra + ' 元</small>' : '');
+  d.innerHTML = '+¥' + Number(amount).toFixed(2) + (extra ? '<small>七日连签奖励 +' + extra + ' 元</small>' : '');
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 1250);
 }
@@ -1191,7 +1191,7 @@ function bonusCard() {
   if (!me) { c.appendChild(b); b.innerHTML = '<div class="dashed">红包数据加载中…</div>'; return c; }
   const head = el('div', 'card-h');
   head.innerHTML = '<h3>🎁 ' + (isAdmin() ? '员工红包' : '每日红包') + '</h3>' +
-    '<span class="hint">' + (isAdmin() ? '本月汇总 · 每月 ' + me.payday + ' 号统一发' : '每天 ' + me.slots + ' 次 · 今日红包池 ' + money(me.today_quota) + ' · 自动记入收入') + '</span>' +
+    '<span class="hint">' + (isAdmin() ? '本月汇总 · 每月 ' + me.payday + ' 号统一发' : '每天 ' + me.slots + ' 次 · 点开随机金额 · 自动记入收入') + '</span>' +
     '<span class="more"><span data-goto>' + (isAdmin() ? '发放明细' : '我的明细') + '</span></span>';
   head.querySelector('[data-goto]').onclick = () => go('bonus');
   c.appendChild(head);
@@ -1211,11 +1211,8 @@ function bonusCard() {
     b.innerHTML =
       (locked ? '<div class="bn-lock">🔒 完成第一个任务交付后解锁红包 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>' : '') +
       '<div class="bn-row">' +
-        '<div class="bn-info"><div class="bn-big">今天已领 <b>' + money(me.today_amount) + '</b>' +
-          '<span class="bn-tag">' + (me.big_day ? '8 元大红包日' : money(me.today_quota) + ' 档') + '</span></div>' +
-        '<div class="bn-sub">还能开 ' + me.left + ' 次 · 连续签到 ' + me.streak + ' 天' +
-          (me.streak > 0 && me.streak % me.streak_step === 0 ? '（今天连签奖励已拿）' : '，再 ' + me.streak_need + ' 天多 ' + me.streak_amount + ' 元') +
-          ' </div>' +
+        '<div class="bn-info"><div class="bn-big">今天已领 <b>' + money(me.today_amount) + '</b></div>' +
+        '<div class="bn-sub">还能开 ' + me.left + ' 次 · 七日连签 ' + me.streak + ' 天</div>' +
         '<div class="bn-sub">本月红包收入 <b class="bn-money">' + money(me.month_amount) + '</b> · ' +
           (pay.status === '待发' ? '待发放' : '已发放') + ' ' + money(pay.amount) + ' · 发放日 ' + esc(me.next_pay) + '</div></div>' +
         '<div class="bn-slots">' + bonusSlotsHtml(me) + '</div></div>';
@@ -1234,7 +1231,7 @@ function renderBonus(view) {
   if (!isAdmin()) {
     const pay = me.payout || { amount: 0, status: '待发' };
     const locked = me.unlocked === false;
-    view.appendChild(pageHead('每日红包', '每天 ' + me.slots + ' 次，当天红包池按 2 / 3 / 4 元分档（每月 15 号是 8 元大红包日），全部计入你的收入，每月 ' + me.payday + ' 号发放'));
+    view.appendChild(pageHead('每日红包', '每天 ' + me.slots + ' 次，点开就是随机金额（盲盒），全部计入你的收入，每月 ' + me.payday + ' 号发放'));
 
     /* 我的红包收入 */
     const inc = el('div', 'fin-sum c4');
@@ -1242,24 +1239,21 @@ function renderBonus(view) {
       '<div class="s in"><div class="lab">本月红包收入</div><div class="num">' + money(me.month_amount) + '</div><div class="foot">共领 ' + me.month_count + ' 次</div></div>' +
       '<div class="s"><div class="lab">已发放</div><div class="num">' + money(pay.status === '待发' ? 0 : pay.amount) + '</div><div class="foot">' + (pay.paid_at ? esc(fmtTime(pay.paid_at).slice(0, 10)) + ' 打款' : '还没打款') + '</div></div>' +
       '<div class="s out"><div class="lab">待发放</div><div class="num">' + money(pay.status === '待发' ? pay.amount : 0) + '</div><div class="foot">发放日 ' + esc(me.next_pay) + '</div></div>' +
-      '<div class="s"><div class="lab">连续签到</div><div class="num">' + me.streak + ' 天</div><div class="foot">连满 ' + me.streak_step + ' 天额外 ' + me.streak_amount + ' 元</div></div>';
+      '<div class="s"><div class="lab">七日连签</div><div class="num">' + me.streak + ' 天</div><div class="foot">连续开红包天数</div></div>';
     view.appendChild(inc);
 
     const c = el('div', 'card lift');
     const head = el('div', 'card-h');
     head.innerHTML = '<h3>今天（' + esc(me.today.slice(5)) + '）</h3>' +
-      '<span class="hint">' + (locked ? '完成第一个任务交付后解锁' : '今日红包池 ' + money(me.today_quota) + (me.big_day ? ' · 8 元大红包日' : '') + ' · 还能开 ' + me.left + ' 次') + '</span>' +
+      '<span class="hint">' + (locked ? '完成第一个任务交付后解锁' : '还能开 ' + me.left + ' 次') + '</span>' +
       '<span class="more"></span>';
     c.appendChild(head);
     const b = el('div', 'card-b');
     b.innerHTML =
       (locked ? '<div class="bn-lock">🔒 完成第一个任务交付（任务状态到「已结款 / 已归档」）后，红包自动解锁 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>' : '') +
       '<div class="bn-row">' +
-        '<div class="bn-info"><div class="bn-big">今日已领 <b>' + money(me.today_amount) + '</b>' +
-          '<span class="bn-tag">' + (me.big_day ? '8 元档' : money(me.today_quota) + ' 档') + '</span></div>' +
-        '<div class="bn-sub">连续签到 ' + me.streak + ' 天' +
-          (me.streak > 0 && me.streak % me.streak_step === 0 ? ' · 今天连签奖励已到账' : ' · 再连续 ' + me.streak_need + ' 天额外多 ' + me.streak_amount + ' 元') +
-          ' · 本月累计 ' + money(me.month_amount) + '</div></div>' +
+        '<div class="bn-info"><div class="bn-big">今日已领 <b>' + money(me.today_amount) + '</b></div>' +
+        '<div class="bn-sub">七日连签 ' + me.streak + ' 天 · 本月累计 ' + money(me.month_amount) + '</div></div>' +
         '<div class="bn-slots">' + bonusSlotsHtml(me) + '</div></div>';
     c.appendChild(b);
     const tt = b.querySelector('[data-totask]');
@@ -1271,7 +1265,7 @@ function renderBonus(view) {
     c2.innerHTML = '<div class="card-h"><h3>我的红包明细</h3><span class="hint">近两个月的每一天 · 红包每月 ' + me.payday + ' 号一起发</span></div>';
     const b2 = el('div', 'card-b');
     if (!me.days.length) b2.innerHTML = '<div class="dashed">还没有记录，今天点一下就开始记</div>';
-    else b2.innerHTML = '<table class="bn-table"><thead><tr><th>日期</th><th class="num">次数</th><th class="num">随机红包</th><th class="num">连签奖励</th><th class="num">当天合计</th></tr></thead><tbody>' +
+    else b2.innerHTML = '<table class="bn-table"><thead><tr><th>日期</th><th class="num">次数</th><th class="num">随机红包</th><th class="num">七日连签</th><th class="num">当天合计</th></tr></thead><tbody>' +
       me.days.map(d => '<tr><td><b>' + esc(d.date.slice(5)) + '</b>' + (d.date === me.today ? ' <span class="pill pill-blue">今天</span>' : '') + '</td>' +
         '<td class="num">' + d.count + ' / ' + me.slots + '</td>' +
         '<td class="num">' + money(d.amount - d.streak) + '</td>' +
@@ -1289,7 +1283,7 @@ function renderBonus(view) {
   /* 管理员视图 */
   const bd = bonusBoard() || { period: me.period, items: [], total: 0, pending: 0, paid: 0, payday: me.payday, draw_count: 0 };
   const headBtns = '<button class="btn btn-primary btn-sm" id="bnPayAll">一键发放本月</button>';
-  view.appendChild(pageHead('员工红包', '每天 ' + me.slots + ' 次，按当天红包池 2 / 3 / 4 元分档（每月 15 号 8 元大红包日）；每月 ' + bd.payday + ' 号发，按这张表发完点一下标记', headBtns));
+  view.appendChild(pageHead('员工红包', '每天 ' + me.slots + ' 次，点开随机金额（员工看到的是盲盒）；每月 ' + bd.payday + ' 号发，按这张表发完点一下标记', headBtns));
 
   const c = el('div', 'card lift');
   c.innerHTML = '<div class="card-h"><h3>' + esc(bd.period) + ' 发放汇总</h3><span class="hint">右侧是当月累计</span></div>';
@@ -1299,7 +1293,7 @@ function renderBonus(view) {
     '<div class="bn-kv"><i>待发放</i><b style="color:#f5484c">' + money(bd.pending) + '</b></div>' +
     '<div class="bn-kv"><i>已发放</i><b style="color:#00b42a">' + money(bd.paid) + '</b></div>' +
     '<div class="bn-kv"><i>领取次数</i><b>' + bd.draw_count + '</b></div></div>' +
-    '<table class="bn-table"><thead><tr><th>成员</th><th class="num">次数</th><th class="num">随机红包</th><th class="num">连签奖励</th><th class="num">合计</th><th>状态</th><th></th></tr></thead><tbody>' +
+    '<table class="bn-table"><thead><tr><th>成员</th><th class="num">次数</th><th class="num">随机红包</th><th class="num">七日连签</th><th class="num">合计</th><th>状态</th><th></th></tr></thead><tbody>' +
     (bd.items.length ? bd.items.map(x => {
       const paid = x.status === '已发';
       return '<tr><td><b>' + esc(x.name) + '</b></td>' +
@@ -1412,9 +1406,12 @@ function progressCard(tasks) {
   /* 直接添加任务（管理员） */
   if (isAdmin()) {
     const add = el('div', 'tadd');
+    const ownerOpts = '<option value="">负责人（可不选）</option>' +
+      (S.data.members || []).filter(m => m.is_active !== false).map(m =>
+        '<option value="' + m.id + '">' + esc(m.display_name || m.email) + '</option>').join('');
     add.innerHTML =
       '<input class="input name" id="qTitle" placeholder="加一条任务，例如 周五前交剪片" />' +
-      '<input class="input" id="qOwner" placeholder="负责人" />' +
+      '<select class="input" id="qOwner">' + ownerOpts + '</select>' +
       '<select class="input" id="qStat">' + TASK_STATUS.map(s => '<option value="' + s + '"' + (s === '待沟通' ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
       '<input class="input" type="date" id="qDue" title="截止日期" value="' + TODAY + '" style="flex:0 0 132px" />' +
       '<button class="btn btn-primary btn-sm" id="qSave">添加</button>';
@@ -1422,7 +1419,13 @@ function progressCard(tasks) {
     const doSave = async () => {
       const title = $('#qTitle', add).value.trim();
       if (!title) return toast('先写任务名');
-      const body = { title, owner_name: $('#qOwner', add).value.trim(), status: $('#qStat', add).value };
+      const body = { title, status: $('#qStat', add).value };
+      const oid = $('#qOwner', add).value;
+      if (oid) {
+        body.owner_id = oid;
+        const m = (S.data.members || []).find(x => x.id === oid);
+        if (m) body.owner_name = m.display_name || m.email || '';
+      }
       if ($('#qDue', add).value) body.due_date = $('#qDue', add).value;
       try {
         await api('/api/tasks', { method: 'POST', body });
@@ -2126,7 +2129,7 @@ function customerDetail(cu) {
 function renderTasks(view) {
   view.appendChild(pageHead('项目任务', '发布任务、指派负责人、推进状态，每一步都有记录',
     (isAdmin() ? '<button class="btn btn-primary btn-sm" id="tNew">+ 发布任务</button>' : '<span class="pill pill-gray">员工不可发布任务</span>') +
-    '<button class="btn btn-ghost btn-sm" id="tMine">' + (UI.mine ? '看全部任务' : '只看我的') + '</button>'));
+    '<button class="btn btn-ghost btn-sm" id="tMine">' + (isAdmin() ? (UI.mine ? '看全部任务' : '只看我的') : (UI.mine ? '只看我的' : '看全部任务')) + '</button>'));
   const tm = view.querySelector('#tMine');
   if (tm) tm.onclick = () => { UI.mine = !UI.mine; route(); };
 
@@ -2137,7 +2140,7 @@ function renderTasks(view) {
       '<div class="form-grid">' +
       fgInput('tTitle', '任务名称', 'text', '', '如 12月短视频剪辑交付', true) +
       fgSelect('tCust', '所属客户', opts, '') +
-      fgInput('tOwner', '负责人', 'text', '', '同事姓名') +
+      fgSelect('tOwner', '负责人', [{ v: '', t: '暂不指派' }].concat((S.data.members || []).filter(m => m.is_active !== false).map(m => ({ v: m.id, t: m.display_name || m.email }))), '') +
       fgInput('tDue', '截止时间', 'date', '') +
       fgSelect('tPri', '优先级', [{ v: 'high', t: '高' }, { v: 'mid', t: '中' }, { v: 'low', t: '低' }], 'mid') +
       fgSelect('tStatus', '当前状态', TASK_STATUS.map(x => ({ v: x, t: x })), '待沟通') +
@@ -2155,10 +2158,16 @@ function renderTasks(view) {
       const body = {
         title, customer_id: cid || null,
         customer_name: cid ? (custList().find(x => x.id === cid) || {}).name || '' : '',
-        owner_name: $('#tOwner', c).value.trim(), due_date: $('#tDue', c).value || null,
+        due_date: $('#tDue', c).value || null,
         priority: $('#tPri', c).value, status: $('#tStatus', c).value,
         confirm_note: $('#tConfirm', c).value.trim(), detail: $('#tDetail', c).value.trim()
       };
+      const oid = $('#tOwner', c).value;
+      if (oid) {
+        body.owner_id = oid;
+        const m = (S.data.members || []).find(x => x.id === oid);
+        if (m) body.owner_name = m.display_name || m.email || '';
+      }
       try { await api('/api/tasks', { method: 'POST', body }); UI.newTask = false; await reload('任务已发布'); } catch (e) { toast(e.message); }
     };
   } else {
@@ -2166,13 +2175,17 @@ function renderTasks(view) {
   }
 
   const all0 = taskList();
-  const all = UI.mine ? all0.filter(t => S.user && t.owner_id === S.user.id) : all0;
+  /* 管理员默认看全部、可切只看我的；员工默认只看指派给自己的任务，可切看全部 */
+  const all = isAdmin()
+    ? (UI.mine ? all0.filter(t => S.user && t.owner_id === S.user.id) : all0)
+    : (UI.mine ? all0 : all0.filter(t => S.user && t.owner_id === S.user.id));
+  const mineView = isAdmin() ? UI.mine : !UI.mine;
   const c = el('div', 'card');
-  c.innerHTML = '<div class="card-h"><h3>' + (UI.mine ? '我的任务' : '全部任务') + '</h3><span class="hint">' + all.length + ' 条 · 点一行看明细</span></div>';
+  c.innerHTML = '<div class="card-h"><h3>' + (mineView ? '我的任务' : '全部任务') + '</h3><span class="hint">' + all.length + ' 条 · 点一行看明细</span></div>';
   const box = el('div', 'list');
   if (!all.length) {
-    box.innerHTML = '<div class="empty"><span class="ico">✅</span>' + (UI.mine ? '还没有指派给你的任务' : '还没有任务') +
-      '<div class="sub">' + (isAdmin() ? '点右上「发布任务」开始' : (UI.mine ? '在全部任务里点开一个，选「我来接手」' : '等管理员发布任务')) + '</div></div>';
+    box.innerHTML = '<div class="empty"><span class="ico">✅</span>' + (mineView ? '还没有指派给你的任务' : '还没有任务') +
+      '<div class="sub">' + (isAdmin() ? '点右上「发布任务」开始' : '等管理员发布任务，指派给你后会出现在这里') + '</div></div>';
   } else {
     all.slice().sort((a, b) => String(a.due_date || '9999').localeCompare(String(b.due_date || '9999')))
       .forEach(t => box.appendChild(taskBlock(t)));
