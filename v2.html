@@ -264,6 +264,7 @@ a{color:var(--brand);text-decoration:none}
 .feat .bdg.ok{background:#e8ffea;color:#007a1c}
 
 .cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+.dash-cols{margin-top:14px}
 .cols > div > .card + .card{margin-top:14px}
 /* 主页末尾块与上方两栏保持统一间距，避免贴边/重叠 */
 .cols + .ql-card{margin-top:14px}
@@ -404,6 +405,7 @@ a{color:var(--brand);text-decoration:none}
 .kpi.g3{background:linear-gradient(135deg,#ff9a3c 0%,#ff6b35 100%)}
 .kpi.g4{background:linear-gradient(135deg,#6b5bff 0%,#a878ff 100%)}
 .kpi.g5{background:linear-gradient(135deg,#ef4a52 0%,#ff8a6b 100%)}
+.kpi.g6{background:linear-gradient(135deg,#0f9b8e 0%,#38c6b4 100%)}
 .kpi.grad{border-color:transparent;color:#fff;box-shadow:0 8px 20px -10px rgba(29,33,41,.35)}
 .kpi.grad .lab{color:rgba(255,255,255,.9)}
 .kpi.grad .num,.kpi.grad .num.ok,.kpi.grad .num.bad{color:#fff}
@@ -583,6 +585,31 @@ a{color:var(--brand);text-decoration:none}
 .bn-day{display:flex;flex-direction:column;gap:2px}
 .bn-day .d1{font-size:12.5px;color:var(--text-2);font-weight:600}
 .bn-day .d2{font-size:11px;color:var(--text-4)}
+/* 红包：档位标签 / 未解锁提示 / 收入说明 */
+.bn-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600;
+  color:#f5484c;background:#fff1f2;border:1px solid #ffd9dc;vertical-align:2px}
+.bn-lock{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:9px 12px;border-radius:10px;
+  background:#fff8f0;border:1px solid #ffe0b8;color:#b25c00;font-size:12.5px}
+.bn-lock .btn{margin-left:auto}
+.bn-foot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--text-4)}
+.bn-slot.locked{cursor:default;opacity:.55;background:#f7f8fa;border-color:#e5e6eb}
+.bn-slot.locked:hover{transform:none;box-shadow:none;border-color:#e5e6eb}
+.bn-money{color:#f5484c;font-weight:800}
+/* 员工红包收入四卡 */
+.fin-sum.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* 主页紧凑版：团队公告 / 常用网址 */
+.notice-mini .notice-form{gap:6px;padding-bottom:9px;margin-bottom:8px}
+.notice-mini .notice-form .input,.notice-mini .notice-form .textarea{font-size:12.5px}
+.notice-mini .ntc{padding:7px 10px;border-radius:10px}
+.notice-mini .ntc-c{font-size:11.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.notice-mini .ntc-h{font-size:12px}
+.notice-mini .notice-list{display:flex;flex-direction:column;gap:7px}
+.ql-mini .qlinks{gap:9px}
+.ql-mini .qbtn{height:34px;padding:0 13px;font-size:12.5px}
+.ql-mini .ql-add{margin-top:10px;padding-top:10px;gap:6px}
+.ql-mini .ql-add input{height:30px;font-size:12.5px}
+.ql-mini .ql-add .btn{height:30px}
+.ql-mini .qbtn .ic{font-size:12px}
 
 /* 中等宽度：KPI 换两行 */
 @media (max-width:1180px){
@@ -602,6 +629,7 @@ a{color:var(--brand);text-decoration:none}
   .nav-item .cnt{display:none}
   .side-foot{display:none}
   .kpi-row,.stats,.fin-sum{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fin-sum.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cols,.grid-2,.build,.calc-wrap{grid-template-columns:1fr}
   .feat-grid{grid-template-columns:1fr 1fr}
   .form-grid{grid-template-columns:1fr}
@@ -797,6 +825,7 @@ const MODULES = [
   { key: 'dashboard', group: '工作台', label: '今日工作台', icon: '🏠', color: '#3370ff', crumb: '今日工作台', desc: '今天该干什么，一眼看清', render: renderDashboard },
   { key: 'tasks',     group: '工作台', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   desc: '发布任务、进度、交付状态', render: renderTasks },
   { key: 'bonus',     group: '工作台', label: '每日红包',   icon: '🎁', color: '#f5484c', crumb: '每日红包',   desc: '每天点 5 次，月底统一发放', render: renderBonus },
+  { key: 'links',     group: '工作台', label: '常用网址',   icon: '🔗', color: '#5b8cff', crumb: '常用网址', desc: '后台入口一键到达', render: renderLinks },
   { key: 'customers', group: '客户',   label: '客户档案',   icon: '👥', color: '#00b42a', crumb: '客户档案',   desc: '客户到哪一步、数据随时录', render: renderCustomers },
   { key: 'deliverables', group: '客户', label: '交付记录', icon: '📦', color: '#12b76a', crumb: '交付记录', desc: '按天记条数，客户页自动同步', render: renderDeliverables },
   { key: 'board',     group: '客户',   label: '客户看板',   icon: '📊', color: '#0fc6c2', crumb: '客户看板',   desc: '每个客户一条专属链接', render: renderBoard },
@@ -804,7 +833,6 @@ const MODULES = [
   { key: 'content',   group: '经营',   label: '内容排期',   icon: '📅', color: '#7d5cff', crumb: '内容排期',   desc: '公众号/知乎/短视频排期', render: renderContent },
   { key: 'calc',      group: '工具',   label: '计算器',     icon: '🧮', color: '#3370ff', crumb: '工具 / 计算器', desc: '四则运算 + 投放指标速算', render: renderCalc },
   { key: 'calendar',  group: '工具',   label: '营销日历',   icon: '🗓', color: '#ff7d00', crumb: '工具 / 营销日历', desc: '农历节日与电商大促', render: renderCalendar },
-  { key: 'links',     group: '工具',   label: '常用网址',   icon: '🔗', color: '#86909c', crumb: '工具 / 常用网址', desc: '后台入口一键到达', render: renderLinks },
   { key: 'editor',    group: '工具',   label: '文章编辑器', icon: '✍️', color: '#7d5cff', crumb: '工具 / 文章编辑器', desc: '写作、排版、转公众号样式', render: renderEditor }
 ];
 const modByKey = k => MODULES.find(m => m.key === k) || MODULES[0];
@@ -948,6 +976,12 @@ function renderDashboard(view) {
   const spends = (S.data && S.data.ad_spend) || [];
   const mSpend = spends.filter(r => String(r.stat_date || '').startsWith(THIS_MONTH)).reduce((s, r) => s + Number(r.spend || 0), 0);
   const custTotal = custList().length;
+  const admin = isAdmin();
+  const me = bonusMe() || {};
+  const myId = (S.user && S.user.id) || '';
+  const myAct = admin ? act : act.filter(t => t.owner_id === myId);
+  const myOver = admin ? overdue : overdue.filter(t => t.owner_id === myId);
+  const myDone = (admin ? tasks : tasks.filter(t => t.owner_id === myId)).filter(t => DONE_STATUS.includes(t.status)).length;
 
   const kpi = el('div', 'kpi-row');
   kpi.innerHTML =
@@ -955,56 +989,54 @@ function renderDashboard(view) {
     '<div class="num">' + d.getDate() + '<small>日</small></div>' +
     '<div class="foot">' + (d.getMonth() + 1) + ' 月 · ' + WEEK[d.getDay()] + '</div></div>' +
     kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', 'g1', 'customers') +
-    kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', 'g2', 'finance') +
-    kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', 'g3', 'finance') +
-    kpiCard('进行中任务', act.length, '项', todayDue.length ? '今天到期 ' + todayDue.length + ' 项' : '今天没有到期任务', 'g4', 'tasks') +
-    kpiCard('逾期任务', overdue.length, '项', overdue.length ? '需要今天处理' : '暂无逾期', 'g5', 'tasks');
+    (admin
+      ? kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', 'g2', 'finance') +
+        kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', 'g3', 'finance')
+      : kpiCard('本月红包', money(me.month_amount || 0), '', (me.payout && me.payout.status === '待发') ? '待发放 · 红包计入你的收入' : '已发放到本月收入', 'g2', 'bonus')) +
+    kpiCard(admin ? '进行中任务' : '我的进行中', myAct.length, '项', todayDue.filter(t => admin || t.owner_id === myId).length ? '今天到期 ' + todayDue.filter(t => admin || t.owner_id === myId).length + ' 项' : '今天没有到期任务', 'g4', 'tasks') +
+    kpiCard('逾期任务', myOver.length, '项', myOver.length ? '需要今天处理' : '暂无逾期', 'g5', 'tasks') +
+    kpiCard(admin ? '已完成任务' : '我已完成', myDone, '项', myDone ? '含已结款 / 已归档' : '完成第一个就有红包解锁', 'g6', 'tasks');
   $$('.kpi', kpi).forEach(n => { const k = n.dataset.go; if (k) n.onclick = () => go(k); });
   view.appendChild(kpi);
+
+  const ql = quickLinksCard(true);
+  view.appendChild(ql);
 
   const bnc = bonusCard();
   bnc.id = 'bonusCard';
   view.appendChild(bnc);
 
-  const nc = noticeCard();
-  view.appendChild(nc);
-
-  const cols = el('div', 'cols');
+  const cols = el('div', 'cols dash-cols');
   const left = el('div');
-  left.appendChild(zoneCard('今天要做什么', todayDue, '还没有今天的任务', '到期日是今天的任务会出现在这里'));
-  left.appendChild(zoneCard('待客户确认', waitClient, '没有在等客户回复的事', '状态为「待沟通 / 已报价 / 待素材 / 待验收」的任务会出现在这里'));
-  left.appendChild(progressCard(tasks));
+  left.appendChild(progressCard(admin ? tasks : tasks.filter(t => t.owner_id === myId)));
   const right = el('div');
-  right.appendChild(trendCard(spends));
-  right.appendChild(followCard());
-  right.appendChild(zoneCard('待收款', waitMoney, '没有待收款项目', '状态为「待付款」的项目会出现在这里'));
+  right.appendChild(noticeCard(true));
+  if (admin) right.appendChild(trendCard(spends));
   cols.appendChild(left); cols.appendChild(right);
   view.appendChild(cols);
-
-  view.appendChild(quickLinksCard());
 
   /* 入场动效：逐块浮现 */
   g.classList.add('rise');
   kpi.classList.add('rise'); kpi.style.animationDelay = '.05s';
-  bnc.classList.add('rise'); bnc.style.animationDelay = '.09s';
-  nc.classList.add('rise'); nc.style.animationDelay = '.12s';
-  cols.classList.add('rise'); cols.style.animationDelay = '.16s';
+  ql.classList.add('rise'); ql.style.animationDelay = '.07s';
+  bnc.classList.add('rise'); bnc.style.animationDelay = '.10s';
+  cols.classList.add('rise'); cols.style.animationDelay = '.14s';
 }
 
-/* 团队公告：管理员发布，员工首页显著位置能看到 */
-function noticeCard() {
-  const list = ((S.data && S.data.notices) || []).slice(0, 5);
-  const c = el('div', 'card lift notice-card');
+/* 团队公告：管理员发布，员工首页显著位置能看到；mini = 主页右栏的紧凑版 */
+function noticeCard(mini) {
+  const list = ((S.data && S.data.notices) || []).slice(0, mini ? 3 : 5);
+  const c = el('div', 'card lift notice-card' + (mini ? ' notice-mini' : ''));
   c.innerHTML = '<div class="card-h"><h3>📢 团队公告</h3><span class="hint">' +
-    (list.length ? '最新的在最上面 · 员工打开就能看到' : '还没有公告') + '</span></div>';
+    (list.length ? (mini ? '最新 ' + list.length + ' 条' : '最新的在最上面 · 员工打开就能看到') : '还没有公告') + '</span></div>';
   const b = el('div', 'card-b');
 
   if (isAdmin()) {
     const form = el('div', 'notice-form');
     form.innerHTML = '<input class="input" id="nTitle" placeholder="标题，如 本周排期调整（可不填）" />' +
-      '<textarea class="textarea" id="nText" style="min-height:58px" placeholder="要告诉大家的事：任务安排、要求、时间节点、注意事项…"></textarea>' +
-      '<div class="form-foot" style="border:none;padding:8px 0 2px"><button class="btn btn-primary btn-sm" id="nSave">发布公告</button>' +
-      '<span class="tip">发布后所有员工打开工作台都能看到</span></div>';
+      '<textarea class="textarea" id="nText" style="min-height:' + (mini ? 44 : 58) + 'px" placeholder="要告诉大家的事：任务安排、要求、时间节点…"></textarea>' +
+      '<div class="form-foot" style="border:none;padding:6px 0 2px"><button class="btn btn-primary btn-sm" id="nSave">发布公告</button>' +
+      '<span class="tip">发布后员工打开工作台就能看到</span></div>';
     b.appendChild(form);
   }
 
@@ -1052,8 +1084,8 @@ const QL_PALETTE = [
   ['#7dd3fc', '#0ea5e9', '#0369a1'],
   ['#c084fc', '#a855f7', '#7e22ce']
 ];
-function quickLinksCard() {
-  const c = el('div', 'card lift ql-card');
+function quickLinksCard(mini) {
+  const c = el('div', 'card lift ql-card' + (mini ? ' ql-mini' : ''));
   const head = el('div', 'card-h');
   head.innerHTML = '<h3>常用网址</h3><span class="hint">点一下直接打开 · 每加一个自动换颜色</span>' +
     '<span class="more"><span data-manage>管理</span></span>';
@@ -1089,7 +1121,7 @@ function quickLinksCard() {
   add.innerHTML = '<input class="n" id="qName" placeholder="名称，如 抖音后台" />' +
     '<input class="u" id="qUrl" placeholder="网址，如 douyin.com" />' +
     '<button class="btn btn-primary btn-sm" id="qAdd">+ 添加按钮</button>' +
-    '<span class="ql-tip">存在你的账号里 · 换电脑、清缓存都还在</span>';
+    (mini ? '' : '<span class="ql-tip">存在你的账号里 · 换电脑、清缓存都还在</span>');
   body.appendChild(add);
   add.querySelector('#qAdd').onclick = () => {
     const n = add.querySelector('#qName').value.trim();
@@ -1113,11 +1145,13 @@ function bonusBoard() { return (S.data && S.data.bonus_board) || null; }
 
 function bonusSlotsHtml(me) {
   const out = [];
+  const locked = me.unlocked === false;
   for (let i = 0; i < me.slots; i++) {
     const it = me.today_items[i];
-    out.push('<div class="bn-slot ' + (it ? 'done' : '') + '" data-slot="' + i + '">' +
+    out.push('<div class="bn-slot ' + (it ? 'done' : (locked ? 'locked' : '')) + '" data-slot="' + i + '">' +
       (it ? '<span class="am">+' + Number(it.amount).toFixed(2) + '</span><span class="txt">第 ' + (i + 1) + ' 次</span>'
-        : '<span class="ic">🧧</span><span class="txt">开一个</span>') + '</div>');
+        : (locked ? '<span class="ic">🔒</span><span class="txt">未解锁</span>'
+          : '<span class="ic">🧧</span><span class="txt">开一个</span>')) + '</div>');
   }
   return out.join('');
 }
@@ -1153,7 +1187,7 @@ function bonusCard() {
   if (!me) { c.appendChild(b); b.innerHTML = '<div class="dashed">红包数据加载中…</div>'; return c; }
   const head = el('div', 'card-h');
   head.innerHTML = '<h3>🎁 ' + (isAdmin() ? '员工红包' : '每日红包') + '</h3>' +
-    '<span class="hint">' + (isAdmin() ? '本月汇总 · 每月 ' + me.payday + ' 号统一发' : '每天 ' + me.slots + ' 次 · 最高 ' + Number(me.max_amount).toFixed(2) + ' 元 · 自动记入收入') + '</span>' +
+    '<span class="hint">' + (isAdmin() ? '本月汇总 · 每月 ' + me.payday + ' 号统一发' : '每天 ' + me.slots + ' 次 · 今日红包池 ' + money(me.today_quota) + ' · 自动记入收入') + '</span>' +
     '<span class="more"><span data-goto>' + (isAdmin() ? '发放明细' : '我的明细') + '</span></span>';
   head.querySelector('[data-goto]').onclick = () => go('bonus');
   c.appendChild(head);
@@ -1168,13 +1202,22 @@ function bonusCard() {
       '<div class="bn-slots"><button class="btn btn-primary btn-sm" data-mgr>去发放 / 改成员</button></div></div>';
     b.querySelector('[data-mgr]').onclick = () => go('bonus');
   } else {
-    b.innerHTML = '<div class="bn-row">' +
-      '<div class="bn-info"><div class="bn-big">今天已领 <b>' + money(me.today_amount) + '</b></div>' +
-      '<div class="bn-sub">还剩 ' + me.left + ' 次 · 连续签到 ' + me.streak + ' 天' +
-      (me.streak > 0 && me.streak % me.streak_step === 0 ? '（今天连签奖励已拿）' : '，再 ' + me.streak_need + ' 天多 ' + me.streak_amount + ' 元') +
-      ' · 本月累计 ' + money(me.month_amount) + '</div></div>' +
-      '<div class="bn-slots">' + bonusSlotsHtml(me) + '</div></div>';
-    $$('.bn-slot', b).forEach(n => { if (!n.classList.contains('done')) n.onclick = () => drawBonus(n); });
+    const locked = me.unlocked === false;
+    const pay = me.payout || { amount: 0, status: '待发' };
+    b.innerHTML =
+      (locked ? '<div class="bn-lock">🔒 完成第一个任务交付后解锁红包 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>' : '') +
+      '<div class="bn-row">' +
+        '<div class="bn-info"><div class="bn-big">今天已领 <b>' + money(me.today_amount) + '</b>' +
+          '<span class="bn-tag">' + (me.big_day ? '8 元大红包日' : money(me.today_quota) + ' 档') + '</span></div>' +
+        '<div class="bn-sub">还能开 ' + me.left + ' 次 · 连续签到 ' + me.streak + ' 天' +
+          (me.streak > 0 && me.streak % me.streak_step === 0 ? '（今天连签奖励已拿）' : '，再 ' + me.streak_need + ' 天多 ' + me.streak_amount + ' 元') +
+          ' </div>' +
+        '<div class="bn-sub">本月红包收入 <b class="bn-money">' + money(me.month_amount) + '</b> · ' +
+          (pay.status === '待发' ? '待发放' : '已发放') + ' ' + money(pay.amount) + ' · 发放日 ' + esc(me.next_pay) + '</div></div>' +
+        '<div class="bn-slots">' + bonusSlotsHtml(me) + '</div></div>';
+    const tt = b.querySelector('[data-totask]');
+    if (tt) tt.onclick = () => go('tasks');
+    if (!locked) $$('.bn-slot', b).forEach(n => { if (!n.classList.contains('done')) n.onclick = () => drawBonus(n); });
   }
   c.appendChild(b);
   return c;
@@ -1185,24 +1228,43 @@ function renderBonus(view) {
   if (!me) { view.appendChild(el('div', 'card', '<div class="empty">红包数据还没加载出来，点右上角 ⟳ 刷新</div>')); return; }
 
   if (!isAdmin()) {
-    view.appendChild(pageHead('每日红包', '每天 ' + me.slots + ' 次、每次最高 ' + Number(me.max_amount).toFixed(2) + ' 元，全部记入你的收入，每月 ' + me.payday + ' 号由管理员统一发放'));
+    const pay = me.payout || { amount: 0, status: '待发' };
+    const locked = me.unlocked === false;
+    view.appendChild(pageHead('每日红包', '每天 ' + me.slots + ' 次，当天红包池按 2 / 3 / 4 元分档（每月 15 号是 8 元大红包日），全部计入你的收入，每月 ' + me.payday + ' 号发放'));
+
+    /* 我的红包收入 */
+    const inc = el('div', 'fin-sum c4');
+    inc.innerHTML =
+      '<div class="s in"><div class="lab">本月红包收入</div><div class="num">' + money(me.month_amount) + '</div><div class="foot">共领 ' + me.month_count + ' 次</div></div>' +
+      '<div class="s"><div class="lab">已发放</div><div class="num">' + money(pay.status === '待发' ? 0 : pay.amount) + '</div><div class="foot">' + (pay.paid_at ? esc(fmtTime(pay.paid_at).slice(0, 10)) + ' 打款' : '还没打款') + '</div></div>' +
+      '<div class="s out"><div class="lab">待发放</div><div class="num">' + money(pay.status === '待发' ? pay.amount : 0) + '</div><div class="foot">发放日 ' + esc(me.next_pay) + '</div></div>' +
+      '<div class="s"><div class="lab">连续签到</div><div class="num">' + me.streak + ' 天</div><div class="foot">连满 ' + me.streak_step + ' 天额外 ' + me.streak_amount + ' 元</div></div>';
+    view.appendChild(inc);
+
     const c = el('div', 'card lift');
     const head = el('div', 'card-h');
-    head.innerHTML = '<h3>今天（' + esc(me.today.slice(5)) + '）</h3><span class="hint">剩 ' + me.left + ' 次</span>';
+    head.innerHTML = '<h3>今天（' + esc(me.today.slice(5)) + '）</h3>' +
+      '<span class="hint">' + (locked ? '完成第一个任务交付后解锁' : '今日红包池 ' + money(me.today_quota) + (me.big_day ? ' · 8 元大红包日' : '') + ' · 还能开 ' + me.left + ' 次') + '</span>' +
+      '<span class="more"></span>';
     c.appendChild(head);
     const b = el('div', 'card-b');
-    b.innerHTML = '<div class="bn-row">' +
-      '<div class="bn-info"><div class="bn-big">今日已领 <b>' + money(me.today_amount) + '</b></div>' +
-      '<div class="bn-sub">连续签到 ' + me.streak + ' 天' +
-      (me.streak > 0 && me.streak % me.streak_step === 0 ? ' · 今天连签奖励已到账' : ' · 再连续 ' + me.streak_need + ' 天额外多 ' + me.streak_amount + ' 元') +
-      ' · 本月累计 ' + money(me.month_amount) + '</div></div>' +
-      '<div class="bn-slots">' + bonusSlotsHtml(me) + '</div></div>';
+    b.innerHTML =
+      (locked ? '<div class="bn-lock">🔒 完成第一个任务交付（任务状态到「已结款 / 已归档」）后，红包自动解锁 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>' : '') +
+      '<div class="bn-row">' +
+        '<div class="bn-info"><div class="bn-big">今日已领 <b>' + money(me.today_amount) + '</b>' +
+          '<span class="bn-tag">' + (me.big_day ? '8 元档' : money(me.today_quota) + ' 档') + '</span></div>' +
+        '<div class="bn-sub">连续签到 ' + me.streak + ' 天' +
+          (me.streak > 0 && me.streak % me.streak_step === 0 ? ' · 今天连签奖励已到账' : ' · 再连续 ' + me.streak_need + ' 天额外多 ' + me.streak_amount + ' 元') +
+          ' · 本月累计 ' + money(me.month_amount) + '</div></div>' +
+        '<div class="bn-slots">' + bonusSlotsHtml(me) + '</div></div>';
     c.appendChild(b);
-    $$('.bn-slot', b).forEach(n => { if (!n.classList.contains('done')) n.onclick = () => drawBonus(n); });
+    const tt = b.querySelector('[data-totask]');
+    if (tt) tt.onclick = () => go('tasks');
+    if (!locked) $$('.bn-slot', b).forEach(n => { if (!n.classList.contains('done')) n.onclick = () => drawBonus(n); });
     view.appendChild(c);
 
     const c2 = el('div', 'card');
-    c2.innerHTML = '<div class="card-h"><h3>我的红包明细</h3><span class="hint">近两个月的每一天</span></div>';
+    c2.innerHTML = '<div class="card-h"><h3>我的红包明细</h3><span class="hint">近两个月的每一天 · 红包每月 ' + me.payday + ' 号一起发</span></div>';
     const b2 = el('div', 'card-b');
     if (!me.days.length) b2.innerHTML = '<div class="dashed">还没有记录，今天点一下就开始记</div>';
     else b2.innerHTML = '<table class="bn-table"><thead><tr><th>日期</th><th class="num">次数</th><th class="num">随机红包</th><th class="num">连签奖励</th><th class="num">当天合计</th></tr></thead><tbody>' +
@@ -1212,8 +1274,9 @@ function renderBonus(view) {
         '<td class="num">' + (d.streak ? money(d.streak) : '—') + '</td>' +
         '<td class="num"><b>' + money(d.amount) + '</b></td></tr>').join('') +
       '</tbody></table>' +
-      '<div style="margin-top:12px;font-size:12px;color:#86909c">本月累计 ' + money(me.month_amount) + '（' + me.month_count + ' 次）' +
-      (me.month_streak_amount ? '，其中连签奖励 ' + money(me.month_streak_amount) : '') + ' · 发放日 ' + esc(me.next_pay) + '</div>';
+      '<div class="bn-foot">本月累计 ' + money(me.month_amount) + '（' + me.month_count + ' 次）' +
+      (me.month_streak_amount ? '，含连签奖励 ' + money(me.month_streak_amount) : '') + ' · 发放日 ' + esc(me.next_pay) +
+      ' · 红包已自动记入你的收入</div>';
     c2.appendChild(b2);
     view.appendChild(c2);
     return;
@@ -1222,7 +1285,7 @@ function renderBonus(view) {
   /* 管理员视图 */
   const bd = bonusBoard() || { period: me.period, items: [], total: 0, pending: 0, paid: 0, payday: me.payday, draw_count: 0 };
   const headBtns = '<button class="btn btn-primary btn-sm" id="bnPayAll">一键发放本月</button>';
-  view.appendChild(pageHead('员工红包', '每天 ' + me.slots + ' 次 · 每次最高 ' + Number(me.max_amount).toFixed(2) + ' 元 · 每月 ' + bd.payday + ' 号发，按这张表发完点一下标记', headBtns));
+  view.appendChild(pageHead('员工红包', '每天 ' + me.slots + ' 次，按当天红包池 2 / 3 / 4 元分档（每月 15 号 8 元大红包日）；每月 ' + bd.payday + ' 号发，按这张表发完点一下标记', headBtns));
 
   const c = el('div', 'card lift');
   c.innerHTML = '<div class="card-h"><h3>' + esc(bd.period) + ' 发放汇总</h3><span class="hint">右侧是当月累计</span></div>';
