@@ -109,7 +109,6 @@
   .cal-cell.empty{background:transparent}
   .cal-cell.has{background:linear-gradient(160deg,#6a95ff,#3370ff);color:#fff;box-shadow:0 6px 14px -8px rgba(51,112,255,.85)}
   .cal-cell.today{box-shadow:0 0 0 2px #7b5cff inset}
-  .cal-cell.today::after{content:"今天";position:absolute;top:3px;right:4px;font-size:8.5px;font-weight:600;opacity:.9}
   .cal-cell b{font-size:10.5px;font-weight:600;margin-top:4px;opacity:.96;letter-spacing:.2px}
   .cal-cell:not(.has) b{visibility:hidden}
   .cal-foot{display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px 2px;font-size:12px;color:var(--t2)}
@@ -262,8 +261,9 @@ function render(d) {
   const calCard = `<div class="card">
     <div class="ch"><h2>${today.getMonth() + 1} 月交付日历</h2><span class="hint">蓝底为已交付</span></div>
     ${calendar(d.month_days || [])}
-    <div class="cal-foot"><span><i style="background:linear-gradient(160deg,#6a95ff,#3370ff)"></i>已交付（数字为当天条数）</span>
-    <span><i style="background:#f5f7fc;border:1px solid #e8eaf0"></i>未交付</span></div>
+    <div class="cal-foot"><span><i style="background:linear-gradient(160deg,#6a95ff,#3370ff)"></i>已交付（下方数字为当天条数）</span>
+    <span><i style="background:#f5f7fc;border:1px solid #e8eaf0"></i>未交付</span>
+    <span><i style="background:#fff;border:2px solid #7b5cff"></i>紫色描边为今天</span></div>
   </div>`;
 
   /* ---------- 投放数据（花费 / 曝光 / 点击 / 线索 / 对接 / 播放 / 发布） ---------- */
