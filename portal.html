@@ -104,7 +104,7 @@ const fmtTime = iso => { const d = new Date(iso); const p = n => String(n).padSt
 
 /* ---------- 图表：柱状（本月每日条数） ---------- */
 function barChart(days) {
-  const W = 640, H = 200, padL = 26, padR = 8, padT = 12, padB = 22;
+  const W = 640, H = 200, padL = 26, padR = 14, padT = 12, padB = 22;
   const max = Math.max(1, ...days.map(d => d.items));
   const innerW = W - padL - padR, innerH = H - padT - padB;
   const bw = Math.max(3, Math.min(16, innerW / days.length - 2.4));
@@ -137,7 +137,7 @@ function barChart(days) {
 
 /* ---------- 图表：累计曲线 ---------- */
 function lineChart(points) {
-  const W = 640, H = 210, padL = 30, padR = 10, padT = 14, padB = 24;
+  const W = 640, H = 210, padL = 30, padR = 28, padT = 14, padB = 24;
   const innerW = W - padL - padR, innerH = H - padT - padB;
   const max = Math.max(1, ...points.map(p => p.total));
   const stepX = innerW / Math.max(1, points.length - 1);
@@ -239,7 +239,7 @@ function showError(msg) {
 
 if (!TOKEN && !SLUG) showError('链接不完整');
 else {
-  fetch(API + '/api/c/delivery?' + (TOKEN ? 't=' + encodeURIComponent(TOKEN) : 's=' + encodeURIComponent(SLUG)), { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined })
+  fetch(API + '/api/c/delivery?' + (TOKEN ? 't=' + encodeURIComponent(TOKEN) : 's=' + encodeURIComponent(SLUG)) + '&_=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined })
     .then(r => r.json().then(j => ({ ok: r.ok, j })))
     .then(({ ok, j }) => { if (!ok) return showError(j.error || '链接无效'); render(j); })
     .catch(() => { app.innerHTML = '<div class="loading">网络有点慢，请下拉刷新再试…</div>'; });
