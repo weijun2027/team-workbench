@@ -1384,21 +1384,6 @@ function kpiCard(label, num, unit, foot, g, target) {  return '<div class="kpi g
     '<div class="num">' + esc(String(num)) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div>' +
     '<div class="foot">' + esc(foot) + '</div></div>';
 }
-function zoneCard(title, items, emptyTitle, emptySub) {
-  const c = el('div', 'card lift');
-  c.appendChild(el('div', 'card-h',
-    '<h3>' + esc(title) + '</h3><span class="hint">' + items.length + ' 项</span>' +
-    '<span class="more"><span data-goto>查看全部</span></span>'));
-  const box = el('div', 'list');
-  if (!items.length) {
-    box.innerHTML = '<div class="empty"><span class="ico">○</span>' + esc(emptyTitle) + '<div class="sub">' + esc(emptySub) + '</div></div>';
-  } else {
-    items.slice(0, 6).forEach(t => box.appendChild(taskRow(t)));
-  }
-  c.appendChild(box);
-  c.querySelector('[data-goto]').onclick = () => go('tasks');
-  return c;
-}
 function taskRow(t) {
   const g = groupOf(t.status);
   const row = el('div', 'row click ' + g.cls + '-row');
@@ -1431,7 +1416,7 @@ function progressCard(tasks) {
       '<input class="input name" id="qTitle" placeholder="加一条任务，例如 周五前交剪片" />' +
       '<input class="input" id="qOwner" placeholder="负责人" />' +
       '<select class="input" id="qStat">' + TASK_STATUS.map(s => '<option value="' + s + '"' + (s === '待沟通' ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
-      '<input class="input" type="date" id="qDue" title="截止日期（填今天就会出现在「今天要做什么」）" value="' + TODAY + '" style="flex:0 0 132px" />' +
+      '<input class="input" type="date" id="qDue" title="截止日期" value="' + TODAY + '" style="flex:0 0 132px" />' +
       '<button class="btn btn-primary btn-sm" id="qSave">添加</button>';
     c.appendChild(add);
     const doSave = async () => {
@@ -1511,36 +1496,6 @@ function progressCard(tasks) {
   });
   $('[data-clr]', bulk).onclick = () => { $$('.chk', box).forEach(x => x.checked = false); refreshBulk(); };
   c.querySelector('[data-goto]').onclick = () => go('tasks');
-  return c;
-}
-function followCard() {
-  const c = el('div', 'card lift');
-  const rows = custList().filter(x => x.next_follow)
-    .map(x => ({ x, d: dayDiff(TODAY, String(x.next_follow).slice(0, 10)) }))
-    .filter(o => o.d !== null && o.d <= 2)
-    .sort((a, b) => a.d - b.d);
-  c.innerHTML = '<div class="card-h"><h3>待跟进客户</h3><span class="hint">' + (rows.length ? rows.length + ' 位要联系' : '近期都安排好了') + '</span></div>';
-  const box = el('div', 'card-b');
-  if (!rows.length) {
-    box.innerHTML = '<div class="dashed">没有临近的跟进计划<div style="margin-top:4px;color:#c0c4cc">在客户档案里填「下次跟进」，到日子这里会提醒你</div></div>';
-  } else {
-    const list = el('div', 'list');
-    rows.forEach(o => {
-      const cu = o.x;
-      const row = el('div', 'row');
-      const tone = o.d < 0 ? 'red' : (o.d === 0 ? 'orange' : 'gray');
-      const when = o.d < 0 ? '逾期 ' + Math.abs(o.d) + ' 天' : (o.d === 0 ? '今天跟进' : o.d + ' 天后');
-      row.innerHTML = '<div class="main-t"><div class="t1">' + esc(cu.name || '未命名') + ' ' + statusPill(cu.stage) + '</div>' +
-        '<div class="t2">' + (cu.contact ? '<span>联系人 ' + esc(cu.contact) + '</span>' : '') +
-        (cu.project ? '<span>' + esc(cu.project) + '</span>' : '') +
-        (cu.phone ? '<span>' + esc(cu.phone) + '</span>' : '') + '</div></div>' +
-        '<div class="tail">' + pill(when, tone) + '</div>';
-      row.onclick = () => { UI.customerId = cu.id; go('customers'); };
-      list.appendChild(row);
-    });
-    box.appendChild(list);
-  }
-  c.appendChild(box);
   return c;
 }
 function trendCard(spends) {
