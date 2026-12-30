@@ -384,6 +384,47 @@ a{color:var(--brand);text-decoration:none}
   background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 70%);right:-46px;top:-64px}
 .kpi.hero::after{display:none}
 
+/* 全部 KPI 卡片渐变换色 */
+.kpi.g1{background:linear-gradient(135deg,#3b82f6 0%,#06b6d4 100%)}
+.kpi.g2{background:linear-gradient(135deg,#0ea36b 0%,#3ddc84 100%)}
+.kpi.g3{background:linear-gradient(135deg,#ff9a3c 0%,#ff6b35 100%)}
+.kpi.g4{background:linear-gradient(135deg,#6b5bff 0%,#a878ff 100%)}
+.kpi.g5{background:linear-gradient(135deg,#ef4a52 0%,#ff8a6b 100%)}
+.kpi.grad{border-color:transparent;color:#fff;box-shadow:0 8px 20px -10px rgba(29,33,41,.35)}
+.kpi.grad .lab{color:rgba(255,255,255,.9)}
+.kpi.grad .num,.kpi.grad .num.ok,.kpi.grad .num.bad{color:#fff}
+.kpi.grad .num small{color:rgba(255,255,255,.78)}
+.kpi.grad .foot{color:rgba(255,255,255,.82)}
+.kpi.grad::before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.24),rgba(255,255,255,0) 70%);right:-44px;top:-58px}
+.kpi.grad:hover{transform:translateY(-2px);box-shadow:0 14px 28px -14px rgba(29,33,41,.4)}
+
+/* 任务进度卡：三色状态 + 可直接加任务 */
+.tadd{display:flex;gap:8px;padding:12px 16px;border-bottom:1px dashed var(--line);flex-wrap:wrap;background:#fbfcff}
+.tadd .input{flex:1 1 110px;min-width:0;height:32px;font-size:12.5px}
+.tadd .input.name{flex:2 1 190px}
+.tadd select.input{padding:0 8px}
+.prow .l1 .chk{width:14px;height:14px;flex:0 0 auto;accent-color:#3370ff;cursor:pointer}
+.pstat{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:2px 4px;background:#fff;
+  color:var(--text-3);outline:none;cursor:pointer;flex:0 0 auto;max-width:96px}
+.prow.g-todo{background:linear-gradient(90deg,#f6f7f9,#fff);border-left:3px solid #c9cdd4}
+.prow.g-doing{background:linear-gradient(90deg,#fff6ea,#fff);border-left:3px solid #ff9a3c}
+.prow.g-done{background:linear-gradient(90deg,#eefaf2,#fff);border-left:3px solid #12b76a}
+.prow.g-todo .track i{background:linear-gradient(90deg,#d3d7de,#9aa1ac)}
+.prow.g-doing .track i{background:linear-gradient(90deg,#ffc078,#ff7d00)}
+.prow.g-done .track i{background:linear-gradient(90deg,#63e29c,#12b76a)}
+.prow.g-doing .pstat{color:#b95b00;border-color:#ffd9b0;background:#fffaf3}
+.prow.g-done .pstat{color:#0a7a2f;border-color:#bfe9cd;background:#f5fdf8}
+.prow.g-done .t{color:var(--text-3);text-decoration:line-through;text-decoration-color:#c9cdd4}
+.tbulk{display:none;align-items:center;gap:8px;padding:10px 16px;background:#f2f6ff;
+  border-top:1px dashed var(--line);flex-wrap:wrap;font-size:12px;color:var(--text-2)}
+.tbulk.on{display:flex}
+.tbulk b{color:#3370ff}
+.row.g-todo-row{border-left:3px solid #c9cdd4}
+.row.g-doing-row{border-left:3px solid #ff9a3c;background:linear-gradient(90deg,#fffaf3,#fff)}
+.row.g-done-row{border-left:3px solid #12b76a;background:linear-gradient(90deg,#f4fcf7,#fff)}
+.row.g-done-row .t1{color:var(--text-3)}
+
 .feat{will-change:transform}
 .feat .tile{transition:transform .18s ease, box-shadow .18s ease}
 .feat:hover{box-shadow:0 14px 28px -14px var(--c),0 4px 10px rgba(29,33,41,.06)}
@@ -821,11 +862,11 @@ function renderDashboard(view) {
     '<div class="kpi hero" data-go="dashboard"><div class="lab">今天</div>' +
     '<div class="num">' + d.getDate() + '<small>日</small></div>' +
     '<div class="foot">' + (d.getMonth() + 1) + ' 月 · ' + WEEK[d.getDay()] + '</div></div>' +
-    kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', '', 'customers') +
-    kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', mIn ? 'ok' : '', 'finance') +
-    kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', '', 'finance') +
-    kpiCard('进行中任务', act.length, '项', todayDue.length ? '今天到期 ' + todayDue.length + ' 项' : '今天没有到期任务', '', 'tasks') +
-    kpiCard('逾期任务', overdue.length, '项', overdue.length ? '需要今天处理' : '暂无逾期', overdue.length ? 'bad' : 'ok', 'tasks');
+    kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', 'g1', 'customers') +
+    kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', 'g2', 'finance') +
+    kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', 'g3', 'finance') +
+    kpiCard('进行中任务', act.length, '项', todayDue.length ? '今天到期 ' + todayDue.length + ' 项' : '今天没有到期任务', 'g4', 'tasks') +
+    kpiCard('逾期任务', overdue.length, '项', overdue.length ? '需要今天处理' : '暂无逾期', 'g5', 'tasks');
   $$('.kpi', kpi).forEach(n => { const k = n.dataset.go; if (k) n.onclick = () => go(k); });
   view.appendChild(kpi);
 
@@ -1002,9 +1043,9 @@ function quickLinksCard() {
   c.appendChild(body);
   return c;
 }
-function kpiCard(label, num, unit, foot, tone, target) {
-  return '<div class="kpi" data-go="' + (target || '') + '"><div class="lab">' + esc(label) + '</div>' +
-    '<div class="num ' + (tone || '') + '">' + esc(String(num)) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div>' +
+function kpiCard(label, num, unit, foot, g, target) {
+  return '<div class="kpi grad ' + (g || 'g1') + '" data-go="' + (target || '') + '"><div class="lab">' + esc(label) + '</div>' +
+    '<div class="num">' + esc(String(num)) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div>' +
     '<div class="foot">' + esc(foot) + '</div></div>';
 }
 function zoneCard(title, items, emptyTitle, emptySub) {
@@ -1023,35 +1064,113 @@ function zoneCard(title, items, emptyTitle, emptySub) {
   return c;
 }
 function taskRow(t) {
-  const row = el('div', 'row click');
+  const g = groupOf(t.status);
+  const row = el('div', 'row click ' + g.cls + '-row');
   row.innerHTML = '<div class="main-t"><div class="t1">' + esc(t.title || '未命名任务') + '</div>' +
     '<div class="t2"><span>' + esc(t.customer_name || '未关联客户') + '</span><span>' + esc(t.owner_name || '未指派') + '</span></div></div>' +
     '<div class="tail">' + (t.due_date ? pill(dueText(t.due_date), dueTone(t.due_date)) : '') + statusPill(t.status) + '</div>';
   row.onclick = () => { UI.taskId = (UI.taskId === t.id ? null : t.id); if (currentKey() === 'tasks') route(); else go('tasks'); };
   return row;
 }
+/* 任务进度分组：未开始 / 进行中 / 已结束（颜色区分） */
+const TASK_GROUPS = [
+  { key: 'todo',  name: '未开始', cls: 'g-todo',  tone: 'gray',   statuses: ['待沟通', '已报价', '待付款', '待素材'], pct: 12 },
+  { key: 'doing', name: '进行中', cls: 'g-doing', tone: 'orange', statuses: ['制作中', '待验收'], pct: 62 },
+  { key: 'done',  name: '已结束', cls: 'g-done',  tone: 'green',  statuses: ['已结款', '已归档'], pct: 100 }
+];
+const groupOf = (s) => TASK_GROUPS.find(g => g.statuses.includes(s)) || TASK_GROUPS[0];
+
 function progressCard(tasks) {
   const c = el('div', 'card lift');
-  const open = tasks.filter(t => !DONE_STATUS.includes(t.status));
-  c.innerHTML = '<div class="card-h"><h3>任务进度</h3><span class="hint">' + open.length + ' 项进行中</span>' +
-    '<span class="more"><span data-goto>查看全部</span></span></div>';
+  const cnt = { todo: 0, doing: 0, done: 0 };
+  tasks.forEach(t => { cnt[groupOf(t.status).key]++; });
+  c.innerHTML = '<div class="card-h"><h3>任务进度</h3><span class="hint">' +
+    '<b style="color:#86909c">未开始 ' + cnt.todo + '</b> · <b style="color:#ff7d00">进行中 ' + cnt.doing + '</b> · <b style="color:#12b76a">已结束 ' + cnt.done + '</b>' +
+    '</span><span class="more"><span data-goto>查看全部</span></span></div>';
+
+  /* 直接添加任务（管理员） */
+  if (isAdmin()) {
+    const add = el('div', 'tadd');
+    add.innerHTML =
+      '<input class="input name" id="qTitle" placeholder="加一条任务，例如 周五前交剪片" />' +
+      '<input class="input" id="qOwner" placeholder="负责人" />' +
+      '<select class="input" id="qStat">' + TASK_STATUS.map(s => '<option value="' + s + '"' + (s === '待沟通' ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
+      '<button class="btn btn-primary btn-sm" id="qSave">添加</button>';
+    c.appendChild(add);
+    const doSave = async () => {
+      const title = $('#qTitle', add).value.trim();
+      if (!title) return toast('先写任务名');
+      try {
+        await api('/api/tasks', { method: 'POST', body: { title, owner_name: $('#qOwner', add).value.trim(), status: $('#qStat', add).value } });
+        await reload('任务已添加');
+      } catch (e) { toast(e.message); }
+    };
+    $('#qSave', add).onclick = doSave;
+    $('#qTitle', add).addEventListener('keydown', e => { if (e.key === 'Enter') doSave(); });
+  }
+
   const box = el('div', 'list');
-  if (!open.length) {
-    box.innerHTML = '<div class="empty"><span class="ico">◔</span>还没有进行中的任务<div class="sub">发布任务后，这里显示每条任务的推进程度</div></div>';
+  const order = { doing: 0, todo: 1, done: 2 };
+  const rows = tasks.slice().sort((a, b) => (order[groupOf(a.status).key] - order[groupOf(b.status).key]) ||
+    String(a.due_date || '9999').localeCompare(String(b.due_date || '9999'))).slice(0, 8);
+
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty"><span class="ico">◔</span>还没有任务' +
+      '<div class="sub">' + (isAdmin() ? '上面输入任务名点「添加」，这里就出现进度条' : '等管理员分配任务') + '</div></div>';
   } else {
-    open.slice(0, 6).forEach(t => {
-      const idx = Math.max(0, TASK_STATUS.indexOf(t.status));
-      const pct = Math.round(idx / (TASK_STATUS.length - 1) * 100);
-      const row = el('div', 'prow');
-      row.innerHTML = '<div class="l1"><span class="t">' + esc(t.title || '未命名任务') + '</span>' + statusPill(t.status) + '</div>' +
-        '<div class="l2"><span class="sub">' + esc(t.owner_name || '未指派') + '</span>' +
-        '<span class="track"><i style="width:' + Math.max(6, pct) + '%"></i></span>' +
-        '<span class="sub">' + pct + '%</span></div>';
+    rows.forEach(t => {
+      const g = groupOf(t.status);
+      const row = el('div', 'prow ' + g.cls);
+      row.innerHTML = '<div class="l1">' +
+        '<input type="checkbox" class="chk" data-pick="' + t.id + '" title="勾选后可批量改进度" />' +
+        '<span class="t">' + esc(t.title || '未命名任务') + '</span>' +
+        '<select class="pstat" data-tid="' + t.id + '">' +
+        TASK_STATUS.map(s => '<option value="' + s + '"' + (s === t.status ? ' selected' : '') + '>' + s + '</option>').join('') +
+        '</select></div>' +
+        '<div class="l2"><span class="sub">' + esc(t.owner_name || '未指派') + (t.customer_name ? ' · ' + esc(t.customer_name) : '') + '</span>' +
+        '<span class="track"><i style="width:' + g.pct + '%"></i></span><span class="sub">' + g.pct + '%</span></div>';
+
+      row.querySelector('.chk').onclick = (e) => e.stopPropagation();
+      row.querySelector('.pstat').onclick = (e) => e.stopPropagation();
+      row.querySelector('.pstat').onchange = async (e) => {
+        e.stopPropagation();
+        try { await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: e.target.value } }); await reload('状态已更新'); }
+        catch (err) { toast(err.message); }
+      };
       row.onclick = () => { UI.taskId = t.id; go('tasks'); };
       box.appendChild(row);
+      row.querySelector('.chk').addEventListener('change', refreshBulk);
     });
   }
   c.appendChild(box);
+
+  /* 批量改进度 */
+  const bulk = el('div', 'tbulk');
+  bulk.innerHTML = '<span>已选 <b id="qN">0</b> 项</span>' +
+    '<button class="btn btn-ghost btn-xs" data-set="待沟通">设为未开始</button>' +
+    '<button class="btn btn-ghost btn-xs" data-set="制作中">设为进行中</button>' +
+    '<button class="btn btn-ghost btn-xs" data-set="已结款">设为已结束</button>' +
+    '<button class="btn btn-ghost btn-xs" data-clr>取消选择</button>';
+  c.appendChild(bulk);
+
+  function picked() { return $$('.chk', box).filter(x => x.checked).map(x => x.dataset.pick); }
+  function refreshBulk() {
+    const n = picked().length;
+    $('#qN', bulk).textContent = n;
+    bulk.classList.toggle('on', n > 0);
+  }
+  $$('[data-set]', bulk).forEach(b => {
+    b.onclick = async () => {
+      const ids = picked();
+      if (!ids.length) return;
+      b.disabled = true;
+      try {
+        for (const id of ids) await api('/api/tasks/' + id, { method: 'PATCH', body: { status: b.dataset.set } });
+        await reload('已把 ' + ids.length + ' 个任务设为「' + b.dataset.set + '」');
+      } catch (e) { toast(e.message); b.disabled = false; }
+    };
+  });
+  $('[data-clr]', bulk).onclick = () => { $$('.chk', box).forEach(x => x.checked = false); refreshBulk(); };
   c.querySelector('[data-goto]').onclick = () => go('tasks');
   return c;
 }
