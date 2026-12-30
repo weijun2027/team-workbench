@@ -208,10 +208,16 @@ a{color:var(--brand);text-decoration:none}
 .log .c{font-size:12.5px;color:var(--text-2);margin-top:3px;white-space:pre-wrap}
 
 /* 主页 */
-.greet{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.greet .hi{font-size:20px;font-weight:600;letter-spacing:.2px}
-.greet .meta{font-size:12.5px;color:var(--text-3);padding-bottom:2px}
-.greet .live{margin-left:auto;font-size:12px;color:var(--text-3);display:flex;align-items:center;gap:6px;padding-bottom:2px}
+.greet{display:flex;align-items:center;gap:20px;margin-bottom:14px;flex-wrap:wrap}
+.greet .hi{font-size:27px;font-weight:700;letter-spacing:.4px;line-height:1.25}
+.gcards{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.gc{position:relative;min-width:110px;padding:8px 13px 9px 15px;border-radius:12px;background:#fff;
+  border:1px solid var(--line);box-shadow:0 3px 10px rgba(29,33,41,.05);overflow:hidden}
+.gc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gc,#3370ff)}
+.gc i{display:block;font-style:normal;font-size:11px;color:var(--text-3);letter-spacing:.4px}
+.gc b{display:block;font-size:16px;font-weight:700;margin-top:2px;letter-spacing:.2px;white-space:nowrap}
+.gc span{display:block;font-size:11.5px;color:var(--text-3);margin-top:1px;white-space:nowrap}
+.gc.gca{--gc:#3370ff}.gc.gcb{--gc:#7d5cff}.gc.gcc{--gc:#ff7d00}.gc.gcd{--gc:#00b42a}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(0,180,42,.14)}
 
 .kpi-row{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
@@ -369,7 +375,6 @@ a{color:var(--brand);text-decoration:none}
 .greet{padding-bottom:2px}
 .greet .hi{letter-spacing:.3px;background:linear-gradient(92deg,#1d2129 0%,#33499a 62%,#4c5bd4 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
-.greet .live{padding:3px 9px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
 
 .kpi{position:relative;overflow:hidden}
 .kpi::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;
@@ -845,10 +850,34 @@ function renderDashboard(view) {
   const waitMoney = act.filter(t => t.status === '待付款');
 
   const g = el('div', 'greet');
+  const lu = solar2lunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const lunarTxt = lu ? ((lu.lDay === 1 ? (lu.isLeap ? '闰' : '') + LUNAR_MONTH[lu.lMonth - 1] + '月' : LUNAR_MONTH[lu.lMonth - 1] + '月' + LUNAR_DAY[lu.lDay - 1])) : '';
+  const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥';
+  const ly = lu ? lu.lYear : d.getFullYear();
+  const gz = GAN[(ly - 4) % 10] + ZHI[(ly - 4) % 12] + '年';
+  let nextFest = null;
+  for (let k = 0; k < 45 && !nextFest; k++) {
+    const dd = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
+    const fs = festivalsOf(dd.getFullYear(), dd.getMonth() + 1, dd.getDate());
+    if (fs.length) nextFest = { name: fs[0].name, days: k };
+  }
   g.innerHTML = '<div class="hi">' + hi + '，' + esc(name) + '</div>' +
-    '<div class="meta">' + d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · ' + WEEK[d.getDay()] + '</div>' +
-    '<div class="live"><span class="dot"></span>数据实时同步 · ' + pad(hh) + ':' + pad(d.getMinutes()) + '</div>';
+    '<div class="gcards">' +
+      '<div class="gc gca"><i>日期</i><b>' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日</b><span>' + WEEK[d.getDay()] + '</span></div>' +
+      '<div class="gc gcb"><i>农历</i><b>' + esc(lunarTxt) + '</b><span>' + esc(gz) + '</span></div>' +
+      '<div class="gc gcc"><i>节日</i><b>' + esc(nextFest ? nextFest.name : '无') + '</b><span>' +
+        esc(nextFest ? (nextFest.days === 0 ? '就是今天' : '还有 ' + nextFest.days + ' 天') : '近期没有节日') + '</span></div>' +
+      '<div class="gc gcd"><i>时间</i><b id="gcClock">' + pad(hh) + ':' + pad(d.getMinutes()) + '</b><span>数据实时同步</span></div>' +
+    '</div>';
   view.appendChild(g);
+  /* 时间卡每 30 秒走一次 */
+  clearInterval(window.__wbClock);
+  window.__wbClock = setInterval(() => {
+    const n = document.getElementById('gcClock');
+    if (!n) return clearInterval(window.__wbClock);
+    const t = new Date();
+    n.textContent = pad(t.getHours()) + ':' + pad(t.getMinutes());
+  }, 30000);
 
   const fin = finList();
   const mFin = monthFin(fin);
@@ -872,35 +901,6 @@ function renderDashboard(view) {
 
   const nc = noticeCard();
   view.appendChild(nc);
-
-  const fh = el('div', 'feat-h');
-  fh.innerHTML = '<h3>功能入口</h3><span class="hint">点卡片进入，与左侧导航一致</span>';
-  view.appendChild(fh);
-  const fg = el('div', 'feat-grid');
-  const badgeOf = (k) => {
-    if (k === 'customers') return { txt: custTotal ? custTotal + ' 位' : '新建' };
-    if (k === 'tasks') return { txt: act.length + ' 进行', hot: overdue.length > 0 };
-    if (k === 'finance') return { txt: mFin.length ? money(mIn - mOut) : '记账', ok: mFin.length > 0 };
-    if (k === 'content') {
-      const ps = planList();
-      const pend = ps.filter(p => p.write_status !== '已发布').length;
-      return { txt: ps.length ? (pend ? pend + ' 条待发' : '全部已发') : '新建', ok: ps.length > 0 && !pend };
-    }
-    if (k === 'board') { const n = ((S.data && S.data.client_links) || []).length; return { txt: n ? n + ' 个' : '未生成' }; }
-    if (k === 'calc' || k === 'links' || k === 'calendar' || k === 'editor') return { txt: '可用', ok: true };
-    return { txt: '待建' };
-  };
-  MODULES.filter(m => m.key !== 'dashboard').forEach(m => {
-    const b = badgeOf(m.key);
-    const card = el('div', 'feat');
-    card.style.setProperty('--c', m.color);
-    card.innerHTML = '<span class="tile" style="background:' + m.color + '">' + m.icon + '</span>' +
-      '<span class="bdg' + (b.hot ? ' hot' : b.ok ? ' ok' : '') + '">' + esc(b.txt) + '</span>' +
-      '<div class="nm">' + esc(m.label) + '</div><div class="ds">' + esc(m.desc || '') + '</div>';
-    card.onclick = () => go(m.key);
-    fg.appendChild(card);
-  });
-  view.appendChild(fg);
 
   const cols = el('div', 'cols');
   const left = el('div');
@@ -995,7 +995,7 @@ function quickLinksCard() {
 
   const body = el('div', 'card-b');
   const box = el('div', 'qlinks');
-  const ls = getLinks();
+  const ls = linkList();
   if (!ls.length) {
     box.innerHTML = '<div class="dashed" style="flex:1 1 100%">还没有网址，下面输入名称和网址添加，会生成一个立体按钮</div>';
   } else {
@@ -1005,14 +1005,13 @@ function quickLinksCard() {
       a.href = l.url; a.target = '_blank'; a.rel = 'noreferrer';
       a.style.setProperty('--c1', p[0]); a.style.setProperty('--c2', p[1]); a.style.setProperty('--cd', p[2]);
       a.style.animationDelay = (i * 40) + 'ms';
-      const host = l.url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-      a.innerHTML = '<span class="ic">🔗</span><span>' + esc(l.name) + '</span>' +
+      const host = String(l.url || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+      a.innerHTML = '<span class="ic">🔗</span><span>' + esc(l.label) + '</span>' +
         '<span class="x" title="删除这个网址">✕</span>';
       a.title = host;
       a.querySelector('.x').onclick = (e) => {
         e.preventDefault(); e.stopPropagation();
-        setLinks(getLinks().filter((x, j) => j !== i));
-        route(); toast('已删除「' + l.name + '」');
+        delLink(l.id, l.label);
       };
       box.appendChild(a);
     });
@@ -1023,15 +1022,13 @@ function quickLinksCard() {
   add.innerHTML = '<input class="n" id="qName" placeholder="名称，如 抖音后台" />' +
     '<input class="u" id="qUrl" placeholder="网址，如 douyin.com" />' +
     '<button class="btn btn-primary btn-sm" id="qAdd">+ 添加按钮</button>' +
-    '<span class="ql-tip">保存在本机浏览器 · 和左侧「常用网址」同一份数据</span>';
+    '<span class="ql-tip">存在你的账号里 · 换电脑、清缓存都还在</span>';
   body.appendChild(add);
   add.querySelector('#qAdd').onclick = () => {
     const n = add.querySelector('#qName').value.trim();
     const u = add.querySelector('#qUrl').value.trim();
     if (!n || !u) return toast('名称和网址都要填');
-    const url = /^https?:\/\//.test(u) ? u : 'https://' + u;
-    const v = getLinks(); v.push({ name: n, url }); setLinks(v);
-    route(); toast('已添加「' + n + '」');
+    addLink(n, /^https?:\/\//.test(u) ? u : 'https://' + u);
   };
   add.querySelector('#qUrl').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') add.querySelector('#qAdd').click();
@@ -2240,43 +2237,63 @@ function renderCalendar(view) {
 /* ============================================================
    12. 常用网址（本地保存）
    ============================================================ */
-const LINKS_KEY = 'wb_links';
-function getLinks() { try { return JSON.parse(localStorage.getItem(LINKS_KEY) || '[]'); } catch (e) { return []; } }
-function setLinks(v) { localStorage.setItem(LINKS_KEY, JSON.stringify(v)); }
+const LINKS_KEY = 'wb_links'; /* 旧版本地存储，已迁移到服务器，仅保留旧数据用于一次性迁移 */
+function legacyLinks() { try { return JSON.parse(localStorage.getItem(LINKS_KEY) || '[]'); } catch (e) { return []; } }
+function linkList() { return (S.data && S.data.links) || []; }
+async function addLink(name, url) {
+  try {
+    await api('/api/links', { method: 'POST', body: { label: name, url } });
+    localStorage.removeItem(LINKS_KEY);
+    await reload('已添加「' + name + '」');
+  } catch (e) { toast(e.message); }
+}
+async function delLink(id, name) {
+  try {
+    await api('/api/links/' + id, { method: 'DELETE' });
+    await reload('已删除「' + name + '」');
+  } catch (e) { toast(e.message); }
+}
+/* 把旧版本机里存的网址一次性搬到服务器（每台电脑首次打开时执行一次） */
+async function migrateLegacyLinks() {
+  const old = legacyLinks();
+  if (!old.length) return false;
+  const exist = linkList().map(x => x.label + '|' + x.url);
+  for (const l of old) {
+    if (exist.includes(l.name + '|' + l.url)) continue;
+    try { await api('/api/links', { method: 'POST', body: { label: l.name, url: l.url } }); } catch (e) {}
+  }
+  localStorage.removeItem(LINKS_KEY);
+  return true;
+}
 function renderLinks(view) {
-  view.appendChild(pageHead('常用网址', '后台地址、素材站、平台入口，点一下就到'));
+  view.appendChild(pageHead('常用网址', '后台地址、素材站、平台入口 · 存在你的账号里，换电脑也在'));
   const c = el('div', 'card');
   c.innerHTML = '<div class="card-b"><div class="link-form">' +
     '<input id="lkName" placeholder="名称，如 抖音后台" style="flex:1" />' +
     '<input id="lkUrl" placeholder="网址 https://…" style="flex:1.4" />' +
     '<button class="btn btn-primary btn-sm" id="lkAdd">添加</button></div>' +
-    '<div class="links" id="lkBox"></div></div>';
+    '<div class="links" id="lkBox"></div>' +
+    '<div class="ql-tip" style="margin-top:12px">这些网址只属于你这个账号（' + esc((S.data && S.data.user && S.data.user.email) || '') + '），别的账号看不到，也删不掉你的。</div></div>';
   view.appendChild(c);
   const colors = ['#3370ff', '#00b42a', '#ff7d00', '#7d5cff', '#0fc6c2', '#f53f3f'];
-  const paint = () => {
-    const box = $('#lkBox', view); box.innerHTML = '';
-    const ls = getLinks();
-    if (!ls.length) { box.innerHTML = '<div class="dashed" style="grid-column:1/-1">还没有网址，上面加一个试试</div>'; return; }
-    ls.forEach((l, i) => {
-      const a = el('a', 'lk'); a.href = l.url; a.target = '_blank'; a.rel = 'noreferrer';
-      a.innerHTML = '<span class="tile" style="background:' + colors[i % colors.length] + '">' + esc((l.name || '?').slice(0, 1)) + '</span>' +
-        '<span class="n"><b>' + esc(l.name) + '</b><span>' + esc(l.url.replace(/^https?:\/\//, '')) + '</span></span>' +
-        '<span class="del" title="删除">✕</span>';
-      a.querySelector('.del').onclick = (e) => {
-        e.preventDefault(); e.stopPropagation();
-        setLinks(getLinks().filter((x, j) => j !== i)); paint(); toast('已删除');
-      };
-      box.appendChild(a);
-    });
-  };
-  $('#lkAdd', view).onclick = () => {
+  const box = $('#lkBox', view);
+  const ls = linkList();
+  if (!ls.length) { box.innerHTML = '<div class="dashed" style="grid-column:1/-1">还没有网址，上面加一个试试</div>'; }
+  ls.forEach((l, i) => {
+    const a = el('a', 'lk'); a.href = l.url; a.target = '_blank'; a.rel = 'noreferrer';
+    a.innerHTML = '<span class="tile" style="background:' + colors[i % colors.length] + '">' + esc((l.label || '?').slice(0, 1)) + '</span>' +
+      '<span class="n"><b>' + esc(l.label) + '</b><span>' + esc(String(l.url).replace(/^https?:\/\//, '')) + '</span></span>' +
+      '<span class="del" title="删除">✕</span>';
+    a.querySelector('.del').onclick = (e) => { e.preventDefault(); e.stopPropagation(); delLink(l.id, l.label); };
+    box.appendChild(a);
+  });
+  const doAdd = () => {
     const n = $('#lkName', view).value.trim(), u = $('#lkUrl', view).value.trim();
     if (!n || !u) return toast('名称和网址都要填');
-    const url = /^https?:\/\//.test(u) ? u : 'https://' + u;
-    const v = getLinks(); v.push({ name: n, url }); setLinks(v);
-    $('#lkName', view).value = ''; $('#lkUrl', view).value = ''; paint(); toast('已添加');
+    addLink(n, /^https?:\/\//.test(u) ? u : 'https://' + u);
   };
-  paint();
+  $('#lkAdd', view).onclick = doAdd;
+  $('#lkUrl', view).addEventListener('keydown', (e) => { if (e.key === 'Enter') doAdd(); });
 }
 
 /* ============================================================
@@ -2453,7 +2470,11 @@ async function loadData(silent) {
 }
 async function boot() {
   if (!getToken()) { showLogin(); return; }
-  try { await loadData(true); showApp(); } catch (e) { showLogin(); }
+  try {
+    await loadData(true);
+    if (await migrateLegacyLinks()) { await loadData(true); toast('旧网址已搬到你的账号'); }
+    showApp();
+  } catch (e) { showLogin(); }
 }
 
 $('#loginForm').addEventListener('submit', async (ev) => {
@@ -2463,7 +2484,7 @@ $('#loginForm').addEventListener('submit', async (ev) => {
   try {
     const r = await api('/api/auth/login', { method: 'POST', body: { email: $('#email').value.trim(), password: $('#password').value } });
     setToken(r.token || ''); S.user = r.user;
-    await loadData(true); showApp();
+    await loadData(true); await migrateLegacyLinks(); showApp();
   } catch (e) {
     err.textContent = e.message || '登录失败'; err.hidden = false;
     btn.disabled = false; btn.textContent = '登录';
