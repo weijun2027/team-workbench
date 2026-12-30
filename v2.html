@@ -2247,11 +2247,6 @@ function renderBoard(view) {
     try { await api('/api/client-links/' + b4.dataset.del, { method: 'DELETE' }); await reload('已撤销链接'); }
     catch (e) { toast(e.message); }
   }));
-  $$('[data-amount]', view).forEach(b5 => b5.onclick = async () => {
-    const on = b5.dataset.on === '1';
-    try { await api('/api/client-links/' + b5.dataset.amount, { method: 'PATCH', body: { show_amount: !on } }); await reload(on ? '客户页面已隐藏金额' : '客户页面已显示金额'); }
-    catch (e) { toast(e.message); }
-  });
 }
 
 /* ============================================================
