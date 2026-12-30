@@ -1167,16 +1167,20 @@ let bonusBusy = false;
 async function drawBonus(node) {
   if (bonusBusy) return;
   bonusBusy = true;
-  if (node) node.classList.add('locked');
+  if (node) {
+    node.classList.add('locked');
+    node.innerHTML = '<span class="ic">🎲</span><span class="txt">开奖中…</span>';
+  }
   try {
     const r = await api('/api/bonus/draw', { method: 'POST', body: {} });
     S.data.bonus_me = r.me;
     popAmount(r.amount, r.streak_bonus);
-    const old = document.getElementById('bonusCard');
-    if (old) { const nw = bonusCard(); nw.id = 'bonusCard'; old.replaceWith(nw); }
-    else if (currentKey() === 'bonus') route();
-    else if (currentKey() === 'dashboard') route();
-  } catch (e) { toast(e.message); if (node) node.classList.remove('locked'); }
+    const k = currentKey();
+    if (k === 'bonus' || k === 'dashboard') route();
+  } catch (e) {
+    toast(e.message);
+    route();
+  }
   bonusBusy = false;
 }
 
