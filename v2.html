@@ -280,7 +280,10 @@ a{color:var(--brand);text-decoration:none}
 .cols + .ql-card{margin-top:14px}
 
 /* ---- 工资结算 ---- */
-.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;align-items:start;margin-top:14px}
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;align-items:stretch;margin-top:14px}
+.pay-grid > .pay-card{display:flex;flex-direction:column;margin:0}
+.pay-grid > .pay-card > .card-b{flex:1;display:flex;flex-direction:column}
+.pay-grid .pay-foot{margin-top:auto;border:none;padding:12px 0 0;display:flex;align-items:center;gap:8px}
 .pay-card .card-h h3{font-size:15px}
 .pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line-2);font-size:13px;color:var(--text-2)}
 .pay-row:last-child{border-bottom:none}
@@ -1099,7 +1102,7 @@ function renderPayroll(view) {
       '<div class="pay-row total"><span>合计</span><b>' + money(it.total) + '</b></div>' +
       (it.perf_items.length ? '<ul class="pay-items">' + it.perf_items.slice(0, 8).map(e =>
         '<li><span>' + esc(String(e.earn_date || '').slice(5)) + ' ' + esc(e.title || '') + '</span><b>' + money(e.amount) + '</b></li>').join('') + '</ul>' : '') +
-      '<div class="form-foot" style="border:none;padding:10px 0 0">' +
+      '<div class="form-foot pay-foot">' +
       (paid
         ? '<span class="tip">' + esc(fmtTime(it.paid_at || '').slice(5, 16)) + ' 已发 ' + money(it.paid_amount) + '</span>' +
           '<button class="btn btn-ghost btn-xs" data-undo="' + it.user_id + '" style="margin-left:auto">撤销</button>'
@@ -1882,7 +1885,8 @@ function taskRow(t) {
   const g = groupOf(t.status);
   const row = el('div', 'row click ' + g.cls + '-row');
   row.innerHTML = '<div class="main-t"><div class="t1">' + esc(t.title || '未命名任务') + '</div>' +
-    '<div class="t2"><span>' + esc(t.customer_name || '未关联客户') + '</span><span>' + esc(t.owner_name || '未指派') + '</span></div></div>' +
+    '<div class="t2"><span>' + esc(t.customer_name || '未关联客户') + '</span><span>' + esc(t.owner_name || '未指派') + '</span>' +
+    (Number(t.reward_amount) > 0 ? '<span style="color:#0e9f6e">绩效 ' + money(t.reward_amount) + '</span>' : '') + '</div></div>' +
     '<div class="tail">' + (t.due_date ? pill(dueText(t.due_date), dueTone(t.due_date)) : '') + statusPill(t.status) + '</div>';
   row.onclick = () => { UI.taskId = (UI.taskId === t.id ? null : t.id); if (currentKey() === 'tasks') route(); else go('tasks'); };
   return row;
