@@ -264,6 +264,7 @@ a{color:var(--brand);text-decoration:none}
 .feat .bdg.ok{background:#e8ffea;color:#007a1c}
 
 .cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+.dash-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}
 .dash-cols{margin-top:14px}
 .cols > div > .card + .card{margin-top:14px}
 /* 主页末尾块与上方两栏保持统一间距，避免贴边/重叠 */
@@ -1137,30 +1138,27 @@ function renderDashboard(view) {
   bnc.id = 'bonusCard';
 
   if (admin) {
-    /* 管理员：常用网址 → 红包 → 任务进度 + 公告/投放 → 备忘录 */
+    /* 管理员：常用网址 → 红包 + 公告一排 → 任务进度 + 备忘录一排 → 投放 */
     view.appendChild(ql);
-    view.appendChild(bnc);
-    const cols = el('div', 'cols dash-cols');
-    const left = el('div');
-    left.appendChild(progressCard(tasks));
-    const right = el('div');
-    right.appendChild(noticeCard(true));
-    right.appendChild(trendCard(spends));
-    cols.appendChild(left); cols.appendChild(right);
-    view.appendChild(cols);
-    const mc = memoCard(true);
-    view.appendChild(mc);
-    mc.classList.add('rise'); mc.style.animationDelay = '.18s';
+    const row1 = el('div', 'dash-2 dash-cols');
+    row1.appendChild(bnc);
+    row1.appendChild(noticeCard(true));
+    view.appendChild(row1);
+    const row2 = el('div', 'dash-2 dash-cols');
+    row2.appendChild(progressCard(tasks));
+    row2.appendChild(memoCard(true));
+    view.appendChild(row2);
+    view.appendChild(trendCard(spends));
   } else {
-    /* 员工：红包 + 团队公告放最上面（最重要），任务进度，备忘录，常用网址放最后 */
-    view.appendChild(bnc);
-    view.appendChild(noticeCard(true));
-    const cols = el('div', 'cols dash-cols');
-    const left = el('div');
-    left.appendChild(progressCard(tasks.filter(t => t.owner_id === myId)));
-    cols.appendChild(left);
-    view.appendChild(cols);
-    view.appendChild(memoCard(true));
+    /* 员工：红包 + 团队公告一排（最重要） → 任务进度 + 备忘录一排 → 常用网址最后 */
+    const row1 = el('div', 'dash-2 dash-cols');
+    row1.appendChild(bnc);
+    row1.appendChild(noticeCard(true));
+    view.appendChild(row1);
+    const row2 = el('div', 'dash-2 dash-cols');
+    row2.appendChild(progressCard(tasks.filter(t => t.owner_id === myId)));
+    row2.appendChild(memoCard(true));
+    view.appendChild(row2);
     view.appendChild(ql);
   }
 
@@ -1169,7 +1167,7 @@ function renderDashboard(view) {
   kpi.classList.add('rise'); kpi.style.animationDelay = '.05s';
   bnc.classList.add('rise'); bnc.style.animationDelay = '.08s';
   ql.classList.add('rise'); ql.style.animationDelay = '.12s';
-  const cc = $('.dash-cols', view); if (cc) { cc.classList.add('rise'); cc.style.animationDelay = '.10s'; }
+  $$('.dash-2', view).forEach((n, i) => { n.classList.add('rise'); n.style.animationDelay = (0.10 + i * 0.04) + 's'; });
 }
 
 /* 团队公告：管理员发布，员工首页显著位置能看到；mini = 主页右栏的紧凑版 */
