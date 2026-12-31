@@ -1038,7 +1038,7 @@ function renderSalary(view) {
     kpiCard('本月应得', money(s.total), '', '固定 + 绩效 + 红包', 'g1') +
     kpiCard('固定工资', money(s.fixed), '', '每月固定发放', 'g2') +
     kpiCard('绩效工资', money(s.perf), '', s.items.length ? s.items.length + ' 个任务已结款' : '还没有结款的任务', 'g3') +
-    kpiCard('本月红包', money(s.bonus), '', '每天 5 次，月底一起算', 'g4');
+    kpiCard('本月红包', money(s.bonus), '', '每天 5 格，月底一起算', 'g4');
   view.appendChild(sum);
 
   /* 绩效明细 */
@@ -1842,7 +1842,7 @@ function renderBonus(view) {
     const c = el('div', 'card lift');
     const head = el('div', 'card-h');
     head.innerHTML = '<h3>今天（' + esc(me.today.slice(5)) + '）</h3>' +
-      '<span class="hint">' + (locked ? '完成第一个任务交付后解锁' : '还能开 ' + me.left + ' 次') + '</span>' +
+      '<span class="hint">' + (locked ? '完成第一个任务交付后解锁' : '还能开 ' + me.left + ' 格') + '</span>' +
       '<span class="more"></span>';
     c.appendChild(head);
     const b = el('div', 'card-b');
