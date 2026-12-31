@@ -149,8 +149,11 @@ a{color:var(--brand);text-decoration:none}
 .card.lift:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);border-color:#d6e2ff}
 .card.clickable{cursor:pointer}
 .card-h{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line-2)}
-.card-h h3{font-size:14px;font-weight:600}
-.card-h .hint{font-size:12px;color:var(--text-4)}
+.card-h h3{font-size:14px;font-weight:600;flex:none;white-space:nowrap}
+.card-h .hint{font-size:12px;color:var(--text-4);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 主页两列卡里的红包格：五格铺满一行，不换行 */
+.dash-2 .bn-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dash-2 .bn-slot{width:auto;height:64px}
 .card-h .more{margin-left:auto;font-size:12px;color:var(--text-3);display:flex;gap:12px;align-items:center}
 .card-h .more span{cursor:pointer}
 .card-h .more span:hover{color:var(--brand)}
