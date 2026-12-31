@@ -3843,12 +3843,22 @@ async function boot() {
     if (lg && ap) { lg.hidden = true; ap.hidden = false; }
     if (vw) vw.innerHTML = '<div class="card"><div class="empty">正在加载数据…</div></div>';
   } catch (e) { /* 忽略 */ }
+  /* 拉数据：网络抖一下就重试，别一下子把人踢回登录页 */
+  let ok = false, lastErr = '';
+  for (let i = 0; i < 3; i++) {
+    try { await loadData(true); ok = true; break; }
+    catch (e) { lastErr = (e && e.message) || ''; await new Promise(r => setTimeout(r, 1000 + i * 1200)); }
+  }
+  if (!ok) {
+    $('#login').hidden = false; $('#app').hidden = true;
+    const le = $('#loginErr');
+    if (le) { le.textContent = '连不上服务器（' + (lastErr || '网络问题') + '），点「登录」再试一次，或稍后刷新'; le.hidden = false; }
+    return;
+  }
   try {
-    await loadData(true);
     if (await migrateLegacyLinks()) { await loadData(true); toast('旧网址已搬到你的账号'); }
-    showApp();
-    startPulse();
-  } catch (e) { showLogin(); }
+  } catch (e) { /* 旧网址迁移失败不影响进站 */ }
+  try { showApp(); startPulse(); } catch (e) { console.error(e); }
 }
 
 $('#loginForm').addEventListener('submit', async (ev) => {
