@@ -2085,19 +2085,23 @@ function delivRow(d, admin) {
       };
       return wrap;
     }
+    const admD = isAdmin();
     dd.innerHTML = '<div class="kv"><span>客户</span><b>' + esc(d.customer_name || '—') + '</b></div>' +
       '<div class="kv"><span>项目</span><b>' + esc(d.project || '—') + '</b></div>' +
       '<div class="kv"><span>类型</span><b>' + esc(d.kind ? d.kind + '类' : '未标类型') + '</b></div>' +
       '<div class="kv"><span>日期</span><b>' + esc(String(d.deliver_date || '').slice(0, 10)) + '</b></div>' +
       '<div class="kv"><span>条数</span><b>' + items + ' 条</b></div>' +
-      '<div class="kv"><span>单价</span><b>' + (d.unit_price == null ? '未设置' : money(d.unit_price)) + '</b></div>' +
-      '<div class="kv"><span>金额</span><b>' + money(amt) + '</b></div>' +
+      (admD ? '<div class="kv"><span>单价</span><b>' + (d.unit_price == null ? '未设置' : money(d.unit_price)) + '</b></div>' +
+        '<div class="kv"><span>金额</span><b>' + money(amt) + '</b></div>' : '') +
       '<div class="kv"><span>状态</span><b>' + esc(d.status || '已确认') + '</b></div>' +
       (d.note ? '<div class="kv"><span>备注</span><b>' + esc(d.note) + '</b></div>' : '') +
       '<div class="form-foot">' +
-      (isPending ? '<button class="btn btn-primary btn-sm" id="dvOk">确认计入</button>' : '<button class="btn btn-ghost btn-sm" id="dvBack">标记待确认</button>') +
-      '<button class="btn btn-ghost btn-sm" id="dvEdit">编辑</button>' +
-      '<button class="btn btn-danger btn-sm" id="dvDel" style="margin-left:auto">删除</button></div>';
+      (admD
+        ? (isPending ? '<button class="btn btn-primary btn-sm" id="dvOk">确认计入</button>' : '<button class="btn btn-ghost btn-sm" id="dvBack">标记待确认</button>') +
+          '<button class="btn btn-ghost btn-sm" id="dvEdit">编辑</button>' +
+          '<button class="btn btn-danger btn-sm" id="dvDel" style="margin-left:auto">删除</button>'
+        : '<span class="hint">' + (isPending ? '已提交，等管理员确认后计入客户页' : '已确认计入') + '</span>') +
+      '</div>';
     wrap.appendChild(dd);
     const okBtn = $('#dvOk', dd);
     if (okBtn) okBtn.onclick = async () => {
@@ -2107,8 +2111,10 @@ function delivRow(d, admin) {
     if (backBtn) backBtn.onclick = async () => {
       try { await api('/api/deliveries/' + d.id, { method: 'PATCH', body: { status: '待确认' } }); await reload('已改为待确认'); } catch (e) { toast(e.message); }
     };
-    $('#dvEdit', dd).onclick = () => { UI.dvEdit = true; route(); };
-    $('#dvDel', dd).onclick = async () => {
+    const editBtn = $('#dvEdit', dd);
+    if (editBtn) editBtn.onclick = () => { UI.dvEdit = true; route(); };
+    const delBtn = $('#dvDel', dd);
+    if (delBtn) delBtn.onclick = async () => {
       if (!confirm('删除这条交付记录？')) return;
       try { await api('/api/deliveries/' + d.id, { method: 'DELETE' }); UI.dvId = null; await reload('已删除'); } catch (e) { toast(e.message); }
     };
