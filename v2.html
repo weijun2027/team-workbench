@@ -543,6 +543,15 @@ a{color:var(--brand);text-decoration:none}
 .ev-w{flex:0 0 auto;font-size:11px;color:var(--text-4);white-space:nowrap}
 .ev-w.on{color:#2f6bff;font-weight:700}
 .ev-w.past{color:var(--text-4);opacity:.6}
+/* 客户档案里的交付结算块 */
+.st-card{border-top:1px solid #eef0f5}
+.st-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:9px 12px;border-radius:10px;background:#f5f7fb;font-size:12.5px;color:var(--text-3);margin-bottom:8px}
+.st-sum b{color:var(--text-1)}
+.st-total{font-weight:700;color:#f5484c;font-size:15px;font-variant-numeric:tabular-nums}
+.ev-x{flex:0 0 auto;font-size:12.5px;font-weight:600;color:var(--text-1);font-variant-numeric:tabular-nums}
+.publish-card .form-grid{gap:10px 12px}
+.publish-card .form-foot{border-top:0;padding-top:0}
 .tag-big{font-style:normal;font-size:9.5px;padding:1px 5px;border-radius:4px;background:#fff1e6;color:#c45800;margin-left:5px;font-weight:700}
 .tag-mine{font-style:normal;font-size:9.5px;padding:1px 5px;border-radius:4px;background:#f1eaff;color:#6b46e0;margin-left:5px;font-weight:700}
 .cal-add{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
@@ -1318,7 +1327,9 @@ function renderDashboard(view) {
   bnc.id = 'bonusCard';
 
   if (admin) {
-    /* 管理员：常用网址 → 红包 + 公告一排 → 任务进度 + 备忘录一排 → 投放 */
+    /* 管理员：任务发布最上 → 常用网址 → 红包 + 公告一排 → 任务进度 + 备忘录一排（不再放 7 日投放） */
+    const pub = taskPublishCard();
+    if (pub) view.appendChild(pub);
     view.appendChild(ql);
     const row1 = el('div', 'dash-2 dash-cols');
     row1.appendChild(bnc);
@@ -1328,7 +1339,6 @@ function renderDashboard(view) {
     row2.appendChild(progressCard(tasks));
     row2.appendChild(memoCard(true));
     view.appendChild(row2);
-    view.appendChild(trendCard(spends));
   } else {
     /* 员工：红包 + 团队公告一排（最重要） → 任务进度 + 备忘录一排 → 常用网址最后 */
     const row1 = el('div', 'dash-2 dash-cols');
@@ -1348,6 +1358,64 @@ function renderDashboard(view) {
   bnc.classList.add('rise'); bnc.style.animationDelay = '.08s';
   ql.classList.add('rise'); ql.style.animationDelay = '.12s';
   $$('.dash-2', view).forEach((n, i) => { n.classList.add('rise'); n.style.animationDelay = (0.10 + i * 0.04) + 's'; });
+}
+
+/* 主页顶部的「发布任务」卡（管理员专用）：填完直接发，不用跳页面 */
+function taskPublishCard() {
+  if (!isAdmin()) return null;
+  const c = el('div', 'card lift publish-card');
+  const cops = [{ v: '', t: '不关联客户' }].concat(custList().map(x => ({ v: x.id, t: x.name })));
+  const mops = [{ v: '', t: '暂不指派' }].concat((S.data.members || []).filter(m => m.is_active !== false).map(m => ({ v: m.id, t: m.display_name || m.email })));
+  c.innerHTML = '<div class="card-h"><h3>发布任务</h3><span class="hint">填完点发布，员工端立刻能看到；选了客户 + 条数，通过后自动进客户看板</span></div>' +
+    '<div class="card-b"><div class="form-grid">' +
+    fgInput('hpTitle', '任务名称', 'text', '', '如 星野咖啡 12月短视频 8 条', true) +
+    fgSelect('hpKind', '类型', [{ v: 'work', t: '干活任务' }, { v: 'study', t: '学习任务' }], 'work') +
+    fgSelect('hpCust', '客户', cops, '') +
+    fgSelect('hpOwner', '负责人', mops, '') +
+    fgInput('hpDue', '截止', 'date', '') +
+    fgInput('hpReward', '奖励（元）', 'number', '', '结款后进他的工资') +
+    fgSelect('hpDeliverKind', '交付', [{ v: '视频', t: '视频' }, { v: '图文', t: '图文' }], '视频') +
+    fgInput('hpCount', '条数', 'number', '', '如 8') +
+    '</div><div class="form-foot">' +
+    '<button class="btn btn-primary btn-sm" id="hpSave">发布任务</button>' +
+    '<button class="btn btn-ghost btn-sm" id="hpMore">填更多（明细 / 状态）</button>' +
+    '<span class="tip">学习任务不用填奖励，员工写完总结就解锁红包</span></div></div>';
+  const ks = $('#hpKind', c);
+  ks.onchange = () => {
+    const study = ks.value === 'study';
+    ['hpReward', 'hpCount', 'hpDeliverKind', 'hpCust'].forEach(id => {
+      const n = $('#' + id, c); if (n) { n.disabled = study; if (study) n.value = id === 'hpDeliverKind' ? '视频' : ''; }
+    });
+  };
+  $('#hpMore', c).onclick = () => { UI.newTask = true; go('tasks'); };
+  $('#hpSave', c).onclick = async () => {
+    const title = ($('#hpTitle', c).value || '').trim();
+    if (!title) return toast('任务名称不能为空');
+    const kind = ks.value;
+    const cid = $('#hpCust', c).value;
+    const oid = $('#hpOwner', c).value;
+    const body = {
+      title, kind,
+      customer_id: cid || null,
+      customer_name: cid ? ((custList().find(x => x.id === cid) || {}).name || '') : '',
+      due_date: $('#hpDue', c).value || null,
+      status: '待沟通',
+      reward_amount: kind === 'study' ? null : ($('#hpReward', c).value === '' ? null : Number($('#hpReward', c).value) || 0),
+      deliver_kind: $('#hpDeliverKind', c).value || '视频',
+      deliver_count: kind === 'study' ? 0 : (Number($('#hpCount', c).value) || 0)
+    };
+    if (oid) {
+      body.owner_id = oid;
+      const m = (S.data.members || []).find(x => x.id === oid);
+      if (m) body.owner_name = m.display_name || m.email || '';
+      body.status = '制作中';
+    }
+    try {
+      await api('/api/tasks', { method: 'POST', body });
+      await reload('任务已发布' + (body.owner_name ? '，' + body.owner_name + ' 那边马上能看到' : ''));
+    } catch (e) { toast(e.message); }
+  };
+  return c;
 }
 
 /* 团队公告：管理员发布，员工首页显著位置能看到；mini = 主页右栏的紧凑版 */
@@ -1646,17 +1714,41 @@ function renderMemos(view) {
 function bonusMe() { return (S.data && S.data.bonus_me) || null; }
 function bonusBoard() { return (S.data && S.data.bonus_board) || null; }
 
+/* 5 格红包：前 3 格看「有没有做完第一个任务」，后 2 格看「有没有做完学习任务并写总结」 */
 function bonusSlotsHtml(me) {
   const out = [];
-  const locked = me.unlocked === false;
-  for (let i = 0; i < me.slots; i++) {
-    const it = me.today_items[i];
-    out.push('<div class="bn-slot ' + (it ? 'done' : (locked ? 'locked' : '')) + '" data-slot="' + i + '">' +
-      (it ? '<span class="am">+' + Number(it.amount).toFixed(2) + '</span><span class="txt">第 ' + (i + 1) + ' 次</span>'
-        : (locked ? '<span class="ic">🔒</span><span class="txt">未解锁</span>'
-          : '<span class="ic">🧧</span><span class="txt">开一个</span>')) + '</div>');
+  const workU = me.unlocked !== false && me.work_unlocked !== false;
+  const studyU = me.study_unlocked === true;
+  const wN = Number(me.work_slots || 3), sN = Number(me.study_slots || 2);
+  const total = Math.max(Number(me.slots || 5), wN + sN);
+  for (let i = 0; i < total; i++) {
+    const it = (me.today_items || [])[i];
+    const isStudy = i >= wN;
+    const ok = isStudy ? (workU && studyU) : workU;
+    if (it) {
+      out.push('<div class="bn-slot done" data-slot="' + i + '"><span class="am">+' + Number(it.amount).toFixed(2) + '</span>' +
+        '<span class="txt">第 ' + (i + 1) + ' 次</span></div>');
+    } else if (!ok) {
+      out.push('<div class="bn-slot locked" data-slot="' + i + '" data-need="' + (isStudy ? 'study' : 'work') + '">' +
+        '<span class="ic">🔒</span><span class="txt">' + (isStudy ? '学习任务后开' : '任务后开') + '</span></div>');
+    } else {
+      out.push('<div class="bn-slot" data-slot="' + i + '"><span class="ic">🧧</span><span class="txt">开一个</span></div>');
+    }
   }
   return out.join('');
+}
+function bindBonusSlots(b) {
+  $$('.bn-slot', b).forEach(n => {
+    if (n.classList.contains('done')) return;
+    if (n.classList.contains('locked')) {
+      n.onclick = () => {
+        if (n.dataset.need === 'study') { toast('后 2 个红包要先完成一次学习任务（写完总结就解锁）'); go('tasks'); }
+        else { toast('先完成第一个任务交付，红包才解锁'); go('tasks'); }
+      };
+      return;
+    }
+    n.onclick = () => drawBonus(n);
+  });
 }
 function popAmount(amount, extra) {
   document.querySelectorAll('.bn-pop').forEach(x => x.remove());
@@ -1710,9 +1802,11 @@ function bonusCard() {
     b.querySelector('[data-mgr]').onclick = () => go('bonus');
   } else {
     const locked = me.unlocked === false;
+    const needStudy = me.study_unlocked !== true;
     const pay = me.payout || { amount: 0, status: '待发' };
     b.innerHTML =
-      (locked ? '<div class="bn-lock">🔒 完成第一个任务交付后解锁红包 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>' : '') +
+      (locked ? '<div class="bn-lock">🔒 完成第一个任务交付后解锁前 3 个红包 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>'
+        : (needStudy ? '<div class="bn-lock">🔒 后 2 个红包：做完管理员发的学习任务、写下总结就解锁 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>' : '')) +
       '<div class="bn-row">' +
         '<div class="bn-info"><div class="bn-big">今天已领 <b>' + money(me.today_amount) + '</b></div>' +
         '<div class="bn-sub">还能开 ' + me.left + ' 次 · 七日连签 ' + me.streak + ' 天</div>' +
@@ -1721,7 +1815,7 @@ function bonusCard() {
         '<div class="bn-slots">' + bonusSlotsHtml(me) + '</div></div>';
     const tt = b.querySelector('[data-totask]');
     if (tt) tt.onclick = () => go('tasks');
-    if (!locked) $$('.bn-slot', b).forEach(n => { if (!n.classList.contains('done')) n.onclick = () => drawBonus(n); });
+    bindBonusSlots(b);
   }
   c.appendChild(b);
   return c;
@@ -1753,7 +1847,8 @@ function renderBonus(view) {
     c.appendChild(head);
     const b = el('div', 'card-b');
     b.innerHTML =
-      (locked ? '<div class="bn-lock">🔒 完成第一个任务交付（任务状态到「已结款 / 已归档」）后，红包自动解锁 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>' : '') +
+      (locked ? '<div class="bn-lock">🔒 完成第一个任务交付（任务状态到「已结款 / 已归档」）后，前 3 个红包自动解锁 <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>'
+        : (me.study_unlocked !== true ? '<div class="bn-lock">🔒 后 2 个红包：先做管理员发的学习任务，写完总结提交就解锁（不用审核） <button class="btn btn-ghost btn-xs" data-totask>去任务页</button></div>' : '')) +
       '<div class="bn-row">' +
         '<div class="bn-info"><div class="bn-big">今日已领 <b>' + money(me.today_amount) + '</b></div>' +
         '<div class="bn-sub">七日连签 ' + me.streak + ' 天 · 本月累计 ' + money(me.month_amount) + '</div></div>' +
@@ -1761,7 +1856,7 @@ function renderBonus(view) {
     c.appendChild(b);
     const tt = b.querySelector('[data-totask]');
     if (tt) tt.onclick = () => go('tasks');
-    if (!locked) $$('.bn-slot', b).forEach(n => { if (!n.classList.contains('done')) n.onclick = () => drawBonus(n); });
+    bindBonusSlots(b);
     view.appendChild(c);
 
     const c2 = el('div', 'card');
@@ -1884,10 +1979,24 @@ function kpiCard(label, num, unit, foot, g, target) {  return '<div class="kpi g
 function taskRow(t) {
   const g = groupOf(t.status);
   const row = el('div', 'row click ' + g.cls + '-row');
-  row.innerHTML = '<div class="main-t"><div class="t1">' + esc(t.title || '未命名任务') + '</div>' +
+  const isStudy = String(t.kind || '') === 'study';
+  const canPass = isAdmin() && t.status === '待验收';
+  row.innerHTML = '<div class="main-t"><div class="t1">' + (isStudy ? '📚 ' : '') + esc(t.title || '未命名任务') + '</div>' +
     '<div class="t2"><span>' + esc(t.customer_name || '未关联客户') + '</span><span>' + esc(t.owner_name || '未指派') + '</span>' +
-    (Number(t.reward_amount) > 0 ? '<span style="color:#0e9f6e">绩效 ' + money(t.reward_amount) + '</span>' : '') + '</div></div>' +
-    '<div class="tail">' + (t.due_date ? pill(dueText(t.due_date), dueTone(t.due_date)) : '') + statusPill(t.status) + '</div>';
+    (Number(t.reward_amount) > 0 ? '<span style="color:#0e9f6e">绩效 ' + money(t.reward_amount) + '</span>' : '') +
+    (t.customer_id && Number(t.deliver_count) > 0 ? '<span>' + Number(t.deliver_count) + ' 条' + esc(t.deliver_kind || '视频') + '</span>' : '') + '</div></div>' +
+    '<div class="tail">' + (t.due_date ? pill(dueText(t.due_date), dueTone(t.due_date)) : '') + statusPill(t.status) +
+    (canPass ? '<button class="btn btn-success btn-xs" data-pass="' + t.id + '">通过</button>' : '') + '</div>';
+  const pb = row.querySelector('[data-pass]');
+  if (pb) pb.onclick = (ev) => {
+    ev.stopPropagation();
+    armConfirm(pb, '通过这条任务？绩效会记入负责人工资', async () => {
+      try {
+        await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '已结款' } });
+        await reload('已通过' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : ''));
+      } catch (e) { toast(e.message); }
+    });
+  };
   row.onclick = () => { UI.taskId = (UI.taskId === t.id ? null : t.id); if (currentKey() === 'tasks') route(); else go('tasks'); };
   return row;
 }
@@ -2476,12 +2585,13 @@ function customerDetail(cu) {
     fgInput('cuProject', '当前合作项目', 'text', cu.project, '') +
     fgSelect('cuStage', '当前阶段', CUST_STAGES.map(x => ({ v: x, t: x })), cu.stage && CUST_STAGES.includes(cu.stage) ? cu.stage : '待沟通') +
     fgInput('cuQuote', '报价金额（元/期）', 'number', cu.quote_amount != null ? cu.quote_amount : '', '') +
-    (isAdmin() ? fgInput('cuPrice', '交付单价（元/条）', 'number', cu.unit_price != null ? cu.unit_price : '', '录交付时自动带出') : '') +
+    (isAdmin() ? fgInput('cuPrice', '单条报价（元/条，视频/图文同价）', 'number', cu.unit_price != null ? cu.unit_price : '', '录交付、结算时自动带出') : '') +
     fgSelect('cuContract', '合同状态', CONTRACT_STATUS.map(x => ({ v: x, t: x })), cu.contract_status && CONTRACT_STATUS.includes(cu.contract_status) ? cu.contract_status : '未签') +
     fgInput('cuFollow', '下次跟进', 'date', cu.next_follow ? String(cu.next_follow).slice(0, 10) : '') +
     fgText('cuNote', '备注 / 需求 / 沟通要点', cu.note, '', 'span3') +
     '</div>' +
     '<div class="form-foot"><button class="btn btn-primary btn-sm" id="cuSave">保存</button>' +
+    (isAdmin() ? '<button class="btn btn-danger btn-sm" id="cuDel">删除客户</button>' : '') +
     '<span class="tip">创建于 ' + esc(fmtTime(cu.created_at)) + '</span></div>';
   wrap.appendChild(body);
   head.querySelector('[data-close]').onclick = () => { UI.customerId = null; route(); };
@@ -2500,8 +2610,15 @@ function customerDetail(cu) {
     if (!body2.name) return toast('客户名称不能为空');
     try { await api('/api/customers/' + cu.id, { method: 'PATCH', body: body2 }); await reload('已保存'); } catch (e) { toast(e.message); }
   };
-  head.querySelector('[data-link]').onclick = async () => {
+  const cuDel = $('#cuDel', body);
+  if (cuDel) armConfirm(cuDel, '确认删除这个客户？', async () => {
     try {
+      await api('/api/customers/' + cu.id, { method: 'DELETE' });
+      UI.customerId = null;
+      await reload('客户已删除');
+    } catch (e) { toast(e.message); }
+  });
+  head.querySelector('[data-link]').onclick = async () => {    try {
       const existing = ((S.data && S.data.client_links) || []).find(l => l.customer_id === cu.id && l.is_active);
       if (existing) {
         const url2 = PAGES + '/portal.html' + (existing.slug ? '?s=' + existing.slug : '?t=' + existing.token);
@@ -2597,6 +2714,62 @@ function customerDetail(cu) {
     } catch (e) { toast(e.message); }
   };
 
+  /* 交付记录 + 阶段结算（只有管理员能看：单价、合计不对外） */
+  if (isAdmin()) {
+    const sc = el('div', 'card-b st-card');
+    sc.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap">' +
+      '<b style="font-size:13px">交付记录 · 阶段结算（只有你能看）</b>' +
+      '<span class="hint">按「条数 × 单价」算；结算后存档，下次重新记</span></div>' +
+      '<div id="stPend"></div>' +
+      '<div class="ev-list" id="stHist" style="margin-top:12px"></div>' +
+      '<div class="form-foot" style="border:none;padding:8px 0 2px">' +
+      '<button class="btn btn-primary btn-sm" id="stDo">结算这一阶段</button>' +
+      '<span class="tip">把下面还没结算的已确认交付一次结掉</span></div>';
+    wrap.appendChild(sc);
+
+    const paintSettle = (r) => {
+      const p = (r && r.pending) || { count: 0, items: 0, total: 0, rows: [] };
+      const box = $('#stPend', sc);
+      if (!p.count) {
+        box.innerHTML = '<div class="dashed">没有待结算的交付记录（任务通过后会自动进来）</div>';
+      } else {
+        box.innerHTML = '<div class="st-sum">' +
+          '<span>待结算 <b>' + p.count + '</b> 条记录 · 共 <b>' + Number(p.items || 0) + '</b> 条交付</span>' +
+          '<span class="st-total">合计 ' + money(p.total) + '</span></div>' +
+          '<div class="ev-list">' + (p.rows || []).map(x =>
+            '<div class="ev" style="align-items:flex-start;flex-wrap:wrap">' +
+            '<span class="ev-d" style="flex:0 0 82px">' + esc(x.date || '') + '</span>' +
+            '<span class="ev-n" style="white-space:normal;line-height:1.6">' + esc(x.project || '交付') + ' · ' + esc(x.kind || '') + ' ' + x.items + ' 条' +
+            (x.unit_price != null ? ' × ' + money(x.unit_price) : ' × 未定价') + '</span>' +
+            '<span class="ev-x">' + (x.unit_price != null ? money(x.amount) : '—') + '</span></div>').join('') + '</div>';
+      }
+      const hist = (r && r.items) || [];
+      $('#stHist', sc).innerHTML = hist.length
+        ? '<div class="hint" style="margin:6px 0">已结算存档 ' + hist.length + ' 期</div>' +
+          hist.map(s => '<div class="ev" style="align-items:flex-start;flex-wrap:wrap">' +
+            '<span class="ev-d" style="flex:0 0 130px">' + esc(String(s.period_from || '').slice(0, 10)) + ' ~ ' + esc(String(s.period_to || '').slice(0, 10)) + '</span>' +
+            '<span class="ev-n" style="white-space:normal;line-height:1.6">' + Number(s.items_count || 0) + ' 条' +
+            (s.unit_price != null ? ' × ' + money(s.unit_price) : '') + ' · 合计 <b>' + money(s.total) + '</b>' +
+            (s.created_by_name ? '<span style="color:var(--text-4)">（' + esc(s.created_by_name) + ' 结）</span>' : '') + '</span>' +
+            '<button class="btn btn-ghost btn-xs" data-stundo="' + s.id + '">撤销</button></div>').join('')
+        : '';
+      $$('[data-stundo]', sc).forEach(b => armConfirm(b, '撤销这期结算？这些交付会回到待结算', async () => {
+        try { await api('/api/settlements/undo', { method: 'POST', body: { id: b.dataset.stundo } }); await loadSettle(); toast('已撤销'); }
+        catch (e) { toast(e.message); }
+      }));
+    };
+    const loadSettle = async () => {
+      try { paintSettle(await api('/api/settlements?customer_id=' + cu.id)); }
+      catch (e) { $('#stPend', sc).innerHTML = '<div class="dashed">' + esc(e.message) + '</div>'; }
+    };
+    loadSettle();
+    armConfirm($('#stDo', sc), '确认结算这一阶段？', async () => {
+      try { await api('/api/settlements', { method: 'POST', body: { customer_id: cu.id } }); await loadSettle(); toast('已结算，这批记录已存档'); }
+      catch (e) { toast(e.message); }
+    });
+  }
+
   /* 沟通记录 / 备忘 */
   const mcard = el('div', 'card-b');
   const myMemos = ((S.data && S.data.memos) || []).filter(m => m.customer_id === cu.id);
@@ -2649,29 +2822,44 @@ function renderTasks(view) {
     c.innerHTML = '<div class="card-h"><h3>发布任务</h3><span class="hint">标题必填，保存后员工端即可看到</span></div><div class="card-b">' +
       '<div class="form-grid">' +
       fgInput('tTitle', '任务名称', 'text', '', '如 12月短视频剪辑交付', true) +
+      fgSelect('tKind', '任务类型', [{ v: 'work', t: '干活任务（结款给绩效）' }, { v: 'study', t: '学习任务（写总结解锁红包）' }], 'work') +
       fgSelect('tCust', '所属客户', opts, '') +
       fgSelect('tOwner', '负责人', [{ v: '', t: '暂不指派' }].concat((S.data.members || []).filter(m => m.is_active !== false).map(m => ({ v: m.id, t: m.display_name || m.email }))), '') +
       fgInput('tDue', '截止时间', 'date', '') +
       fgSelect('tPri', '优先级', [{ v: 'high', t: '高' }, { v: 'mid', t: '中' }, { v: 'low', t: '低' }], 'mid') +
       fgSelect('tStatus', '当前状态', TASK_STATUS.map(x => ({ v: x, t: x })), '待沟通') +
       fgInput('tReward', '完成奖励（元）', 'number', '', '如 50 · 结款后自动进他的工资') +
+      fgSelect('tDeliverKind', '交付类型', [{ v: '视频', t: '视频' }, { v: '图文', t: '图文' }], '视频') +
+      fgInput('tDeliverCount', '本次交付条数', 'number', '', '填了 + 选了客户：结款后自动进客户看板') +
       fgInput('tConfirm', '待确认事项', 'text', '', '如 等客户确认报价') +
       fgText('tDetail', '任务明细', '', '要做什么、交付标准、素材要求…', 'span3') +
       '</div>' +
       '<div class="form-foot"><button class="btn btn-primary btn-sm" id="tSave">保存并发布</button>' +
       '<button class="btn btn-ghost btn-sm" id="tCancel">取消</button></div></div>';
     view.appendChild(c);
+    const kindSel = $('#tKind', c);
+    const syncKind = () => {
+      const study = kindSel.value === 'study';
+      const rw = $('#tReward', c), dc = $('#tDeliverCount', c), dk = $('#tDeliverKind', c), cu = $('#tCust', c);
+      [rw, dc, dk, cu].forEach(n => { if (n) { n.disabled = study; if (study) n.value = ''; } });
+      if (dk && study) dk.value = '视频';
+    };
+    kindSel.onchange = syncKind;
     $('#tCancel', c).onclick = () => { UI.newTask = false; route(); };
     $('#tSave', c).onclick = async () => {
       const title = $('#tTitle', c).value.trim();
       if (!title) return toast('任务名称不能为空');
       const cid = $('#tCust', c).value;
+      const kind = $('#tKind', c).value;
       const body = {
         title, customer_id: cid || null,
         customer_name: cid ? (custList().find(x => x.id === cid) || {}).name || '' : '',
         due_date: $('#tDue', c).value || null,
         priority: $('#tPri', c).value, status: $('#tStatus', c).value,
-        reward_amount: $('#tReward', c).value === '' ? null : Number($('#tReward', c).value) || 0,
+        kind,
+        reward_amount: kind === 'study' ? null : ($('#tReward', c).value === '' ? null : Number($('#tReward', c).value) || 0),
+        deliver_kind: $('#tDeliverKind', c).value || '视频',
+        deliver_count: kind === 'study' ? 0 : (Number($('#tDeliverCount', c).value) || 0),
         confirm_note: $('#tConfirm', c).value.trim(), detail: $('#tDetail', c).value.trim()
       };
       const oid = $('#tOwner', c).value;
@@ -2711,6 +2899,7 @@ function taskBlock(t) {
 
   if (UI.taskId !== t.id) return wrap;
 
+  const isStudy = String(t.kind || '') === 'study';
   const d = el('div', 'detail');
   const logs = logsOf(t.id);
   d.innerHTML =
@@ -2721,17 +2910,31 @@ function taskBlock(t) {
     fgSelect('edStatus', '当前状态', TASK_STATUS.map(x => ({ v: x, t: x })), t.status || '待沟通') +
     fgSelect('edPri', '优先级', [{ v: 'high', t: '高' }, { v: 'mid', t: '中' }, { v: 'low', t: '低' }], t.priority || 'mid') +
     fgInput('edConfirm', '待确认事项', 'text', t.confirm_note) +
-    fgText('edDetail', '任务明细', t.detail || t.note, '要做什么、交付标准、素材要求…', 'span3') +
-    (isAdmin() ? fgInput('edReward', '完成奖励（元）', 'number', t.reward_amount != null ? t.reward_amount : '', '结款后自动进负责人的工资') : '') +
+    (isStudy ? '' : (isAdmin() ? fgInput('edReward', '完成奖励（元）', 'number', t.reward_amount != null ? t.reward_amount : '', '结款后自动进负责人的工资') : '')) +
+    (isStudy ? '' : (isAdmin()
+      ? fgSelect('edDeliverKind', '交付类型', [{ v: '视频', t: '视频' }, { v: '图文', t: '图文' }], t.deliver_kind || '视频') +
+        fgInput('edDeliverCount', '本次交付条数', 'number', Number(t.deliver_count) > 0 ? t.deliver_count : '', '结款后自动记进客户看板')
+      : (Number(t.deliver_count) > 0 ? '<div class="fg"><label>交付类型</label><div class="tip">' + esc(t.deliver_kind || '视频') + ' · ' + Number(t.deliver_count) + ' 条</div></div>' : ''))) +
+    fgText('edDetail', isStudy ? '学习要求' : '任务明细', t.detail || t.note, isStudy ? '要看什么、学什么、要求…' : '要做什么、交付标准、素材要求…', 'span3') +
     '</div>' +
+    /* 学习任务：员工写总结就解锁后 2 个红包，不用管理员审核 */
+    (isStudy
+      ? '<div class="sec"><div class="sec-h">学习总结 <span style="color:var(--text-4)">（写完提交就行，不用审核；不能空着交）</span></div>' +
+        (t.study_summary ? '<div class="dashed" style="text-align:left">' + esc(t.study_summary) + '</div>'
+          : (S.user && (t.owner_id === S.user.id || isAdmin())
+            ? '<textarea class="input" id="studyTxt" rows="4" placeholder="我学到了什么、以后怎么用…（至少 10 个字）"></textarea>' +
+              '<div style="margin-top:8px"><button class="btn btn-primary btn-sm" id="studySave">提交学习总结</button></div>'
+            : '<div class="dashed">还没提交总结</div>')) + '</div>'
+      : '') +
     '<div class="form-foot">' +
     '<button class="btn btn-primary btn-sm" id="tUpd">保存</button>' +
-    (S.user && t.owner_id !== S.user.id && !isAdmin() ? '<button class="btn btn-ghost btn-sm" id="tTake">我来接手</button>' : '') +
+    (S.user && t.owner_id !== S.user.id && !isAdmin() && !isStudy ? '<button class="btn btn-ghost btn-sm" id="tTake">我来接手</button>' : '') +
     (!['已结款', '已归档'].includes(t.status)
       ? (isAdmin()
-        ? '<button class="btn btn-success btn-sm" id="tDone">确认结款' + (Number(t.reward_amount) > 0 ? '（绩效 ' + money(t.reward_amount) + '）' : '') + '</button>'
-        : (t.status === '待验收' ? '<span class="pill pill-orange">已提交，等管理员验收</span>' : '<button class="btn btn-success btn-sm" id="tSubmit">完成并提交</button>'))
-      : '<span class="pill pill-green">已结款' + (Number(t.reward_amount) > 0 ? ' · 绩效 ' + money(t.reward_amount) + ' 已进账' : '') + '</span>') +
+        ? '<button class="btn btn-success btn-sm" id="tDone">' + (t.status === '待验收' ? '通过' : '确认结款') + (Number(t.reward_amount) > 0 ? '（绩效 ' + money(t.reward_amount) + '）' : '') + '</button>'
+        : (isStudy ? '<span class="pill pill-orange">写总结就完成</span>'
+          : (t.status === '待验收' ? '<span class="pill pill-orange">已提交，等你验收</span>' : '<button class="btn btn-success btn-sm" id="tSubmit">完成并提交</button>')))
+      : '<span class="pill pill-green">' + (isStudy ? '已完成学习' : '已结款') + (Number(t.reward_amount) > 0 ? ' · 绩效 ' + money(t.reward_amount) + ' 已进账' : '') + '</span>') +
     (isAdmin() ? '<button class="btn btn-danger btn-sm" id="tDel">删除任务</button>' : '') +
     '<span class="tip">' + (t.done_at ? '完成于 ' + esc(String(t.done_at).slice(0, 10)) : '未完成') + '</span>' +
     '</div>' +
@@ -2753,8 +2956,18 @@ function taskBlock(t) {
       detail: $('#edDetail', d).value.trim()
     };
     if (isAdmin() && $('#edReward', d)) body.reward_amount = $('#edReward', d).value === '' ? null : Number($('#edReward', d).value) || 0;
+    if (isAdmin() && $('#edDeliverKind', d)) {
+      body.deliver_kind = $('#edDeliverKind', d).value;
+      body.deliver_count = Number($('#edDeliverCount', d).value) || 0;
+    }
     if (!body.title) return toast('任务名称不能为空');
     try { await api('/api/tasks/' + t.id, { method: 'PATCH', body }); await reload('已保存'); } catch (e) { toast(e.message); }
+  };
+  const studyBtn = $('#studySave', d);
+  if (studyBtn) studyBtn.onclick = async () => {
+    const txt = ($('#studyTxt', d).value || '').trim();
+    if (txt.length < 10) return toast('学习总结至少写 10 个字，不能空提交');
+    try { await api('/api/tasks/' + t.id + '/study', { method: 'POST', body: { summary: txt } }); await reload('总结已提交，后 2 个红包解锁了'); } catch (e) { toast(e.message); }
   };
   const del = $('#tDel', d); if (del) armConfirm(del, '确认删除任务？', async () => {
     try { await api('/api/tasks/' + t.id, { method: 'DELETE' }); UI.taskId = null; await reload('已删除'); } catch (e) { toast(e.message); }
@@ -2766,10 +2979,12 @@ function taskBlock(t) {
       await reload('已接手，任务出现在「我的任务」里');
     } catch (e) { toast(e.message); }
   };
-  const done = $('#tDone', d); if (done) armConfirm(done, '确认结款？绩效会自动记进负责人的工资', async () => {
+  const done = $('#tDone', d); if (done) armConfirm(done, '确认通过？通过后绩效自动记进负责人工资', async () => {
     try {
       await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '已结款' } });
-      await reload('已结款' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : ''));
+      const extra = (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : '') +
+        (t.customer_id && Number(t.deliver_count) > 0 ? '；' + Number(t.deliver_count) + ' 条交付已进客户看板' : '');
+      await reload('已通过' + extra);
     } catch (e) { toast(e.message); }
   });
   const submit = $('#tSubmit', d); if (submit) armConfirm(submit, '确认做完并提交？管理员验收后绩效才计入工资', async () => {
@@ -3578,12 +3793,39 @@ async function loadData(silent) {
   S.user = d.user; S.data = d;
   buildNav(); route();
 }
+/* 变更信号轮询：员工那边提交任务、管理员那边结款后，另一头自己更新，不用手动刷新 */
+let PULSE_STAMP = '';
+let PULSE_TIMER = null;
+function busyshooting() {
+  if (UI.taskId || UI.customerId || UI.newTask || UI.newCustomer || UI.dvNew || UI.dvEdit) return true;
+  const ae = document.activeElement;
+  return !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+}
+async function pulseTick() {
+  if (!getToken() || !S.data || bonusBusy || busyshooting()) return;
+  try {
+    const r = await api('/api/pulse');
+    const st = r && r.stamp != null ? String(r.stamp) : '';
+    if (!PULSE_STAMP) { PULSE_STAMP = st; return; }
+    if (st !== PULSE_STAMP) {
+      PULSE_STAMP = st;
+      await loadData(true);   /* 静默拉新数据，后面 route() 会按当前页重画 */
+    }
+  } catch (e) { /* 网络抖动不管它，下一轮再来 */ }
+}
+function startPulse() {
+  if (PULSE_TIMER) return;
+  PULSE_TIMER = setInterval(pulseTick, 15000);
+  setTimeout(pulseTick, 3000);
+}
+
 async function boot() {
   if (!getToken()) { showLogin(); return; }
   try {
     await loadData(true);
     if (await migrateLegacyLinks()) { await loadData(true); toast('旧网址已搬到你的账号'); }
     showApp();
+    startPulse();
   } catch (e) { showLogin(); }
 }
 
@@ -3594,7 +3836,7 @@ $('#loginForm').addEventListener('submit', async (ev) => {
   try {
     const r = await api('/api/auth/login', { method: 'POST', body: { email: $('#email').value.trim(), password: $('#password').value } });
     setToken(r.token || ''); S.user = r.user;
-    await loadData(true); await migrateLegacyLinks(); showApp();
+    await loadData(true); await migrateLegacyLinks(); showApp(); startPulse();
   } catch (e) {
     err.textContent = e.message || '登录失败'; err.hidden = false;
     btn.disabled = false; btn.textContent = '登录';
