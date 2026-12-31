@@ -279,6 +279,19 @@ a{color:var(--brand);text-decoration:none}
 /* 主页末尾块与上方两栏保持统一间距，避免贴边/重叠 */
 .cols + .ql-card{margin-top:14px}
 
+/* ---- 工资结算 ---- */
+.pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;align-items:start;margin-top:14px}
+.pay-card .card-h h3{font-size:15px}
+.pay-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line-2);font-size:13px;color:var(--text-2)}
+.pay-row:last-child{border-bottom:none}
+.pay-row b{font-variant-numeric:tabular-nums;color:var(--text-1);font-weight:600}
+.pay-row.total{border-top:1px solid var(--line-1);border-bottom:none;margin-top:2px;padding-top:11px;font-weight:600;color:var(--text-1)}
+.pay-row.total b{font-size:17px;color:#0e9f6e}
+.pay-items{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;color:var(--text-3);max-height:168px;overflow:auto}
+.pay-items li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line-2)}
+.pay-items li:last-child{border-bottom:none}
+.pay-items li b{font-variant-numeric:tabular-nums;color:var(--text-2);font-weight:500}
+
 .spark{display:flex;align-items:flex-end;gap:7px;height:96px;padding-top:6px}
 .spark .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
 .spark .bar i{width:100%;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#8ab0ff,#3370ff);display:block;min-height:3px}
@@ -815,7 +828,7 @@ async function api(path, opt = {}) {
 
 const S = { user: null, data: null };
 const UI = { customerId: null, taskId: null, mine: false, finId: null, finRange: 'month', finEditing: null, newCustomer: false, newTask: false, newFin: false,
-  newPlan: false, planId: null, planPlatform: '全部', newLedger: false };
+  newPlan: false, planId: null, planPlatform: '全部', newLedger: false, payPeriod: '' };
 
 /* ============================================================
    1. 业务常量
@@ -884,12 +897,14 @@ const MODULES = [
   { key: 'tasks',     group: '工作台', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   desc: '发布任务、进度、交付状态', render: renderTasks },
   { key: 'bonus',     group: '工作台', label: '每日红包',   icon: '🎁', color: '#f5484c', crumb: '每日红包',   desc: '每天点 5 次，月底统一发放', render: renderBonus },
   { key: 'ledger',    group: '工作台', label: '我的收支',   icon: '💴', color: '#00b42a', crumb: '我的收支',   desc: '自己的记账本，公司看不到别人', render: renderLedger },
+  { key: 'salary',    group: '工作台', label: '我的工资',   icon: '💼', color: '#12b76a', crumb: '我的工资',   desc: '固定 + 绩效 + 红包，每月一号发', render: renderSalary },
   { key: 'memos',     group: '工作台', label: '备忘录',     icon: '📝', color: '#7d5cff', crumb: '备忘录',     desc: '灵感、学习笔记、随手记，随时翻', render: renderMemos },
   { key: 'links',     group: '工作台', label: '常用网址',   icon: '🔗', color: '#5b8cff', crumb: '常用网址', desc: '后台入口一键到达', render: renderLinks },
   { key: 'customers', group: '客户',   label: '客户档案',   icon: '👥', color: '#00b42a', crumb: '客户档案',   desc: '客户到哪一步、数据随时录', render: renderCustomers },
   { key: 'deliverables', group: '客户', label: '交付记录', icon: '📦', color: '#12b76a', crumb: '交付记录', desc: '按天记条数，客户页自动同步', render: renderDeliverables },
   { key: 'board',     group: '客户',   label: '客户看板',   icon: '📊', color: '#0fc6c2', crumb: '客户看板',   desc: '每个客户一条专属链接', render: renderBoard },
   { key: 'finance',   group: '经营',   label: '收支记录',   icon: '💰', color: '#00b42a', crumb: '收支记录',   desc: '收入、支出与结余明细', render: renderFinance },
+  { key: 'payroll',   group: '经营',   label: '工资结算',   icon: '💵', color: '#12b76a', crumb: '经营 / 工资结算', desc: '固定 + 绩效 + 红包，按人按月亮明细', render: renderPayroll },
   { key: 'content',   group: '经营',   label: '内容排期',   icon: '📅', color: '#7d5cff', crumb: '内容排期',   desc: '公众号/知乎/短视频排期', render: renderContent },
   { key: 'calc',      group: '工具',   label: '计算器',     icon: '🧮', color: '#3370ff', crumb: '工具 / 计算器', desc: '四则运算 + 投放指标速算', render: renderCalc },
   { key: 'calendar',  group: '工具',   label: '营销日历',   icon: '🗓', color: '#ff7d00', crumb: '工具 / 营销日历', desc: '农历节日与电商大促', render: renderCalendar },
@@ -899,8 +914,8 @@ const modByKey = k => MODULES.find(m => m.key === k) || MODULES[0];
 /* 红包模块：管理员叫「员工红包」，员工叫「每日红包」 */
 const labelOf = m => (m.key === 'bonus' ? (isAdmin() ? '员工红包' : '每日红包') : m.label);
 const crumbOf = m => (m.key === 'bonus' ? (isAdmin() ? '员工红包' : '每日红包') : m.crumb);
-/* 员工不看公司收支（金额只有管理员能看） */
-const visibleModules = () => MODULES.filter(m => isAdmin() || m.key !== 'finance');
+/* 员工不看公司收支、工资总表（金额只有管理员能看） */
+const visibleModules = () => MODULES.filter(m => isAdmin() || (m.key !== 'finance' && m.key !== 'payroll'));
 
 /* ============================================================
    3. 布局与路由
@@ -920,7 +935,7 @@ function buildNav() {
     return 0;
   };
   MODULES.forEach(m => {
-    if (!isAdmin() && m.key === 'finance') return;
+    if (!isAdmin() && (m.key === 'finance' || m.key === 'payroll')) return;
     if (m.group !== last) { nav.appendChild(el('div', 'nav-group', m.group)); last = m.group; }
     const item = el('div', 'nav-item');
     item.dataset.key = m.key;
@@ -934,7 +949,7 @@ function buildNav() {
 }
 function route() {
   let m = modByKey(currentKey());
-  if (!isAdmin() && m.key === 'finance') { location.hash = '#/dashboard'; return; }
+  if (!isAdmin() && (m.key === 'finance' || m.key === 'payroll')) { location.hash = '#/dashboard'; return; }
   $('#crumbName').textContent = crumbOf(m);
   $$('.nav-item').forEach(n => n.classList.toggle('on', n.dataset.key === m.key));
   const view = $('#view'); view.innerHTML = '';
@@ -981,6 +996,150 @@ const LEDGER_CATS = {
   in: ['工资', '红包', '接单', '其他'],
   out: ['吃饭', '交通', '日用', '娱乐', '其他']
 };
+/* ============================================================
+   工资：固定工资 + 任务绩效 + 红包，每月一号发
+   ============================================================ */
+let PAY = null;               /* 工资结算页的数据缓存（切换月份时替换） */
+const r2 = n => Math.round(Number(n || 0) * 100) / 100;
+
+function memberSalary(period) {
+  const per = String(period || THIS_MONTH).slice(0, 7);
+  const fixed = Number((S.user && S.user.salary_fixed) || 0);
+  const all = ((S.data && S.data.earnings) || []);
+  const items = all.filter(e => String(e.period || '') === per && e.type === 'performance');
+  const perf = items.reduce((s, e) => s + Number(e.amount || 0), 0);
+  const me = bonusMe() || {};
+  const bonus = per === THIS_MONTH ? Number(me.month_amount || 0) : 0;
+  const periods = {};
+  all.forEach(e => { const p = String(e.period || ''); if (p && p !== per) periods[p] = (periods[p] || 0) + Number(e.amount || 0); });
+  return { period: per, fixed, perf: r2(perf), bonus: r2(bonus), total: r2(fixed + perf + bonus), items, history: periods };
+}
+
+/* 员工（和管理员自己）的工资单 */
+function renderSalary(view) {
+  const s = memberSalary();
+  view.appendChild(pageHead('我的工资', '固定工资 + 任务绩效 + 红包，每月 1 号统一发；这条账只有你和管理员看得到',
+    '<span class="pill pill-blue">' + s.period + ' 工资单</span>'));
+
+  const sum = el('div', 'kpi-row');
+  sum.innerHTML =
+    kpiCard('本月应得', money(s.total), '', '固定 + 绩效 + 红包', 'g1') +
+    kpiCard('固定工资', money(s.fixed), '', '每月固定发放', 'g2') +
+    kpiCard('绩效工资', money(s.perf), '', s.items.length ? s.items.length + ' 个任务已结款' : '还没有结款的任务', 'g3') +
+    kpiCard('本月红包', money(s.bonus), '', '每天 5 次，月底一起算', 'g4');
+  view.appendChild(sum);
+
+  /* 绩效明细 */
+  const c1 = el('div', 'card');
+  c1.innerHTML = '<div class="card-h"><h3>绩效明细</h3><span class="hint">管理员确认结款的任务才会进账</span></div>';
+  const b1 = el('div', 'card-b');
+  if (!s.items.length) {
+    b1.innerHTML = '<div class="dashed">这个月还没有结款的任务<br><span style="color:#86909c;font-size:12.5px">任务做完由管理员确认后，这里会自动出现</span></div>';
+  } else {
+    const box = el('div', 'list');
+    s.items.slice().sort((a, b) => String(b.earn_date || '').localeCompare(String(a.earn_date || ''))).forEach(e => {
+      const row = el('div', 'row');
+      row.innerHTML = '<div class="main-t"><div class="t1">' + esc(e.title || '任务绩效') + '</div>' +
+        '<div class="t2"><span>' + esc(String(e.earn_date || '').slice(5)) + '</span><span>' +
+        (e.status === '已发放' ? '已随工资发放' : '已确认') + '</span></div></div>' +
+        '<div class="tail"><b style="color:#12b76a;font-variant-numeric:tabular-nums">+' + money(e.amount) + '</b></div>';
+      box.appendChild(row);
+    });
+    b1.appendChild(box);
+  }
+  c1.appendChild(b1);
+  view.appendChild(c1);
+
+  /* 发放情况 + 历史 */
+  const c2 = el('div', 'card');
+  const hist = Object.keys(s.history || {}).sort().reverse().slice(0, 6);
+  c2.innerHTML = '<div class="card-h"><h3>发放情况</h3><span class="hint">' + s.period + '</span></div><div class="card-b">' +
+    '<div class="pay-row"><span>固定工资</span><b>' + money(s.fixed) + '</b></div>' +
+    '<div class="pay-row"><span>绩效工资</span><b>' + money(s.perf) + '</b></div>' +
+    '<div class="pay-row"><span>红包</span><b>' + money(s.bonus) + '</b></div>' +
+    '<div class="pay-row total"><span>合计</span><b>' + money(s.total) + '</b></div>' +
+    '<div style="margin-top:10px;color:#4e5969;font-size:13px">每月 1 号由管理员统一发放，发完这里会显示「已发放」。</div>' +
+    (hist.length ? '<div style="margin-top:14px"><div style="font-size:12.5px;color:#86909c;margin-bottom:6px">历史绩效</div>' +
+      hist.map(p => '<div class="pay-row"><span>' + esc(p) + '</span><b>' + money(s.history[p]) + '</b></div>').join('') + '</div>' : '') +
+    '</div>';
+  view.appendChild(c2);
+}
+
+/* 管理员：工资结算总表 */
+function renderPayroll(view) {
+  const p = (PAY && PAY.period === UI.payPeriod) ? PAY : (S.data && S.data.payroll) || null;
+  if (p) PAY = p;
+  const period = UI.payPeriod || (p ? p.period : THIS_MONTH);
+
+  view.appendChild(pageHead('工资结算', '固定工资 + 任务绩效 + 红包，按人按月亮明细，发完记一笔',
+    '<input class="input" type="month" id="prPeriod" value="' + period + '" style="width:150px;display:inline-block" />' +
+    '<button class="btn btn-primary btn-sm" id="prPayAll" style="margin-left:8px">全部发放</button>'));
+
+  if (!p) { view.appendChild(el('div', 'card', '<div class="empty">正在读取工资单…</div>')); return; }
+
+  const sum = el('div', 'kpi-row');
+  sum.innerHTML =
+    kpiCard('本月应发', money(p.total), '', p.member_count + ' 人 · 固定 ' + money(p.fixed_total) + ' + 绩效 ' + money(p.perf_total) + ' + 红包 ' + money(p.bonus_total), 'g1') +
+    kpiCard('已发放', money(p.paid), '', p.paid_count + ' 人已发', 'g2') +
+    kpiCard('待发放', money(p.pending), '', p.pending > 0 ? '还有 ' + (p.member_count - p.paid_count) + ' 人没发' : '都发完了', 'g3') +
+    kpiCard('发放日', String(p.payday || 1), '号', '每月 ' + (p.payday || 1) + ' 号发工资', 'g4');
+  view.appendChild(sum);
+
+  const grid = el('div', 'pay-grid');
+  (p.items || []).forEach(it => {
+    const c = el('div', 'card pay-card');
+    const paid = it.status === '已发';
+    c.innerHTML = '<div class="card-h"><h3>' + esc(it.name) + '</h3>' +
+      '<span class="hint">' + (it.role === 'admin' ? '管理员' : '成员') + '</span>' +
+      '<span class="more">' + pill(paid ? '已发放' : '待发放', paid ? 'green' : 'orange') + '</span></div>' +
+      '<div class="card-b">' +
+      '<div class="pay-row"><span>固定工资</span><b>' + money(it.fixed) + '</b></div>' +
+      '<div class="pay-row"><span>绩效工资 <small style="color:#86909c">' + it.perf_items.length + ' 项</small></span><b>' + money(it.perf_amount) + '</b></div>' +
+      '<div class="pay-row"><span>红包 <small style="color:#86909c">' + (it.bonus_detail.count || 0) + ' 次</small></span><b>' + money(it.bonus_amount) + '</b></div>' +
+      '<div class="pay-row total"><span>合计</span><b>' + money(it.total) + '</b></div>' +
+      (it.perf_items.length ? '<ul class="pay-items">' + it.perf_items.slice(0, 8).map(e =>
+        '<li><span>' + esc(String(e.earn_date || '').slice(5)) + ' ' + esc(e.title || '') + '</span><b>' + money(e.amount) + '</b></li>').join('') + '</ul>' : '') +
+      '<div class="form-foot" style="border:none;padding:10px 0 0">' +
+      (paid
+        ? '<span class="tip">' + esc(fmtTime(it.paid_at || '').slice(5, 16)) + ' 已发 ' + money(it.paid_amount) + '</span>' +
+          '<button class="btn btn-ghost btn-xs" data-undo="' + it.user_id + '" style="margin-left:auto">撤销</button>'
+        : '<button class="btn btn-primary btn-sm" data-payself="' + it.user_id + '">发放 ' + money(it.total - it.paid_amount) + '</button>') +
+      '<button class="btn btn-ghost btn-xs" data-fix="' + it.user_id + '" data-name="' + esc(it.name) + '" data-val="' + it.fixed + '">改固定工资</button>' +
+      '</div></div>';
+    grid.appendChild(c);
+  });
+  view.appendChild(grid);
+
+  const per = $('#prPeriod', view);
+  if (per) per.onchange = async () => {
+    UI.payPeriod = per.value;
+    try { PAY = await api('/api/payroll?period=' + UI.payPeriod); route(); } catch (e) { toast(e.message); }
+  };
+  const payAll = $('#prPayAll', view);
+  if (payAll) payAll.onclick = () => armConfirm(payAll, '确认把 ' + period + ' 的工资全部标记为已发放？', async () => {
+    try { const r = await api('/api/payroll/pay', { method: 'POST', body: { period } }); PAY = r.summary; await reload('已发放 ' + r.count + ' 人，合计 ' + money(r.amount)); } catch (e) { toast(e.message); }
+  });
+  $$('[data-payself]', view).forEach(b => {
+    b.onclick = () => armConfirm(b, '确认发放这一个人的工资？', async () => {
+      try { const r = await api('/api/payroll/pay', { method: 'POST', body: { period, user_id: b.dataset.payself } }); PAY = r.summary; await reload('已发放，合计 ' + money(r.amount)); } catch (e) { toast(e.message); }
+    });
+  });
+  $$('[data-undo]', view).forEach(b => {
+    b.onclick = () => armConfirm(b, '撤销这笔发放记录？', async () => {
+      try { const r = await api('/api/payroll/pay', { method: 'POST', body: { period, user_id: b.dataset.undo, undo: true } }); PAY = r.summary; await reload('已撤销'); } catch (e) { toast(e.message); }
+    });
+  });
+  $$('[data-fix]', view).forEach(b => {
+    b.onclick = () => {
+      const v = prompt('设置「' + b.dataset.name + '」每月固定工资（元）：', b.dataset.val || '0');
+      if (v === null) return;
+      api('/api/users/' + b.dataset.fix, { method: 'PATCH', body: { salary_fixed: Number(v) || 0 } })
+        .then(async () => { PAY = null; await reload('固定工资已更新'); })
+        .catch(e => toast(e.message));
+    };
+  });
+}
+
 function renderLedger(view) {
   view.appendChild(pageHead('我的收支', '这本账只有你自己看得到，花在哪、赚了多少，随手记一笔',
     '<button class="btn btn-primary btn-sm" id="lgNew">+ 记一笔</button>'));
@@ -1065,6 +1224,7 @@ function sumFin(rows, kind) { return rows.filter(r => r.kind === kind).reduce((s
 function logsOf(taskId) { return logList().filter(l => l.task_id === taskId); }
 
 async function reload(msg) {
+  PAY = null;
   try { await loadData(true); if (msg) toast(msg); } catch (e) { toast(e.message); }
 }
 
@@ -1127,17 +1287,21 @@ function renderDashboard(view) {
   const myDone = (admin ? tasks : tasks.filter(t => t.owner_id === myId)).filter(t => DONE_STATUS.includes(t.status)).length;
 
   const kpi = el('div', 'kpi-row');
+  /* 员工只看跟自己挣钱有关的：我的工资 / 红包在第二、三位 */
+  const mySalary = memberSalary();
   kpi.innerHTML =
     '<div class="kpi hero" data-go="dashboard"><div class="lab">今天</div>' +
     '<div class="num">' + d.getDate() + '<small>日</small></div>' +
     '<div class="foot">' + (d.getMonth() + 1) + ' 月 · ' + WEEK[d.getDay()] + '</div></div>' +
-    kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', 'g1', 'customers') +
+    (admin
+      ? kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', 'g1', 'customers')
+      : kpiCard('我的工资', mySalary ? money(mySalary.total) : '¥0', '', '固定 ' + money(mySalary ? mySalary.fixed : 0) + ' + 绩效 ' + money(mySalary ? mySalary.perf : 0) + ' + 红包 ' + money(mySalary ? mySalary.bonus : 0), 'g1', 'salary')) +
     (admin
       ? kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', 'g2', 'finance') +
         kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', 'g3', 'finance')
       : kpiCard('本月红包', money(me.month_amount || 0), '', (me.payout && me.payout.status === '待发') ? '待发放 · 红包计入你的收入' : '已发放到本月收入', 'g2', 'bonus')) +
     kpiCard(admin ? '进行中任务' : '我的进行中', myAct.length, '项', todayDue.filter(t => admin || t.owner_id === myId).length ? '今天到期 ' + todayDue.filter(t => admin || t.owner_id === myId).length + ' 项' : '今天没有到期任务', 'g4', 'tasks') +
-    kpiCard('逾期任务', myOver.length, '项', myOver.length ? '需要今天处理' : '暂无逾期', 'g5', 'tasks') +
+    (admin ? kpiCard('逾期任务', myOver.length, '项', myOver.length ? '需要今天处理' : '暂无逾期', 'g5', 'tasks') : '') +
     kpiCard(admin ? '已完成任务' : '我已完成', myDone, '项', myDone ? '含已结款 / 已归档' : '完成第一个就有红包解锁', 'g6', 'tasks');
   $$('.kpi', kpi).forEach(n => { const k = n.dataset.go; if (k) n.onclick = () => go(k); });
   view.appendChild(kpi);
@@ -2482,6 +2646,7 @@ function renderTasks(view) {
       fgInput('tDue', '截止时间', 'date', '') +
       fgSelect('tPri', '优先级', [{ v: 'high', t: '高' }, { v: 'mid', t: '中' }, { v: 'low', t: '低' }], 'mid') +
       fgSelect('tStatus', '当前状态', TASK_STATUS.map(x => ({ v: x, t: x })), '待沟通') +
+      fgInput('tReward', '完成奖励（元）', 'number', '', '如 50 · 结款后自动进他的工资') +
       fgInput('tConfirm', '待确认事项', 'text', '', '如 等客户确认报价') +
       fgText('tDetail', '任务明细', '', '要做什么、交付标准、素材要求…', 'span3') +
       '</div>' +
@@ -2498,6 +2663,7 @@ function renderTasks(view) {
         customer_name: cid ? (custList().find(x => x.id === cid) || {}).name || '' : '',
         due_date: $('#tDue', c).value || null,
         priority: $('#tPri', c).value, status: $('#tStatus', c).value,
+        reward_amount: $('#tReward', c).value === '' ? null : Number($('#tReward', c).value) || 0,
         confirm_note: $('#tConfirm', c).value.trim(), detail: $('#tDetail', c).value.trim()
       };
       const oid = $('#tOwner', c).value;
@@ -2548,11 +2714,16 @@ function taskBlock(t) {
     fgSelect('edPri', '优先级', [{ v: 'high', t: '高' }, { v: 'mid', t: '中' }, { v: 'low', t: '低' }], t.priority || 'mid') +
     fgInput('edConfirm', '待确认事项', 'text', t.confirm_note) +
     fgText('edDetail', '任务明细', t.detail || t.note, '要做什么、交付标准、素材要求…', 'span3') +
+    (isAdmin() ? fgInput('edReward', '完成奖励（元）', 'number', t.reward_amount != null ? t.reward_amount : '', '结款后自动进负责人的工资') : '') +
     '</div>' +
     '<div class="form-foot">' +
     '<button class="btn btn-primary btn-sm" id="tUpd">保存</button>' +
-    (S.user && t.owner_id !== S.user.id ? '<button class="btn btn-ghost btn-sm" id="tTake">我来接手</button>' : '') +
-    (!['已结款', '已归档'].includes(t.status) ? '<button class="btn btn-success btn-sm" id="tDone">标记完成</button>' : '') +
+    (S.user && t.owner_id !== S.user.id && !isAdmin() ? '<button class="btn btn-ghost btn-sm" id="tTake">我来接手</button>' : '') +
+    (!['已结款', '已归档'].includes(t.status)
+      ? (isAdmin()
+        ? '<button class="btn btn-success btn-sm" id="tDone">确认结款' + (Number(t.reward_amount) > 0 ? '（绩效 ' + money(t.reward_amount) + '）' : '') + '</button>'
+        : (t.status === '待验收' ? '<span class="pill pill-orange">已提交，等管理员验收</span>' : '<button class="btn btn-success btn-sm" id="tSubmit">完成并提交</button>'))
+      : '<span class="pill pill-green">已结款' + (Number(t.reward_amount) > 0 ? ' · 绩效 ' + money(t.reward_amount) + ' 已进账' : '') + '</span>') +
     (isAdmin() ? '<button class="btn btn-danger btn-sm" id="tDel">删除任务</button>' : '') +
     '<span class="tip">' + (t.done_at ? '完成于 ' + esc(String(t.done_at).slice(0, 10)) : '未完成') + '</span>' +
     '</div>' +
@@ -2573,6 +2744,7 @@ function taskBlock(t) {
       priority: $('#edPri', d).value, confirm_note: $('#edConfirm', d).value.trim(),
       detail: $('#edDetail', d).value.trim()
     };
+    if (isAdmin() && $('#edReward', d)) body.reward_amount = $('#edReward', d).value === '' ? null : Number($('#edReward', d).value) || 0;
     if (!body.title) return toast('任务名称不能为空');
     try { await api('/api/tasks/' + t.id, { method: 'PATCH', body }); await reload('已保存'); } catch (e) { toast(e.message); }
   };
@@ -2586,8 +2758,18 @@ function taskBlock(t) {
       await reload('已接手，任务出现在「我的任务」里');
     } catch (e) { toast(e.message); }
   };
-  const done = $('#tDone', d); if (done) armConfirm(done, '确认标记完成？', async () => {
-    try { await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '已结款' } }); await reload('已标记完成'); } catch (e) { toast(e.message); }
+  const done = $('#tDone', d); if (done) armConfirm(done, '确认结款？绩效会自动记进负责人的工资', async () => {
+    try {
+      await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '已结款' } });
+      await reload('已结款' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : ''));
+    } catch (e) { toast(e.message); }
+  });
+  const submit = $('#tSubmit', d); if (submit) armConfirm(submit, '确认做完并提交？管理员验收后绩效才计入工资', async () => {
+    try {
+      await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '待验收' } });
+      await api('/api/tasks/' + t.id + '/logs', { method: 'POST', body: { content: (S.user.display_name || '我') + ' 已提交，等待验收' } }).catch(() => {});
+      await reload('已提交，等管理员验收');
+    } catch (e) { toast(e.message); }
   });
   $('#logSave', d).onclick = async () => {
     const v = $('#logInput', d).value.trim();
