@@ -268,7 +268,12 @@ a{color:var(--brand);text-decoration:none}
 .feat .bdg.ok{background:#e8ffea;color:#007a1c}
 
 .cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
-.dash-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:14px}
+.dash-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-top:14px}
+/* 同一排的两张卡等高、底边对齐 */
+.dash-2 > .card{display:flex;flex-direction:column;height:100%;margin:0}
+.dash-2 > .card > .card-b{flex:1;display:flex;flex-direction:column;min-height:0;justify-content:flex-start}
+.dash-2 .notice-list{flex:1}
+.dash-2 .notice-list .dashed{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:96px}
 .dash-cols{margin-top:14px}
 .cols > div > .card + .card{margin-top:14px}
 /* 主页末尾块与上方两栏保持统一间距，避免贴边/重叠 */
