@@ -611,6 +611,36 @@ a{color:var(--brand);text-decoration:none}
 .ql-mini .ql-add .btn{height:30px}
 .ql-mini .qbtn .ic{font-size:12px}
 
+/* ===== 备忘录 ===== */
+.memo-wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}
+.memo-compose{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px}
+.memo-compose h3{margin:0 0 10px;font-size:14px}
+.memo-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.memo-tag{padding:3px 10px;border-radius:999px;font-size:12px;color:var(--text-2);background:#f2f4f8;cursor:pointer;border:1px solid transparent;transition:.15s}
+.memo-tag.on{color:#fff;border-color:transparent}
+.memo-compose .input,.memo-compose .textarea{width:100%;margin-bottom:8px}
+.memo-side-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.memo-mini-row{display:flex;gap:8px;align-items:baseline;padding:7px 10px;border-radius:9px;background:#f7f9fc;cursor:pointer;transition:.15s}
+.memo-mini-row:hover{background:#eef3ff}
+.memo-mini-row b{font-size:12.5px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-mini-row span{font-size:11px;color:var(--text-4);flex:none}
+.memo-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.memo-bar .input{height:32px;font-size:12.5px}
+.memo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:12px;align-items:start}
+.memo-note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px 11px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:.16s;cursor:pointer}
+.memo-note:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);border-color:#d6e2ff}
+.memo-note::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--mc,#7d5cff)}
+.memo-note .mh{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.memo-note .mh b{font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-note .chip{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--mb,#f1ebff);color:var(--mc,#6b46e8);flex:none}
+.memo-note .mc{font-size:12.5px;color:var(--text-2);line-height:1.72;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.memo-note.open .mc{-webkit-line-clamp:unset;display:block}
+.memo-note .mf{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;color:var(--text-4)}
+.memo-note .mf .more{color:#3370ff;cursor:pointer}
+.memo-note .mf .del{margin-left:auto;color:#cb2634;cursor:pointer}
+.memo-mini{padding:0}
+.memo-mini .memo-mini-row{padding:7px 9px}
+
 /* 中等宽度：KPI 换两行 */
 @media (max-width:1180px){
   .kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -826,6 +856,7 @@ const MODULES = [
   { key: 'tasks',     group: '工作台', label: '项目任务',   icon: '✅', color: '#ff7d00', crumb: '项目任务',   desc: '发布任务、进度、交付状态', render: renderTasks },
   { key: 'bonus',     group: '工作台', label: '每日红包',   icon: '🎁', color: '#f5484c', crumb: '每日红包',   desc: '每天点 5 次，月底统一发放', render: renderBonus },
   { key: 'ledger',    group: '工作台', label: '我的收支',   icon: '💴', color: '#00b42a', crumb: '我的收支',   desc: '自己的记账本，公司看不到别人', render: renderLedger },
+  { key: 'memos',     group: '工作台', label: '备忘录',     icon: '📝', color: '#7d5cff', crumb: '备忘录',     desc: '灵感、学习笔记、随手记，随时翻', render: renderMemos },
   { key: 'links',     group: '工作台', label: '常用网址',   icon: '🔗', color: '#5b8cff', crumb: '常用网址', desc: '后台入口一键到达', render: renderLinks },
   { key: 'customers', group: '客户',   label: '客户档案',   icon: '👥', color: '#00b42a', crumb: '客户档案',   desc: '客户到哪一步、数据随时录', render: renderCustomers },
   { key: 'deliverables', group: '客户', label: '交付记录', icon: '📦', color: '#12b76a', crumb: '交付记录', desc: '按天记条数，客户页自动同步', render: renderDeliverables },
@@ -1084,27 +1115,43 @@ function renderDashboard(view) {
   view.appendChild(kpi);
 
   const ql = quickLinksCard(true);
-  view.appendChild(ql);
-
   const bnc = bonusCard();
   bnc.id = 'bonusCard';
-  view.appendChild(bnc);
 
-  const cols = el('div', 'cols dash-cols');
-  const left = el('div');
-  left.appendChild(progressCard(admin ? tasks : tasks.filter(t => t.owner_id === myId)));
-  const right = el('div');
-  right.appendChild(noticeCard(true));
-  if (admin) right.appendChild(trendCard(spends));
-  cols.appendChild(left); cols.appendChild(right);
-  view.appendChild(cols);
+  if (admin) {
+    /* 管理员：常用网址 → 红包 → 任务进度 + 公告/投放 → 备忘录 */
+    view.appendChild(ql);
+    view.appendChild(bnc);
+    const cols = el('div', 'cols dash-cols');
+    const left = el('div');
+    left.appendChild(progressCard(tasks));
+    const right = el('div');
+    right.appendChild(noticeCard(true));
+    right.appendChild(trendCard(spends));
+    cols.appendChild(left); cols.appendChild(right);
+    view.appendChild(cols);
+    const mc = memoCard(true);
+    view.appendChild(mc);
+    mc.classList.add('rise'); mc.style.animationDelay = '.18s';
+  } else {
+    /* 员工：红包 + 团队公告放最上面（最重要），任务进度，备忘录，常用网址放最后 */
+    view.appendChild(bnc);
+    view.appendChild(noticeCard(true));
+    const cols = el('div', 'cols dash-cols');
+    const left = el('div');
+    left.appendChild(progressCard(tasks.filter(t => t.owner_id === myId)));
+    cols.appendChild(left);
+    view.appendChild(cols);
+    view.appendChild(memoCard(true));
+    view.appendChild(ql);
+  }
 
   /* 入场动效：逐块浮现 */
   g.classList.add('rise');
   kpi.classList.add('rise'); kpi.style.animationDelay = '.05s';
-  ql.classList.add('rise'); ql.style.animationDelay = '.07s';
-  bnc.classList.add('rise'); bnc.style.animationDelay = '.10s';
-  cols.classList.add('rise'); cols.style.animationDelay = '.14s';
+  bnc.classList.add('rise'); bnc.style.animationDelay = '.08s';
+  ql.classList.add('rise'); ql.style.animationDelay = '.12s';
+  const cc = $('.dash-cols', view); if (cc) { cc.classList.add('rise'); cc.style.animationDelay = '.10s'; }
 }
 
 /* 团队公告：管理员发布，员工首页显著位置能看到；mini = 主页右栏的紧凑版 */
@@ -1223,6 +1270,157 @@ function quickLinksCard(mini) {
   c.appendChild(body);
   return c;
 }
+/* ============ 备忘录 ============ */
+const MEMO_TAGS = [
+  { key: '灵感', c: '#7d5cff', bg: '#f1ebff' },
+  { key: '学习', c: '#3370ff', bg: '#eaf1ff' },
+  { key: '待办', c: '#ff7d00', bg: '#fff2e4' },
+  { key: '资料', c: '#00b42a', bg: '#e8f8ec' }
+];
+const memoTagStyle = t => MEMO_TAGS.find(x => x.key === t) || MEMO_TAGS[0];
+function memoList() { return ((S.data && S.data.memos) || []).filter(m => !m.customer_id); }
+
+async function memoAdd(title, content, tag) {
+  await api('/api/memos', { method: 'POST', body: { title: title || '', content, tag: tag || '灵感' } });
+}
+
+/* 主页上的备忘录卡：最近 3 条 + 快速记一笔 */
+function memoCard(mini) {
+  const c = el('div', 'card lift memo-card' + (mini ? ' memo-mini-card' : ''));
+  const list = memoList().slice(0, 3);
+  const head = el('div', 'card-h');
+  head.innerHTML = '<h3>📝 备忘录</h3><span class="hint">' + (list.length ? '最近 ' + list.length + ' 条 · 点开看全部' : '灵感、学习笔记、随手记') + '</span>' +
+    '<span class="more"><span data-all>全部笔记</span></span>';
+  head.querySelector('[data-all]').onclick = () => go('memos');
+  c.appendChild(head);
+
+  const b = el('div', 'card-b');
+  const form = el('div', 'notice-form');
+  form.innerHTML = '<div class="memo-bar" style="margin-bottom:6px">' +
+      '<input class="input" id="mTitle" placeholder="标题（可不填）" style="flex:1;min-width:120px" />' +
+      '<select class="input" id="mTag" style="width:96px">' + MEMO_TAGS.map(t => '<option value="' + t.key + '">' + t.key + '</option>').join('') + '</select>' +
+    '</div>' +
+    '<textarea class="textarea" id="mText" style="min-height:52px" placeholder="随手记下来：想法、学到的点、要查的资料…"></textarea>' +
+    '<div class="form-foot" style="border:none;padding:6px 0 2px"><button class="btn btn-primary btn-sm" id="mSave">存进备忘录</button>' +
+    '<span class="tip">只增不删，改版也不会丢</span></div>';
+  b.appendChild(form);
+
+  const box = el('div', 'memo-side-list');
+  if (!list.length) {
+    box.innerHTML = '<div class="dashed">还没有笔记，上面写一句就是第一条</div>';
+  } else {
+    list.forEach(m => {
+      const row = el('div', 'memo-mini-row');
+      row.innerHTML = '<b>' + esc(m.title || String(m.content || '').slice(0, 18)) + '</b><span>' + esc(fmtTime(m.created_at).slice(5, 10)) + '</span>';
+      row.onclick = () => go('memos');
+      box.appendChild(row);
+    });
+  }
+  b.appendChild(box);
+  c.appendChild(b);
+
+  const save = $('#mSave', b);
+  save.onclick = async () => {
+    const t = $('#mText', b).value.trim();
+    if (!t) return toast('先写点内容');
+    try {
+      await memoAdd($('#mTitle', b).value.trim(), t, $('#mTag', b).value);
+      await reload('已存进备忘录');
+    } catch (e) { toast(e.message); }
+  };
+  return c;
+}
+
+/* 备忘录整页：左边写，右边像整理过的笔记列表 */
+function renderMemos(view) {
+  if (!UI.memoTag) UI.memoTag = '全部';
+  if (!UI.memoQ) UI.memoQ = '';
+  if (!UI.newMemoTag) UI.newMemoTag = '灵感';
+  const all = memoList();
+  const wrap = el('div', 'memo-wrap');
+
+  /* 左侧：写笔记 */
+  const comp = el('div', 'memo-compose');
+  comp.innerHTML = '<h3>✍️ 记一条</h3>';
+  const tags = el('div', 'memo-tags');
+  MEMO_TAGS.forEach(t => {
+    const s = el('span', 'memo-tag' + (UI.newMemoTag === t.key ? ' on' : ''));
+    s.textContent = t.key;
+    if (UI.newMemoTag === t.key) { s.style.background = t.c; s.style.color = '#fff'; }
+    s.onclick = () => { UI.newMemoTag = t.key; route(); };
+    tags.appendChild(s);
+  });
+  comp.appendChild(tags);
+  const ti = el('input', 'input'); ti.id = 'nmTitle'; ti.placeholder = '标题，如 抖音信息流投放的三个坑';
+  const ta = el('textarea', 'textarea'); ta.id = 'nmText'; ta.style.minHeight = '150px'; ta.placeholder = '正文：灵感、学习笔记要点、要查的资料…';
+  const bt = el('button', 'btn btn-primary'); bt.textContent = '保存笔记';
+  comp.appendChild(ti); comp.appendChild(ta); comp.appendChild(bt);
+  const tip = el('div'); tip.style.cssText = 'font-size:11.5px;color:var(--text-4);margin-top:8px;line-height:1.7';
+  tip.innerHTML = '共 ' + all.length + ' 条笔记 · 存在服务器里，换电脑也在<br/>改版只会加功能，已记的内容不会丢';
+  comp.appendChild(tip);
+  bt.onclick = async () => {
+    const txt = ta.value.trim();
+    if (!txt) return toast('先写点内容');
+    try { await memoAdd(ti.value.trim(), txt, UI.newMemoTag); await reload('笔记已保存'); } catch (e) { toast(e.message); }
+  };
+  wrap.appendChild(comp);
+
+  /* 右侧：搜索 + 分类 + 笔记列表 */
+  const right = el('div');
+  const bar = el('div', 'memo-bar');
+  const q = el('input', 'input'); q.placeholder = '搜标题或内容…'; q.value = UI.memoQ; q.style.flex = '1'; q.style.minWidth = '140px';
+  q.oninput = () => { UI.memoQ = q.value; paint(); };
+  bar.appendChild(q);
+  const chips = el('div', 'memo-tags'); chips.style.margin = '0';
+  ['全部'].concat(MEMO_TAGS.map(t => t.key)).forEach(k => {
+    const s = el('span', 'memo-tag' + (UI.memoTag === k ? ' on' : ''));
+    s.textContent = k;
+    if (UI.memoTag === k) { s.style.background = k === '全部' ? '#3370ff' : memoTagStyle(k).c; s.style.color = '#fff'; }
+    s.onclick = () => { UI.memoTag = k; route(); };
+    chips.appendChild(s);
+  });
+  bar.appendChild(chips);
+  right.appendChild(bar);
+
+  const grid = el('div', 'memo-grid');
+  right.appendChild(grid);
+  wrap.appendChild(right);
+  view.appendChild(wrap);
+
+  function paint() {
+    grid.innerHTML = '';
+    const kw = String(UI.memoQ || '').trim().toLowerCase();
+    const rows = all.filter(m => (UI.memoTag === '全部' || (m.tag || '灵感') === UI.memoTag) &&
+      (!kw || ((m.title || '') + (m.content || '')).toLowerCase().includes(kw)));
+    if (!rows.length) {
+      grid.innerHTML = '<div class="dashed" style="grid-column:1/-1">' +
+        (all.length ? '这个分类下还没有笔记' : '还没有笔记，左边写第一条') + '</div>';
+      return;
+    }
+    rows.forEach(m => {
+      const t = memoTagStyle(m.tag || '灵感');
+      const n = el('div', 'memo-note');
+      n.style.setProperty('--mc', t.c); n.style.setProperty('--mb', t.bg);
+      const body = String(m.content || '');
+      const need = body.length > 150 || body.split('\n').length > 7;
+      n.innerHTML = '<div class="mh"><b>' + esc(m.title || body.slice(0, 16) || '随手记') + '</b><span class="chip">' + esc(m.tag || '灵感') + '</span></div>' +
+        '<div class="mc">' + esc(body) + '</div>' +
+        '<div class="mf"><span>' + esc(fmtTime(m.created_at).slice(0, 16)) + '</span>' +
+        '<span>' + esc(m.author_name || '') + '</span>' +
+        (need ? '<span class="more">展开</span>' : '') +
+        '<span class="del">删除</span></div>';
+      const more = n.querySelector('.more');
+      if (more) more.onclick = (e) => { e.stopPropagation(); n.classList.toggle('open'); more.textContent = n.classList.contains('open') ? '收起' : '展开'; };
+      n.onclick = () => { if (need) { n.classList.toggle('open'); if (more) more.textContent = n.classList.contains('open') ? '收起' : '展开'; } };
+      armConfirm(n.querySelector('.del'), '确认删？', async () => {
+        try { await api('/api/memos/' + m.id, { method: 'DELETE' }); await reload('笔记已删除'); } catch (e) { toast(e.message); }
+      });
+      grid.appendChild(n);
+    });
+  }
+  paint();
+}
+
 /* ============ 每日红包 ============ */
 function bonusMe() { return (S.data && S.data.bonus_me) || null; }
 function bonusBoard() { return (S.data && S.data.bonus_board) || null; }
