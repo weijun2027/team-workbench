@@ -1988,16 +1988,12 @@ function taskRow(t) {
     '<div class="tail">' + (t.due_date ? pill(dueText(t.due_date), dueTone(t.due_date)) : '') + statusPill(t.status) +
     (canPass ? '<button class="btn btn-success btn-xs" data-pass="' + t.id + '">通过</button>' : '') + '</div>';
   const pb = row.querySelector('[data-pass]');
-  if (pb) pb.onclick = (ev) => {
-    ev.stopPropagation();
-    armConfirm(pb, '通过这条任务？绩效会记入负责人工资', async () => {
-      try {
-        await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '已结款' } });
-        await reload('已通过' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : ''));
-      } catch (e) { toast(e.message); }
-    });
+  if (pb) pb.dataset.tip = '通过这条任务？绩效会记入负责人工资';
+  row.onclick = (ev) => {
+    if (ev && ev.target && ev.target.closest && ev.target.closest('[data-pass]')) return;
+    UI.taskId = (UI.taskId === t.id ? null : t.id);
+    if (currentKey() === 'tasks') route(); else go('tasks');
   };
-  row.onclick = () => { UI.taskId = (UI.taskId === t.id ? null : t.id); if (currentKey() === 'tasks') route(); else go('tasks'); };
   return row;
 }
 /* 任务进度分组：未开始 / 进行中 / 已结束（颜色区分） */
@@ -2891,6 +2887,26 @@ function renderTasks(view) {
       .forEach(t => box.appendChild(taskBlock(t)));
   }
   c.appendChild(box);
+  /* 列表里直接点「通过」：点了就记工资、记客户看板（点一次变确认，防误点） */
+  if (isAdmin()) {
+    box.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('[data-pass]') : null;
+      if (!b) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const tid = b.getAttribute('data-pass') || '';
+      const t = taskList().find(x => x.id === tid) || {};
+      if (!b._armed) {
+        b._armed = 1; b._oldTxt = b.textContent; b.textContent = '再点一次确认';
+        setTimeout(() => { b._armed = 0; b.textContent = b._oldTxt || '通过'; }, 4000);
+        return;
+      }
+      b._armed = 0; b.textContent = b._oldTxt || '通过';
+      api('/api/tasks/' + tid, { method: 'PATCH', body: { status: '已结款' } }).then(() => {
+        return reload('已通过' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : '') +
+          (t.customer_id && Number(t.deliver_count) > 0 ? '；' + Number(t.deliver_count) + ' 条交付已进客户看板' : ''));
+      }).catch(e => toast(e.message));
+    });
+  }
   view.appendChild(c);
 }
 function taskBlock(t) {
