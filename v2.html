@@ -543,6 +543,29 @@ a{color:var(--brand);text-decoration:none}
 .ev-w{flex:0 0 auto;font-size:11px;color:var(--text-4);white-space:nowrap}
 .ev-w.on{color:#2f6bff;font-weight:700}
 .ev-w.past{color:var(--text-4);opacity:.6}
+/* 客户详情：分区排版 */
+.cu-wrap{background:#fbfcfe}
+.cu-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eef0f5;flex-wrap:wrap}
+.cu-top .cu-av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:700;
+  background:linear-gradient(135deg,#00b42a,#0fc6c2);font-size:15px;flex:0 0 auto}
+.cu-top .cu-nm{font-size:15px;font-weight:700;color:var(--text-1)}
+.cu-top .cu-sub{font-size:11.5px;color:var(--text-4);margin-top:2px}
+.cu-top .cu-acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.cu-sec{padding:16px;border-bottom:1px solid #eef0f5}
+.cu-sec:last-child{border-bottom:0}
+.cu-sec-h{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cu-sec-h b{font-size:13px;color:var(--text-1);display:flex;align-items:center;gap:6px}
+.cu-sec-h b::before{content:"";width:3px;height:13px;border-radius:2px;background:#3370ff;display:inline-block}
+.cu-sec-h .hint{margin-left:auto}
+.cu-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cu-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.cu-savebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cu-saved{font-size:11.5px;color:#0a7a2f;background:#e8f7ec;border-radius:999px;padding:3px 9px}
+.cu-row-act{display:flex;gap:4px;flex:0 0 auto}
+.cu-edit-tip{margin:0 0 10px;padding:8px 11px;border-radius:9px;background:#fff8e6;color:#a15c00;font-size:12px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.cu-grid2{grid-template-columns:1fr}}
+
 /* 客户档案里的交付结算块 */
 .st-card{border-top:1px solid #eef0f5}
 .st-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -567,6 +590,7 @@ a{color:var(--brand);text-decoration:none}
 .ed-btn:hover{background:#eef4ff;border-color:#c9dbff;color:#2f6bff}
 .ed-btn:active{transform:translateY(1px)}
 .ed-sep{width:1px;height:18px;background:#e2e7f0;margin:0 4px}
+.ed-state.ok{color:#0a7a2f}
 .ed-area{min-height:360px;padding:22px 24px;font-size:15px;line-height:1.95;color:#1e293b;background:#fff;border:1px solid var(--line);border-radius:10px;outline:none;overflow-wrap:break-word}
 .ed-area:focus{border-color:#9fbcff;box-shadow:0 0 0 3px rgba(51,112,255,.08)}
 .ed-area:empty::before{content:attr(data-ph);color:#b7bfcc;font-size:13px}
@@ -577,6 +601,13 @@ a{color:var(--brand);text-decoration:none}
 .ed-area li{margin:3px 0}
 .ed-area hr{border:0;border-top:1px dashed #dfe3ea;margin:18px 0}
 .ed-area p{margin:8px 0}
+/* 编辑器全屏模式：隐藏侧栏，编辑区吃满屏幕 */
+body.ed-full #app{grid-template-columns:0 minmax(0,1fr)}
+body.ed-full .side{display:none}
+body.ed-full .topbar{padding-left:18px}
+body.ed-full .content{padding:14px 22px 10px}
+body.ed-full .ed-area{min-height:calc(100vh - 300px)}
+body.ed-full .ed-foot{position:sticky;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-radius:0 0 12px 12px;z-index:5}
 .ed-foot{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap;font-size:12px;color:var(--text-3)}
 .ed-state{color:var(--text-4)}
 
@@ -900,6 +931,10 @@ function fmtTime(t) {
   const d = new Date(t);
   return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 }
+function nowHM() {
+  const d = new Date();
+  return pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
 
 /* ============================================================
    2. 导航配置
@@ -965,6 +1000,7 @@ function route() {
   $('#crumbName').textContent = crumbOf(m);
   $$('.nav-item').forEach(n => n.classList.toggle('on', n.dataset.key === m.key));
   const view = $('#view'); view.innerHTML = '';
+  document.body.classList.toggle('ed-full', m.key === 'editor' && !UI.edNormal);
   try { m.render(view); } catch (e) { view.innerHTML = '<div class="card"><div class="empty">渲染失败：' + esc(e.message) + '</div></div>'; }
   view.scrollTop = 0;
   /* 入场动效兜底：动画播完后立刻清掉动画属性，后台标签页也不会把位移帧冻结住 */
@@ -2531,6 +2567,8 @@ function renderCustomers(view) {
       const incM = finList().filter(f => f.customer_id === cu.id && f.kind === 'income' && String(f.stat_date || '').slice(0, 7) === THIS_MONTH).reduce((s, f) => s + Number(f.amount || 0), 0);
       const memos = ((S.data && S.data.memos) || []).filter(m => m.customer_id === cu.id);
       const lastTalk = memos.length ? fmtTime(memos[0].created_at).slice(5, 16) : '';
+      const dvCount = ((S.data && S.data.deliveries) || []).filter(d => d.customer_id === cu.id)
+        .reduce((s, d) => s + Number(d.items || 0), 0);
       const nf = cu.next_follow ? String(cu.next_follow).slice(0, 10) : '';
       const nfDiff = nf ? dayDiff(TODAY, nf) : null;
       const nfTxt = !nf ? '未安排' : (nfDiff === 0 ? '今天跟进' : (nfDiff > 0 ? nfDiff + ' 天后跟进' : '已逾期 ' + Math.abs(nfDiff) + ' 天'));
@@ -2544,14 +2582,14 @@ function renderCustomers(view) {
         (cu.wechat ? '<span>微信：<b>' + esc(cu.wechat) + '</b></span>' : '') +
         (cu.project ? '<span>项目：<b>' + esc(cu.project) + '</b></span>' : '') +
         (cu.contract_status ? '<span>合同：<b>' + esc(cu.contract_status) + '</b></span>' : '') +
-        (cu.quote_amount ? '<span>报价：<b>' + money(cu.quote_amount) + '</b></span>' : '') +
+        (isAdmin() && cu.quote_amount ? '<span>报价：<b>' + money(cu.quote_amount) + '</b></span>' : '') +
         '</div>' +
         '<div class="cust-strip">' +
         '<span class="cs' + nfTone + '">' + esc(nfTxt) + '</span>' +
         '<span class="cs">进行中 <b>' + doing + '</b> 个任务</span>' +
-        '<span class="cs">累计收款 <b>' + money(inc) + '</b></span>' +
-        (incM ? '<span class="cs green">本月 <b>' + money(incM) + '</b></span>' : '') +
-        (lastTalk ? '<span class="cs gray">最近沟通 ' + esc(lastTalk) + '</span>' : '<span class="cs gray">还没沟通记录</span>') +
+        (isAdmin() ? '<span class="cs">累计收款 <b>' + money(inc) + '</b></span>' : '') +
+        (isAdmin() && incM ? '<span class="cs green">本月 <b>' + money(incM) + '</b></span>' : '') +
+        (dvCount ? '<span class="cs">交付 <b>' + dvCount + '</b> 条</span>' : '') +
         '</div>';
       div.onclick = () => { UI.customerId = UI.customerId === cu.id ? null : cu.id; route(); };
       grid.appendChild(div);
@@ -2566,13 +2604,27 @@ function renderCustomers(view) {
   }
 }
 function customerDetail(cu) {
-  const wrap = el('div');
-  const head = el('div', 'card-h');
-  head.innerHTML = '<h3>' + esc(cu.name) + ' · 明细</h3><span class="hint">改完记得点保存</span>' +
-    '<span class="more"><span data-link>生成/查看客户看板链接</span><span data-close>收起</span></span>';
-  wrap.appendChild(head);
-  const body = el('div', 'card-b');
-  body.innerHTML = '<div class="form-grid">' +
+  const adm = isAdmin();
+  const wrap = el('div', 'cu-wrap');
+
+  /* ---------- 顶部：客户身份 + 主要动作 ---------- */
+  const top = el('div', 'cu-top');
+  const subBits = [cu.ctype, cu.project, cu.contact].filter(Boolean).map(x => esc(x)).join(' · ');
+  top.innerHTML = '<div class="cu-av">' + esc((cu.name || '?').slice(0, 1)) + '</div>' +
+    '<div><div class="cu-nm">' + esc(cu.name || '未命名客户') + '</div>' +
+    '<div class="cu-sub">' + (subBits || '资料还没补全') + '</div></div>' +
+    statusPill(cu.stage) +
+    '<div class="cu-acts">' +
+    '<button class="btn btn-ghost btn-sm" id="cuLink">客户看板 ↗</button>' +
+    (adm ? '<button class="btn btn-danger btn-sm" id="cuDel">删除客户</button>' : '') +
+    '<button class="btn btn-ghost btn-sm" id="cuClose">收起</button></div>';
+  wrap.appendChild(top);
+
+  /* ---------- 一、客户资料 ---------- */
+  const info = el('div', 'cu-sec');
+  info.innerHTML =
+    '<div class="cu-sec-h"><b>客户资料</b><span class="hint">' + (adm ? '改完点「保存资料」，只保存一次' : '客户资料由管理员维护') + '</span></div>' +
+    '<div class="form-grid">' +
     fgInput('cuName', '客户名称', 'text', cu.name, '') +
     fgInput('cuContact', '联系人', 'text', cu.contact, '') +
     fgInput('cuPhone', '电话', 'text', cu.phone, '') +
@@ -2580,33 +2632,38 @@ function customerDetail(cu) {
     fgSelect('cuType', '客户类型', CUSTOMER_TYPES.map(x => ({ v: x, t: x })), cu.ctype || CUSTOMER_TYPES[0]) +
     fgInput('cuProject', '当前合作项目', 'text', cu.project, '') +
     fgSelect('cuStage', '当前阶段', CUST_STAGES.map(x => ({ v: x, t: x })), cu.stage && CUST_STAGES.includes(cu.stage) ? cu.stage : '待沟通') +
-    fgInput('cuQuote', '报价金额（元/期）', 'number', cu.quote_amount != null ? cu.quote_amount : '', '') +
-    (isAdmin() ? fgInput('cuPrice', '单条报价（元/条，视频/图文同价）', 'number', cu.unit_price != null ? cu.unit_price : '', '录交付、结算时自动带出') : '') +
+    (adm ? fgInput('cuQuote', '报价金额（元/期）', 'number', cu.quote_amount != null ? cu.quote_amount : '', '') : '') +
+    (adm ? fgInput('cuPrice', '单条报价（元/条，视频/图文同价）', 'number', cu.unit_price != null ? cu.unit_price : '', '录交付、结算时自动带出') : '') +
     fgSelect('cuContract', '合同状态', CONTRACT_STATUS.map(x => ({ v: x, t: x })), cu.contract_status && CONTRACT_STATUS.includes(cu.contract_status) ? cu.contract_status : '未签') +
     fgInput('cuFollow', '下次跟进', 'date', cu.next_follow ? String(cu.next_follow).slice(0, 10) : '') +
-    fgText('cuNote', '备注 / 需求 / 沟通要点', cu.note, '', 'span3') +
+    fgText('cuNote', '备注 / 需求', cu.note, '', 'span3') +
     '</div>' +
-    '<div class="form-foot"><button class="btn btn-primary btn-sm" id="cuSave">保存</button>' +
-    (isAdmin() ? '<button class="btn btn-danger btn-sm" id="cuDel">删除客户</button>' : '') +
-    '<span class="tip">创建于 ' + esc(fmtTime(cu.created_at)) + '</span></div>';
-  wrap.appendChild(body);
-  head.querySelector('[data-close]').onclick = () => { UI.customerId = null; route(); };
-  $('#cuSave', body).onclick = async () => {
-    const body2 = {
-      name: $('#cuName', body).value.trim(), contact: $('#cuContact', body).value.trim(),
-      phone: $('#cuPhone', body).value.trim(), wechat: $('#cuWechat', body).value.trim(),
-      ctype: $('#cuType', body).value,
-      project: $('#cuProject', body).value.trim(), stage: $('#cuStage', body).value,
-      quote_amount: Number($('#cuQuote', body).value) || null,
-      ...(isAdmin() && $('#cuPrice', body) ? { unit_price: $('#cuPrice', body).value === '' ? null : Number($('#cuPrice', body).value) } : {}),
-      contract_status: $('#cuContract', body).value,
-      next_follow: $('#cuFollow', body).value || null,
-      note: $('#cuNote', body).value.trim()
+    '<div class="cu-savebar">' +
+    (adm ? '<button class="btn btn-primary btn-sm" id="cuSave">保存资料</button>' : '') +
+    '<span class="cu-saved" id="cuSavedState" hidden>已保存</span>' +
+    '<span class="tip" style="margin-left:auto">创建于 ' + esc(fmtTime(cu.created_at)) + '</span></div>';
+  wrap.appendChild(info);
+  if (!adm) $$('input,select,textarea', info).forEach(n => { n.disabled = true; });
+
+  $('#cuClose', top).onclick = () => { UI.customerId = null; route(); };
+
+  /* 客户看板：点一下直接打开，没有就先建一个再打开 */
+  $('#cuLink', top).onclick = async () => {
+    const existing = ((S.data && S.data.client_links) || []).find(l => l.customer_id === cu.id && l.is_active);
+    const open = (row) => {
+      const url = PAGES + '/portal.html' + (row.slug ? '?s=' + row.slug : '?t=' + row.token);
+      window.open(url, '_blank', 'noopener');
     };
-    if (!body2.name) return toast('客户名称不能为空');
-    try { await api('/api/customers/' + cu.id, { method: 'PATCH', body: body2 }); await reload('已保存'); } catch (e) { toast(e.message); }
+    if (existing) { open(existing); return; }
+    if (!adm) return toast('这个客户还没有看板链接，让管理员生成一次');
+    try {
+      const r = await api('/api/client-links', { method: 'POST', body: { customer_id: cu.id } });
+      if (S.data && S.data.client_links) S.data.client_links.unshift(r.item);
+      open(r.item);
+    } catch (e) { toast(e.message); }
   };
-  const cuDel = $('#cuDel', body);
+
+  const cuDel = $('#cuDel', top);
   if (cuDel) armConfirm(cuDel, '确认删除这个客户？', async () => {
     try {
       await api('/api/customers/' + cu.id, { method: 'DELETE' });
@@ -2614,29 +2671,53 @@ function customerDetail(cu) {
       await reload('客户已删除');
     } catch (e) { toast(e.message); }
   });
-  head.querySelector('[data-link]').onclick = async () => {    try {
-      const existing = ((S.data && S.data.client_links) || []).find(l => l.customer_id === cu.id && l.is_active);
-      if (existing) {
-        const url2 = PAGES + '/portal.html' + (existing.slug ? '?s=' + existing.slug : '?t=' + existing.token);
-        await navigator.clipboard.writeText(url2).catch(() => {});
-        toast('这个客户已有链接，已复制：' + url2);
-        return;
-      }
-      const r = await api('/api/client-links', { method: 'POST', body: { customer_id: cu.id } });
-      const url = PAGES + '/portal.html' + (r.item.slug ? '?s=' + r.item.slug : '?t=' + r.item.token);
-      await navigator.clipboard.writeText(url).catch(() => {});
-      toast('客户专属页链接已复制，可直接发给客户');
-      await reload();
-    } catch (e) { toast(e.message); }
-  };
 
-  /* 数据录入：交付条数 + 各平台发布 / 播放 / 线索 / 对接 / 投流 */
-  const mform = el('div', 'card-b');
-  const adm = isAdmin();
-  mform.innerHTML =
-    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap">' +
-    '<b style="font-size:13px">数据录入</b>' +
-    '<span class="hint">按天录一行，空着的项不用填；填了交付条数会同时写进「交付记录」</span></div>' +
+  const cuSave = $('#cuSave', info);
+  if (cuSave) {
+    const savedEl = $('#cuSavedState', info);
+    const lockSave = (msg) => {
+      cuSave.disabled = true; cuSave.textContent = '已保存 ✓';
+      if (msg) { savedEl.textContent = msg; savedEl.hidden = false; }
+    };
+    info.addEventListener('input', () => {
+      if (!cuSave.disabled) return;
+      cuSave.disabled = false; cuSave.textContent = '保存资料';
+      savedEl.hidden = true;
+    });
+    cuSave.onclick = async () => {
+      const b = {
+        name: $('#cuName', info).value.trim(), contact: $('#cuContact', info).value.trim(),
+        phone: $('#cuPhone', info).value.trim(), wechat: $('#cuWechat', info).value.trim(),
+        ctype: $('#cuType', info).value,
+        project: $('#cuProject', info).value.trim(), stage: $('#cuStage', info).value,
+        quote_amount: Number($('#cuQuote', info).value) || null,
+        unit_price: $('#cuPrice', info).value === '' ? null : Number($('#cuPrice', info).value),
+        contract_status: $('#cuContract', info).value,
+        next_follow: $('#cuFollow', info).value || null,
+        note: $('#cuNote', info).value.trim()
+      };
+      if (!b.name) return toast('客户名称不能为空');
+      cuSave.disabled = true;
+      try {
+        const r = await api('/api/customers/' + cu.id, { method: 'PATCH', body: b });
+        const row = ((S.data && S.data.customers) || []).find(x => x.id === cu.id);
+        if (row) Object.assign(row, r.item || b);
+        cu.quote_amount = b.quote_amount; cu.unit_price = b.unit_price;
+        lockSave('资料已保存 ' + nowHM());
+        toast('客户资料已保存');
+      } catch (e) {
+        cuSave.disabled = false; cuSave.textContent = '保存资料';
+        toast(e.message);
+      }
+    };
+  }
+
+  /* ---------- 二、数据录入（一条数据只录一次，改就点记录里「改」） ---------- */
+  const mtSec = el('div', 'cu-sec');
+  mtSec.innerHTML =
+    '<div class="cu-sec-h"><b>数据录入</b><span class="hint">' + (adm ? '按天录一行；一个客户同一天同平台只录一次，改就点下面的「改」' : '按天录一行，录入后由管理员确认') + '</span></div>' +
+    '<div class="cu-box" id="mtForm">' +
+    '<div class="cu-edit-tip" id="mtEditTip" hidden></div>' +
     '<div class="form-grid">' +
     fgInput('mtDate', '日期', 'date', TODAY) +
     fgSelect('mtPlat', '平台', PLATFORMS.map(x => ({ v: x, t: x })), PLATFORMS[0]) +
@@ -2649,86 +2730,201 @@ function customerDetail(cu) {
     fgInput('mtTalked', '已沟通', 'number', '', '实际聊上的几个') +
     fgInput('mtContacts', '对接量', 'number', '', '私信/电话对接几个') +
     fgInput('mtSpend', '投流花费（元）', 'number', '', '如 300') +
-    (adm ? fgInput('mtPrice', '单价（元/条，可空）', 'number', cu.unit_price != null ? cu.unit_price : '', '') : '') +
+    (adm ? fgInput('mtPrice', '单价（元/条，可空）', 'number', cu.unit_price != null ? cu.unit_price : '', '不填就按客户档案的单价') : '') +
     fgInput('mtNote', '备注', 'text', '', '这批是什么内容') +
     '</div>' +
-    '<div class="form-foot"><button class="btn btn-primary btn-sm" id="mtSave">保存这条数据</button>' +
-    '<span class="tip">' + (adm ? '保存即计入客户专属页' : '交付条数等管理员确认后计入，其余数据即时生效') + '</span></div>' +
+    '<div class="cu-savebar"><button class="btn btn-primary btn-sm" id="mtSave">保存这条数据</button>' +
+    '<span class="cu-saved" id="mtSavedState" hidden>已保存</span>' +
+    '<span class="tip" style="margin-left:auto">' + (adm ? '保存即计入客户看板' : '交付条数等管理员确认后计入') + '</span></div>' +
+    '</div>' +
     '<div class="ev-list" id="mtList" style="margin-top:12px"></div>';
-  wrap.appendChild(mform);
+  wrap.appendChild(mtSec);
+
+  const mtBtn = $('#mtSave', mtSec);
+  const mtSaved = $('#mtSavedState', mtSec);
+  const mtTip = $('#mtEditTip', mtSec);
+  let editId = null;
+
+  const setEditMode = (row) => {
+    editId = row ? row.id : null;
+    mtBtn.textContent = row ? '保存修改' : '保存这条数据';
+    mtSaved.hidden = true;
+    mtBtn.disabled = false;
+    if (row) {
+      mtTip.hidden = false;
+      mtTip.innerHTML = '<span>正在修改 ' + esc(String(row.stat_date || '').slice(0, 10)) + ' · ' + esc(row.platform || '未标平台') +
+        ' 这条记录（不会再多录一条）</span><button class="btn btn-ghost btn-xs" id="mtCancelEdit">取消修改</button>';
+      $('#mtCancelEdit', mtTip).onclick = () => { fillForm(null); toast('已取消修改'); };
+    } else {
+      mtTip.hidden = true; mtTip.innerHTML = '';
+    }
+  };
+
+  const fillForm = (row) => {
+    const set = (id, v) => { const n = $('#' + id, mtSec); if (n) n.value = v == null ? '' : v; };
+    set('mtDate', row ? String(row.stat_date || '').slice(0, 10) : TODAY);
+    const pn = $('#mtPlat', mtSec); if (pn) pn.value = (row && row.platform && PLATFORMS.includes(row.platform)) ? row.platform : PLATFORMS[0];
+    const kn = $('#mtKind', mtSec); if (kn) kn.value = (row && row.kind && DELIV_KINDS.includes(row.kind)) ? row.kind : '视频';
+    const num = (k) => (row && Number(row[k])) ? Number(row[k]) : '';
+    set('mtItems', num('items')); set('mtPosts', num('posts')); set('mtViews', num('views'));
+    set('mtClicks', num('clicks')); set('mtLeads', num('leads')); set('mtTalked', num('talked'));
+    set('mtContacts', num('contacts')); set('mtSpend', num('spend'));
+    set('mtNote', row ? (row.note || '') : '');
+    if ($('#mtPrice', mtSec)) set('mtPrice', (row && row.unit_price != null) ? row.unit_price : (cu.unit_price != null ? cu.unit_price : ''));
+    setEditMode(row);
+  };
 
   const paintMetrics = () => {
-    const box = $('#mtList', mform);
+    const box = $('#mtList', mtSec);
     const list = ((S.data && S.data.metrics) || []).filter(m => m.customer_id === cu.id)
-      .slice().sort((a, b) => String(b.stat_date || '').localeCompare(String(a.stat_date || '')));
+      .slice().sort((a, b) => String(b.stat_date || '').localeCompare(String(a.stat_date || '')) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
     if (!list.length) { box.innerHTML = '<div class="dashed">还没有录入数据，上面填一行保存</div>'; return; }
-    box.innerHTML = list.slice(0, 12).map(m => {
+    box.innerHTML = list.slice(0, 14).map(m => {
       const bits = [
         Number(m.items) ? (m.kind ? m.kind + '类 ' : '') + m.items + ' 条' : '',
         Number(m.posts) ? '发布 ' + m.posts : '',
         Number(m.views) ? '播放 ' + Number(m.views).toLocaleString('zh-CN') : '',
+        Number(m.clicks) ? '点击 ' + m.clicks : '',
         Number(m.leads) ? '线索 ' + m.leads : '',
         Number(m.talked) ? '已沟通 ' + m.talked : '',
         Number(m.contacts) ? '对接 ' + m.contacts : '',
         Number(m.spend) ? '花费 ' + money(m.spend) : '',
-        Number(m.clicks) ? '点击 ' + m.clicks : '',
         m.note ? esc(m.note) : ''
       ].filter(Boolean).join(' · ');
-      return '<div class="ev" style="align-items:flex-start;flex-wrap:wrap">' +
+      return '<div class="ev" style="align-items:flex-start;flex-wrap:wrap' + (editId === m.id ? ';background:#f6f9ff;border-radius:8px' : '') + '">' +
         '<span class="ev-d" style="flex:0 0 82px">' + esc(String(m.stat_date || '').slice(5, 10)) + '</span>' +
         '<span class="ev-n" style="white-space:normal;line-height:1.6"><b>' + esc(m.platform || '未标平台') + '</b> ' + bits +
         (m.created_by_name ? '<span style="color:var(--text-4)">（' + esc(m.created_by_name) + '）</span>' : '') + '</span>' +
-        '<button class="btn btn-ghost btn-xs" data-mtdel="' + m.id + '">删</button></div>';
+        '<span class="cu-row-act">' +
+        '<button class="btn btn-ghost btn-xs" data-mtedit="' + m.id + '">改</button>' +
+        '<button class="btn btn-ghost btn-xs" data-mtdel="' + m.id + '">删</button></span></div>';
     }).join('');
+    $$('[data-mtedit]', box).forEach(b => b.onclick = () => {
+      const row = ((S.data && S.data.metrics) || []).find(x => x.id === b.dataset.mtedit);
+      if (!row) return;
+      fillForm(row);
+      mtSec.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      toast('已带出这条记录，改完点「保存修改」');
+    });
     $$('[data-mtdel]', box).forEach(b => armConfirm(b, '确认删除？', async () => {
-      try { await api('/api/metrics/' + b.dataset.mtdel, { method: 'DELETE' }); await reload('已删除'); }
-      catch (e) { toast(e.message); }
+      try {
+        await api('/api/metrics/' + b.dataset.mtdel, { method: 'DELETE' });
+        if (S.data && S.data.metrics) S.data.metrics = S.data.metrics.filter(x => x.id !== b.dataset.mtdel);
+        if (editId === b.dataset.mtdel) fillForm(null);
+        paintMetrics(); paintDeliveries(); loadSettle();
+        toast('已删除');
+      } catch (e) { toast(e.message); }
     }));
   };
-  paintMetrics();
-  $('#mtSave', mform).onclick = async () => {
-    const n = id => Number($('#' + id, mform).value || 0);
+
+  mtSec.addEventListener('input', () => {
+    if (!mtBtn.disabled) return;
+    mtBtn.disabled = false; mtSaved.hidden = true;
+    mtBtn.textContent = editId ? '保存修改' : '保存这条数据';
+  });
+
+  mtBtn.onclick = async () => {
+    const n = id => Number($('#' + id, mtSec).value || 0);
     const body = {
       customer_id: cu.id, customer_name: cu.name,
-      stat_date: $('#mtDate', mform).value || TODAY,
-      platform: $('#mtPlat', mform).value,
+      stat_date: $('#mtDate', mtSec).value || TODAY,
+      platform: $('#mtPlat', mtSec).value,
       posts: n('mtPosts'), views: n('mtViews'), leads: n('mtLeads'), talked: n('mtTalked'), contacts: n('mtContacts'),
       spend: n('mtSpend'), clicks: n('mtClicks'),
-      items: n('mtItems'), kind: $('#mtKind', mform).value, project: cu.project || '',
-      note: $('#mtNote', mform).value.trim()
+      items: n('mtItems'), kind: $('#mtKind', mtSec).value, project: cu.project || '',
+      note: $('#mtNote', mtSec).value.trim()
     };
-    if (adm && $('#mtPrice', mform)) {
-      const p = $('#mtPrice', mform).value;
+    if (adm && $('#mtPrice', mtSec)) {
+      const p = $('#mtPrice', mtSec).value;
       body.unit_price = p === '' ? null : Number(p);
     }
     if (!body.items && !body.posts && !body.views && !body.leads && !body.talked && !body.contacts && !body.spend && !body.clicks) {
       return toast('至少填一个数字再保存');
     }
+    mtBtn.disabled = true;
     try {
-      await api('/api/metrics', { method: 'POST', body });
-      await reload(adm ? '已保存，客户页同步' : '已提交，等管理员确认');
-    } catch (e) { toast(e.message); }
+      if (editId) {
+        const r = await api('/api/metrics/' + editId, { method: 'PATCH', body });
+        const idx = ((S.data && S.data.metrics) || []).findIndex(x => x.id === editId);
+        if (idx >= 0 && r.item) S.data.metrics[idx] = r.item;
+        const wasEdit = editId;
+        editId = null;
+        paintMetrics(); paintDeliveries(); loadSettle();
+        mtBtn.textContent = '已保存 ✓'; mtSaved.textContent = '修改已保存 ' + nowHM(); mtSaved.hidden = false;
+        mtTip.hidden = true; mtTip.innerHTML = '';
+        toast('这条记录已更新，没有多录');
+        void wasEdit;
+      } else {
+        const r = await api('/api/metrics', { method: 'POST', body });
+        if (S.data) {
+          S.data.metrics = S.data.metrics || [];
+          if (r.item) S.data.metrics.unshift(r.item);
+          if (r.delivery) { S.data.deliveries = S.data.deliveries || []; S.data.deliveries.unshift(r.delivery); }
+        }
+        paintMetrics(); paintDeliveries(); loadSettle();
+        mtBtn.textContent = '已保存 ✓';
+        mtSaved.textContent = '已保存 ' + nowHM() + '，要改就点上面记录的「改」';
+        mtSaved.hidden = false;
+        toast(adm ? '已保存，客户看板同步' : '已提交，等管理员确认');
+      }
+    } catch (e) {
+      mtBtn.disabled = false; mtBtn.textContent = editId ? '保存修改' : '保存这条数据';
+      toast(e.message);
+    }
   };
+  paintMetrics();
 
-  /* 交付记录 + 阶段结算（只有管理员能看：单价、合计不对外） */
-  if (isAdmin()) {
-    const sc = el('div', 'card-b st-card');
+  /* ---------- 三、交付记录 · 阶段结算（仅管理员，含单价与合计） ---------- */
+  let paintDeliveries = () => { };
+  let loadSettle = () => { };
+  if (adm) {
+    const sc = el('div', 'cu-sec st-card');
     sc.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap">' +
-      '<b style="font-size:13px">交付记录 · 阶段结算（只有你能看）</b>' +
-      '<span class="hint">按「条数 × 单价」算；结算后存档，下次重新记</span></div>' +
-      '<div id="stPend"></div>' +
+      '<div class="cu-sec-h"><b>交付记录 · 阶段结算</b><span class="hint">只有你能看到单价与合计；任务通过后自动进来一条，录错了点「删」</span></div>' +
+      '<div id="dvMine"></div>' +
+      '<div id="stPend" style="margin-top:10px"></div>' +
       '<div class="ev-list" id="stHist" style="margin-top:12px"></div>' +
-      '<div class="form-foot" style="border:none;padding:8px 0 2px">' +
-      '<button class="btn btn-primary btn-sm" id="stDo">结算这一阶段</button>' +
-      '<span class="tip">把下面还没结算的已确认交付一次结掉</span></div>';
+      '<div class="cu-savebar"><button class="btn btn-primary btn-sm" id="stDo">结算这一阶段</button>' +
+      '<span class="tip">把还没结算的已确认交付一次结掉，结完存档、下次重新记</span></div>';
     wrap.appendChild(sc);
+
+    /* 这个客户的全部交付记录（近 20 条）：可删、可改条数 */
+    paintDeliveries = () => {
+      const box = $('#dvMine', sc);
+      if (!box) return;
+      const rows = ((S.data && S.data.deliveries) || []).filter(d => d.customer_id === cu.id)
+        .slice().sort((a, b) => String(b.deliver_date || '').localeCompare(String(a.deliver_date || ''))).slice(0, 20);
+      if (!rows.length) {
+        box.innerHTML = '<div class="dashed">还没有交付记录：任务通过后会自动记一条，也可以在「数据录入」里填交付条数</div>';
+        return;
+      }
+      box.innerHTML = '<div class="st-sum"><span>这个客户共 <b>' + rows.length + '</b> 条交付记录</span>' +
+        '<span>合计 <b>' + rows.reduce((s, d) => s + Number(d.items || 0), 0) + '</b> 条</span></div>' +
+        '<div class="ev-list">' + rows.map(d =>
+          '<div class="ev" style="align-items:flex-start;flex-wrap:wrap">' +
+          '<span class="ev-d" style="flex:0 0 82px">' + esc(String(d.deliver_date || '').slice(5, 10)) + '</span>' +
+          '<span class="ev-n" style="white-space:normal;line-height:1.6">' + esc(d.project || '交付') + ' · ' + esc(d.kind || '') + ' ' +
+          Number(d.items || 0) + ' 条' + (d.unit_price != null ? ' × ' + money(d.unit_price) : ' × 未定价') +
+          (d.settlement_id ? '<span style="color:#0a7a2f">（已结算）</span>' : '') +
+          (d.note ? '<span style="color:var(--text-4)"> · ' + esc(d.note) + '</span>' : '') + '</span>' +
+          (d.settlement_id ? '' : '<span class="cu-row-act"><button class="btn btn-ghost btn-xs" data-dvdel="' + d.id + '">删</button></span>') +
+          '</div>').join('') + '</div>';
+      $$('[data-dvdel]', box).forEach(b => armConfirm(b, '删掉这条交付记录？', async () => {
+        try {
+          await api('/api/deliveries/' + b.dataset.dvdel, { method: 'DELETE' });
+          if (S.data && S.data.deliveries) S.data.deliveries = S.data.deliveries.filter(x => x.id !== b.dataset.dvdel);
+          paintDeliveries(); loadSettle();
+          toast('这条交付记录已删除');
+        } catch (e) { toast(e.message); }
+      }));
+    };
 
     const paintSettle = (r) => {
       const p = (r && r.pending) || { count: 0, items: 0, total: 0, rows: [] };
       const box = $('#stPend', sc);
+      if (!box) return;
       if (!p.count) {
-        box.innerHTML = '<div class="dashed">没有待结算的交付记录（任务通过后会自动进来）</div>';
+        box.innerHTML = '<div class="dashed">没有待结算的交付记录</div>';
       } else {
         box.innerHTML = '<div class="st-sum">' +
           '<span>待结算 <b>' + p.count + '</b> 条记录 · 共 <b>' + Number(p.items || 0) + '</b> 条交付</span>' +
@@ -2755,50 +2951,18 @@ function customerDetail(cu) {
         catch (e) { toast(e.message); }
       }));
     };
-    const loadSettle = async () => {
+    loadSettle = async () => {
       try { paintSettle(await api('/api/settlements?customer_id=' + cu.id)); }
-      catch (e) { $('#stPend', sc).innerHTML = '<div class="dashed">' + esc(e.message) + '</div>'; }
+      catch (e) { const box = $('#stPend', sc); if (box) box.innerHTML = '<div class="dashed">' + esc(e.message) + '</div>'; }
     };
+    paintDeliveries();
     loadSettle();
     armConfirm($('#stDo', sc), '确认结算这一阶段？', async () => {
-      try { await api('/api/settlements', { method: 'POST', body: { customer_id: cu.id } }); await loadSettle(); toast('已结算，这批记录已存档'); }
+      try { await api('/api/settlements', { method: 'POST', body: { customer_id: cu.id } }); await loadSettle(); paintDeliveries(); toast('已结算，这批记录已存档'); }
       catch (e) { toast(e.message); }
     });
   }
 
-  /* 沟通记录 / 备忘 */
-  const mcard = el('div', 'card-b');
-  const myMemos = ((S.data && S.data.memos) || []).filter(m => m.customer_id === cu.id);
-  mcard.innerHTML =
-    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">' +
-    '<b style="font-size:13px">沟通记录 / 备忘</b><span class="hint">' + myMemos.length + ' 条，最新的在最上面</span></div>' +
-    '<textarea id="cmText" class="textarea" style="min-height:62px" placeholder="电话或微信沟通结果、临时需求、修改意见、交付时间变更…"></textarea>' +
-    '<div class="form-foot" style="border:none;padding:8px 0 2px"><button class="btn btn-primary btn-sm" id="cmAdd">保存记录</button>' +
-    '<span class="tip">每条都会留在客户档案里</span></div>' +
-    '<div class="ev-list" id="cmList" style="margin-top:10px"></div>';
-  wrap.appendChild(mcard);
-  const paintMemos = () => {
-    const box = $('#cmList', mcard);
-    const list = ((S.data && S.data.memos) || []).filter(m => m.customer_id === cu.id);
-    if (!list.length) { box.innerHTML = '<div class="dashed">还没有沟通记录</div>'; return; }
-    box.innerHTML = list.map(m =>
-      '<div class="ev" style="align-items:flex-start"><span class="ev-d" style="flex:0 0 78px">' + esc(fmtTime(m.created_at).slice(5, 16)) + '</span>' +
-      '<span class="ev-n" style="white-space:normal;line-height:1.6">' + esc(m.content || '') + '</span>' +
-      '<button class="btn btn-ghost btn-xs" data-mdel="' + m.id + '">删</button></div>').join('');
-    $$('[data-mdel]', box).forEach(b => armConfirm(b, '确认删？', async () => {
-      try { await api('/api/memos/' + b.dataset.mdel, { method: 'DELETE' }); await reload('记录已删除'); }
-      catch (e) { toast(e.message); }
-    }));
-  };
-  paintMemos();
-  $('#cmAdd', mcard).onclick = async () => {
-    const v = $('#cmText', mcard).value.trim();
-    if (!v) return toast('先写点内容');
-    try {
-      await api('/api/memos', { method: 'POST', body: { title: cu.name + ' · 沟通记录', content: v, customer_id: cu.id, customer_name: cu.name } });
-      await reload('记录已保存');
-    } catch (e) { toast(e.message); }
-  };
   return wrap;
 }
 
@@ -2903,7 +3067,7 @@ function renderTasks(view) {
       b._armed = 0; b.textContent = b._oldTxt || '通过';
       api('/api/tasks/' + tid, { method: 'PATCH', body: { status: '已结款' } }).then(() => {
         return reload('已通过' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : '') +
-          (t.customer_id && Number(t.deliver_count) > 0 ? '；' + Number(t.deliver_count) + ' 条交付已进客户看板' : ''));
+          (t.customer_id && t.kind !== 'study' ? '；' + Math.max(1, Number(t.deliver_count) || 1) + ' 条交付已进客户档案' : ''));
       }).catch(e => toast(e.message));
     });
   }
@@ -2999,7 +3163,7 @@ function taskBlock(t) {
     try {
       await api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '已结款' } });
       const extra = (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : '') +
-        (t.customer_id && Number(t.deliver_count) > 0 ? '；' + Number(t.deliver_count) + ' 条交付已进客户看板' : '');
+        (t.customer_id && t.kind !== 'study' ? '；' + Math.max(1, Number(t.deliver_count) || 1) + ' 条交付已进客户档案' : '');
       await reload('已通过' + extra);
     } catch (e) { toast(e.message); }
   });
@@ -3660,7 +3824,9 @@ function renderEditor(view) {
     '<input id="edTitle" class="ed-title" placeholder="标题写这里，例如：中小商家最怕的 5 个罚款坑" value="' + esc(draft.title || '') + '" />' +
     '<select id="edPlat" class="select" style="max-width:150px">' +
     PLAN_PLATFORMS.map(p => '<option' + (p === draft.platform ? ' selected' : '') + '>' + esc(p) + '</option>').join('') +
-    '</select></div>' +
+    '</select>' +
+    '<button class="btn btn-ghost btn-sm" id="edFull">' + (UI.edNormal ? '全屏写作' : '退出全屏') + '</button>' +
+    '</div>' +
     '<div class="ed-toolbar" id="edBar">' +
     [['h2', '大标题'], ['h3', '小标题'], ['b', '加粗'], ['i', '斜体'], ['u', '下划线'],
      ['ul', '• 列表'], ['ol', '1. 列表'], ['quote', '引用'], ['hr', '分割线'], ['clear', '清格式']]
@@ -3678,6 +3844,11 @@ function renderEditor(view) {
     '<button class="btn btn-primary btn-sm" id="edToPlan">存进内容排期</button></div>';
   view.appendChild(c);
 
+  $('#edFull', c).onclick = () => {
+    UI.edNormal = !UI.edNormal;
+    route();
+  };
+
   const area = $('#edArea', c);
   const titleInput = $('#edTitle', c);
   const platSel = $('#edPlat', c);
@@ -3686,17 +3857,26 @@ function renderEditor(view) {
 
   const refreshCount = () => { cnt.textContent = countWords(area.innerText) + ' 字'; };
   let timer = null;
+  /* 自动保存：停手 0.7 秒就写进本机草稿，关页面/断网也不丢；切走或关标签前再补存一次 */
+  const flush = () => {
+    saveDraft({ title: titleInput.value, html: area.innerHTML, platform: platSel.value, at: Date.now() });
+    stateEl.textContent = '已自动保存 ' + nowHM();
+    stateEl.classList.add('ok');
+  };
   const autosave = () => {
     clearTimeout(timer);
     stateEl.textContent = '正在保存…';
-    timer = setTimeout(() => {
-      saveDraft({ title: titleInput.value, html: area.innerHTML, platform: platSel.value, at: Date.now() });
-      stateEl.textContent = '已自动保存 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-    }, 700);
+    stateEl.classList.remove('ok');
+    timer = setTimeout(flush, 700);
+  };
+  const flushNow = () => {
+    if (timer) { clearTimeout(timer); timer = null; flush(); }
   };
   area.addEventListener('input', () => { refreshCount(); autosave(); });
   titleInput.addEventListener('input', autosave);
   platSel.addEventListener('change', autosave);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushNow(); });
+  window.addEventListener('beforeunload', flushNow);
   refreshCount();
   if (draft.at) stateEl.textContent = '上次保存 ' + fmtTime(draft.at);
 
