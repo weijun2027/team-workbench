@@ -612,34 +612,51 @@ a{color:var(--brand);text-decoration:none}
 .ql-mini .qbtn .ic{font-size:12px}
 
 /* ===== 备忘录 ===== */
-.memo-wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}
-.memo-compose{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px}
-.memo-compose h3{margin:0 0 10px;font-size:14px}
-.memo-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
-.memo-tag{padding:3px 10px;border-radius:999px;font-size:12px;color:var(--text-2);background:#f2f4f8;cursor:pointer;border:1px solid transparent;transition:.15s}
-.memo-tag.on{color:#fff;border-color:transparent}
-.memo-compose .input,.memo-compose .textarea{width:100%;margin-bottom:8px}
-.memo-side-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.memo-tags{display:flex;gap:6px;flex-wrap:wrap}
+.memo-tag{padding:4px 11px;border-radius:999px;font-size:12px;color:var(--text-2);background:#f2f4f8;cursor:pointer;border:1px solid transparent;transition:.15s;user-select:none}
+.memo-tag:hover{background:#e9eef7}
+.memo-tag.on{color:#fff}
+
+/* 顶部速记条 */
+.memo-hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;margin-bottom:14px}
+.memo-hero-main{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px}
+.memo-hero-main .row1{display:flex;gap:10px;align-items:center;margin-bottom:9px}
+.memo-hero-main .row1 .input{flex:1;height:34px}
+.memo-hero-main .textarea{width:100%;min-height:64px;border-radius:10px}
+.memo-hero-main .row2{display:flex;align-items:center;gap:10px;margin-top:9px}
+.memo-hero-main .row2 .tip{font-size:11.5px;color:var(--text-4);flex:1}
+.memo-hero-side{background:linear-gradient(135deg,#f4f0ff,#eef4ff);border:1px solid #e6e6f5;border-radius:16px;padding:14px 16px}
+.memo-hero-side .n{font-size:26px;font-weight:600;letter-spacing:-.5px;color:#4b3fb5;line-height:1.2}
+.memo-hero-side .lab{font-size:12px;color:#6b6b8a;margin-top:2px}
+.memo-hero-side .kv{font-size:12px;color:#5a5a75;margin-top:10px;line-height:1.9}
+.memo-hero-side .kv b{color:#2f2f45;font-weight:600}
+
+/* 筛选行 */
+.memo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.memo-bar .input{height:32px;font-size:12.5px;max-width:260px;border-radius:10px}
+
+/* 按日期分组的笔记列表 */
+.memo-day{margin-bottom:16px}
+.memo-day .dh{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-3);margin:0 2px 8px}
+.memo-day .dh::after{content:'';flex:1;height:1px;background:var(--line)}
+.memo-row{display:flex;gap:0;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden;transition:.15s;box-shadow:var(--shadow)}
+.memo-row:hover{transform:translateY(-1px);box-shadow:var(--shadow-hover);border-color:#d9e4ff}
+.memo-row .bar{width:4px;flex:none;background:var(--mc,#7d5cff)}
+.memo-row .inner{padding:11px 14px 10px;flex:1;min-width:0;cursor:pointer}
+.memo-row .t{display:flex;align-items:center;gap:8px}
+.memo-row .t b{font-size:13.5px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memo-row .dot{font-size:10.5px;padding:1px 8px;border-radius:999px;background:var(--mb,#f1ebff);color:var(--mc,#6b46e8);flex:none}
+.memo-row .s{font-size:12.5px;color:var(--text-2);line-height:1.7;margin-top:4px;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.memo-row.open .s{-webkit-line-clamp:unset;display:block}
+.memo-row .f{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:11px;color:var(--text-4)}
+.memo-row .f .more{color:#3370ff;cursor:pointer}
+.memo-row .f .del{color:#cb2634;cursor:pointer;margin-left:auto}
+.memo-row .f .del:hover,.memo-row .f .more:hover{text-decoration:underline}
 .memo-mini-row{display:flex;gap:8px;align-items:baseline;padding:7px 10px;border-radius:9px;background:#f7f9fc;cursor:pointer;transition:.15s}
 .memo-mini-row:hover{background:#eef3ff}
 .memo-mini-row b{font-size:12.5px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .memo-mini-row span{font-size:11px;color:var(--text-4);flex:none}
-.memo-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.memo-bar .input{height:32px;font-size:12.5px}
-.memo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:12px;align-items:start}
-.memo-note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px 11px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:.16s;cursor:pointer}
-.memo-note:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);border-color:#d6e2ff}
-.memo-note::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--mc,#7d5cff)}
-.memo-note .mh{display:flex;align-items:center;gap:7px;margin-bottom:6px}
-.memo-note .mh b{font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.memo-note .chip{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--mb,#f1ebff);color:var(--mc,#6b46e8);flex:none}
-.memo-note .mc{font-size:12.5px;color:var(--text-2);line-height:1.72;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
-.memo-note.open .mc{-webkit-line-clamp:unset;display:block}
-.memo-note .mf{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;color:var(--text-4)}
-.memo-note .mf .more{color:#3370ff;cursor:pointer}
-.memo-note .mf .del{margin-left:auto;color:#cb2634;cursor:pointer}
-.memo-mini{padding:0}
-.memo-mini .memo-mini-row{padding:7px 9px}
+.memo-side-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 
 /* 中等宽度：KPI 换两行 */
 @media (max-width:1180px){
@@ -1286,10 +1303,10 @@ async function memoAdd(title, content, tag) {
 
 /* 主页上的备忘录卡：最近 3 条 + 快速记一笔 */
 function memoCard(mini) {
-  const c = el('div', 'card lift memo-card' + (mini ? ' memo-mini-card' : ''));
+  const c = el('div', 'card lift memo-card');
   const list = memoList().slice(0, 3);
   const head = el('div', 'card-h');
-  head.innerHTML = '<h3>📝 备忘录</h3><span class="hint">' + (list.length ? '最近 ' + list.length + ' 条 · 点开看全部' : '灵感、学习笔记、随手记') + '</span>' +
+  head.innerHTML = '<h3>📝 备忘录</h3><span class="hint">' + (list.length ? '最近 ' + list.length + ' 条' : '灵感、学习笔记、随手记') + '</span>' +
     '<span class="more"><span data-all>全部笔记</span></span>';
   head.querySelector('[data-all]').onclick = () => go('memos');
   c.appendChild(head);
@@ -1297,17 +1314,17 @@ function memoCard(mini) {
   const b = el('div', 'card-b');
   const form = el('div', 'notice-form');
   form.innerHTML = '<div class="memo-bar" style="margin-bottom:6px">' +
-      '<input class="input" id="mTitle" placeholder="标题（可不填）" style="flex:1;min-width:120px" />' +
-      '<select class="input" id="mTag" style="width:96px">' + MEMO_TAGS.map(t => '<option value="' + t.key + '">' + t.key + '</option>').join('') + '</select>' +
+      '<input class="input" id="mTitle" placeholder="写个标题（可不填）" style="flex:1;min-width:110px" />' +
+      '<select class="input" id="mTag" style="width:88px">' + MEMO_TAGS.map(t => '<option value="' + t.key + '">' + t.key + '</option>').join('') + '</select>' +
     '</div>' +
-    '<textarea class="textarea" id="mText" style="min-height:52px" placeholder="随手记下来：想法、学到的点、要查的资料…"></textarea>' +
+    '<textarea class="textarea" id="mText" style="min-height:46px" placeholder="记一句…"></textarea>' +
     '<div class="form-foot" style="border:none;padding:6px 0 2px"><button class="btn btn-primary btn-sm" id="mSave">存进备忘录</button>' +
-    '<span class="tip">只增不删，改版也不会丢</span></div>';
+    '<span class="tip">存在服务器里，改版不会丢</span></div>';
   b.appendChild(form);
 
   const box = el('div', 'memo-side-list');
   if (!list.length) {
-    box.innerHTML = '<div class="dashed">还没有笔记，上面写一句就是第一条</div>';
+    box.innerHTML = '<div class="dashed">还没有笔记，写一句就是第一条</div>';
   } else {
     list.forEach(m => {
       const row = el('div', 'memo-mini-row');
@@ -1319,8 +1336,7 @@ function memoCard(mini) {
   b.appendChild(box);
   c.appendChild(b);
 
-  const save = $('#mSave', b);
-  save.onclick = async () => {
+  $('#mSave', b).onclick = async () => {
     const t = $('#mText', b).value.trim();
     if (!t) return toast('先写点内容');
     try {
@@ -1331,91 +1347,117 @@ function memoCard(mini) {
   return c;
 }
 
-/* 备忘录整页：左边写，右边像整理过的笔记列表 */
+/* 备忘录整页 */
 function renderMemos(view) {
   if (!UI.memoTag) UI.memoTag = '全部';
   if (!UI.memoQ) UI.memoQ = '';
   if (!UI.newMemoTag) UI.newMemoTag = '灵感';
   const all = memoList();
-  const wrap = el('div', 'memo-wrap');
 
-  /* 左侧：写笔记 */
-  const comp = el('div', 'memo-compose');
-  comp.innerHTML = '<h3>✍️ 记一条</h3>';
-  const tags = el('div', 'memo-tags');
+  /* ① 顶部速记条 */
+  const hero = el('div', 'memo-hero');
+  const main = el('div', 'memo-hero-main');
+  main.innerHTML = '<h3 style="margin:0 0 10px;font-size:13.5px">✍️ 记一条</h3>' +
+    '<div class="memo-tags" id="nmTags" style="margin-bottom:10px"></div>' +
+    '<div class="row1"><input class="input" id="nmTitle" placeholder="标题（可不填）" /></div>' +
+    '<textarea class="textarea" id="nmText" placeholder="正文，几句话就够"></textarea>' +
+    '<div class="row2"><span class="tip">存服务器，换电脑也在</span><button class="btn btn-primary btn-sm" id="nmSave">保存</button></div>';
+  const tags = main.querySelector('#nmTags');
   MEMO_TAGS.forEach(t => {
     const s = el('span', 'memo-tag' + (UI.newMemoTag === t.key ? ' on' : ''));
     s.textContent = t.key;
-    if (UI.newMemoTag === t.key) { s.style.background = t.c; s.style.color = '#fff'; }
+    if (UI.newMemoTag === t.key) s.style.background = t.c;
     s.onclick = () => { UI.newMemoTag = t.key; route(); };
     tags.appendChild(s);
   });
-  comp.appendChild(tags);
-  const ti = el('input', 'input'); ti.id = 'nmTitle'; ti.placeholder = '标题，如 抖音信息流投放的三个坑';
-  const ta = el('textarea', 'textarea'); ta.id = 'nmText'; ta.style.minHeight = '150px'; ta.placeholder = '正文：灵感、学习笔记要点、要查的资料…';
-  const bt = el('button', 'btn btn-primary'); bt.textContent = '保存笔记';
-  comp.appendChild(ti); comp.appendChild(ta); comp.appendChild(bt);
-  const tip = el('div'); tip.style.cssText = 'font-size:11.5px;color:var(--text-4);margin-top:8px;line-height:1.7';
-  tip.innerHTML = '共 ' + all.length + ' 条笔记 · 存在服务器里，换电脑也在<br/>改版只会加功能，已记的内容不会丢';
-  comp.appendChild(tip);
-  bt.onclick = async () => {
-    const txt = ta.value.trim();
+  main.querySelector('#nmSave').onclick = async () => {
+    const txt = main.querySelector('#nmText').value.trim();
     if (!txt) return toast('先写点内容');
-    try { await memoAdd(ti.value.trim(), txt, UI.newMemoTag); await reload('笔记已保存'); } catch (e) { toast(e.message); }
+    try {
+      await memoAdd(main.querySelector('#nmTitle').value.trim(), txt, UI.newMemoTag);
+      await reload('笔记已保存');
+    } catch (e) { toast(e.message); }
   };
-  wrap.appendChild(comp);
 
-  /* 右侧：搜索 + 分类 + 笔记列表 */
-  const right = el('div');
+  const side = el('div', 'memo-hero-side');
+  const cnt = {};
+  all.forEach(m => { const k = m.tag || '灵感'; cnt[k] = (cnt[k] || 0) + 1; });
+  side.innerHTML = '<div class="n">' + all.length + '</div><div class="lab">条笔记</div>' +
+    '<div class="kv">' + MEMO_TAGS.map(t => esc(t.key) + ' <b>' + (cnt[t.key] || 0) + '</b>').join(' · ') + '</div>' +
+    (all.length ? '<div class="kv" style="margin-top:4px">最近更新 <b>' + esc(fmtTime(all[0].created_at).slice(0, 16)) + '</b></div>' : '');
+  hero.appendChild(main); hero.appendChild(side);
+  view.appendChild(hero);
+
+  /* ② 筛选 */
   const bar = el('div', 'memo-bar');
-  const q = el('input', 'input'); q.placeholder = '搜标题或内容…'; q.value = UI.memoQ; q.style.flex = '1'; q.style.minWidth = '140px';
+  const q = el('input', 'input'); q.placeholder = '搜笔记…'; q.value = UI.memoQ;
   q.oninput = () => { UI.memoQ = q.value; paint(); };
   bar.appendChild(q);
-  const chips = el('div', 'memo-tags'); chips.style.margin = '0';
+  const chips = el('div', 'memo-tags');
   ['全部'].concat(MEMO_TAGS.map(t => t.key)).forEach(k => {
     const s = el('span', 'memo-tag' + (UI.memoTag === k ? ' on' : ''));
     s.textContent = k;
-    if (UI.memoTag === k) { s.style.background = k === '全部' ? '#3370ff' : memoTagStyle(k).c; s.style.color = '#fff'; }
+    if (UI.memoTag === k) s.style.background = k === '全部' ? '#3370ff' : memoTagStyle(k).c;
     s.onclick = () => { UI.memoTag = k; route(); };
     chips.appendChild(s);
   });
   bar.appendChild(chips);
-  right.appendChild(bar);
+  view.appendChild(bar);
 
-  const grid = el('div', 'memo-grid');
-  right.appendChild(grid);
-  wrap.appendChild(right);
-  view.appendChild(wrap);
+  /* ③ 按日期分组的列表 */
+  const listBox = el('div');
+  view.appendChild(listBox);
+
+  function dayLabel(iso) {
+    const d = String(iso || '').slice(0, 10);
+    if (d === TODAY) return '今天 · ' + d.slice(5).replace('-', '/');
+    return d.slice(5).replace('-', ' / ');
+  }
 
   function paint() {
-    grid.innerHTML = '';
+    listBox.innerHTML = '';
     const kw = String(UI.memoQ || '').trim().toLowerCase();
     const rows = all.filter(m => (UI.memoTag === '全部' || (m.tag || '灵感') === UI.memoTag) &&
       (!kw || ((m.title || '') + (m.content || '')).toLowerCase().includes(kw)));
     if (!rows.length) {
-      grid.innerHTML = '<div class="dashed" style="grid-column:1/-1">' +
-        (all.length ? '这个分类下还没有笔记' : '还没有笔记，左边写第一条') + '</div>';
+      listBox.innerHTML = '<div class="dashed">' + (all.length ? '这个分类下还没有笔记' : '还没有笔记，上面写第一条') + '</div>';
       return;
     }
+    const groups = [];
     rows.forEach(m => {
-      const t = memoTagStyle(m.tag || '灵感');
-      const n = el('div', 'memo-note');
-      n.style.setProperty('--mc', t.c); n.style.setProperty('--mb', t.bg);
-      const body = String(m.content || '');
-      const need = body.length > 150 || body.split('\n').length > 7;
-      n.innerHTML = '<div class="mh"><b>' + esc(m.title || body.slice(0, 16) || '随手记') + '</b><span class="chip">' + esc(m.tag || '灵感') + '</span></div>' +
-        '<div class="mc">' + esc(body) + '</div>' +
-        '<div class="mf"><span>' + esc(fmtTime(m.created_at).slice(0, 16)) + '</span>' +
-        '<span>' + esc(m.author_name || '') + '</span>' +
-        (need ? '<span class="more">展开</span>' : '') +
-        '<span class="del">删除</span></div>';
-      const more = n.querySelector('.more');
-      if (more) more.onclick = (e) => { e.stopPropagation(); n.classList.toggle('open'); more.textContent = n.classList.contains('open') ? '收起' : '展开'; };
-      n.onclick = () => { if (need) { n.classList.toggle('open'); if (more) more.textContent = n.classList.contains('open') ? '收起' : '展开'; } };
-      armConfirm(n.querySelector('.del'), '确认删？', async () => {
-        try { await api('/api/memos/' + m.id, { method: 'DELETE' }); await reload('笔记已删除'); } catch (e) { toast(e.message); }
+      const k = String(m.created_at || '').slice(0, 10);
+      let g = groups[groups.length - 1];
+      if (!g || g.k !== k) { g = { k, items: [] }; groups.push(g); }
+      g.items.push(m);
+    });
+    groups.forEach(g => {
+      const gw = el('div', 'memo-day');
+      gw.innerHTML = '<div class="dh">' + esc(dayLabel(g.k + 'T00:00:00')) + ' · ' + g.items.length + ' 条</div>';
+      g.items.forEach(m => {
+        const t = memoTagStyle(m.tag || '灵感');
+        const body = String(m.content || '');
+        const row = el('div', 'memo-row');
+        row.style.setProperty('--mc', t.c); row.style.setProperty('--mb', t.bg);
+        row.innerHTML = '<div class="bar"></div><div class="inner">' +
+          '<div class="t"><b>' + esc(m.title || body.slice(0, 18) || '随手记') + '</b><span class="dot">' + esc(m.tag || '灵感') + '</span></div>' +
+          '<div class="s">' + esc(body) + '</div>' +
+          '<div class="f"><span>' + esc(fmtTime(m.created_at).slice(11, 16)) + '</span>' +
+          '<span>' + esc(m.author_name || '') + '</span>' +
+          '<span class="more">展开</span><span class="del">删除</span></div></div>';
+        const inner = row.querySelector('.inner');
+        const more = row.querySelector('.more');
+        const toggle = () => {
+          row.classList.toggle('open');
+          more.textContent = row.classList.contains('open') ? '收起' : '展开';
+        };
+        inner.onclick = (e) => { if (e.target.classList.contains('del')) return; toggle(); };
+        more.onclick = (e) => { e.stopPropagation(); toggle(); };
+        armConfirm(row.querySelector('.del'), '确认删？', async () => {
+          try { await api('/api/memos/' + m.id, { method: 'DELETE' }); await reload('笔记已删除'); } catch (e) { toast(e.message); }
+        });
+        gw.appendChild(row);
       });
-      grid.appendChild(n);
+      listBox.appendChild(gw);
     });
   }
   paint();
