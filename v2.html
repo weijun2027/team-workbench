@@ -3837,6 +3837,12 @@ function startPulse() {
 
 async function boot() {
   if (!getToken()) { showLogin(); return; }
+  /* 已经有登录态：先把登录框藏起来、显示加载中，加载慢也不会看着像掉登录 */
+  try {
+    const lg = $('#login'), ap = $('#app'), vw = $('#view');
+    if (lg && ap) { lg.hidden = true; ap.hidden = false; }
+    if (vw) vw.innerHTML = '<div class="card"><div class="empty">正在加载数据…</div></div>';
+  } catch (e) { /* 忽略 */ }
   try {
     await loadData(true);
     if (await migrateLegacyLinks()) { await loadData(true); toast('旧网址已搬到你的账号'); }
