@@ -1289,20 +1289,24 @@ function renderDashboard(view) {
   const kpi = el('div', 'kpi-row');
   /* 员工只看跟自己挣钱有关的：我的工资 / 红包在第二、三位 */
   const mySalary = memberSalary();
+  const payAll = (S.data && S.data.payroll) || null;
   kpi.innerHTML =
     '<div class="kpi hero" data-go="dashboard"><div class="lab">今天</div>' +
     '<div class="num">' + d.getDate() + '<small>日</small></div>' +
     '<div class="foot">' + (d.getMonth() + 1) + ' 月 · ' + WEEK[d.getDay()] + '</div></div>' +
     (admin
-      ? kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', 'g1', 'customers')
+      ? kpiCard('本月工资', payAll ? money(payAll.total) : '¥0', '', (payAll ? '固定 ' + money(payAll.fixed_total) + ' + 绩效 ' + money(payAll.perf_total) + ' + 红包 ' + money(payAll.bonus_total) : '还没有要发的工资') + ' · 每月 ' + ((payAll && payAll.payday) || 1) + ' 号发', 'g1', 'payroll')
       : kpiCard('我的工资', mySalary ? money(mySalary.total) : '¥0', '', '固定 ' + money(mySalary ? mySalary.fixed : 0) + ' + 绩效 ' + money(mySalary ? mySalary.perf : 0) + ' + 红包 ' + money(mySalary ? mySalary.bonus : 0), 'g1', 'salary')) +
     (admin
-      ? kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', 'g2', 'finance') +
-        kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', 'g3', 'finance')
+      ? kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', 'g2', 'customers') +
+        kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', 'g3', 'finance') +
+        kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', 'g4', 'finance')
       : kpiCard('本月红包', money(me.month_amount || 0), '', (me.payout && me.payout.status === '待发') ? '待发放 · 红包计入你的收入' : '已发放到本月收入', 'g2', 'bonus')) +
-    kpiCard(admin ? '进行中任务' : '我的进行中', myAct.length, '项', todayDue.filter(t => admin || t.owner_id === myId).length ? '今天到期 ' + todayDue.filter(t => admin || t.owner_id === myId).length + ' 项' : '今天没有到期任务', 'g4', 'tasks') +
-    (admin ? kpiCard('逾期任务', myOver.length, '项', myOver.length ? '需要今天处理' : '暂无逾期', 'g5', 'tasks') : '') +
+    kpiCard(admin ? '进行中任务' : '我的进行中', myAct.length, '项', todayDue.filter(t => admin || t.owner_id === myId).length ? '今天到期 ' + todayDue.filter(t => admin || t.owner_id === myId).length + ' 项' : '今天没有到期任务', 'g5', 'tasks') +
     kpiCard(admin ? '已完成任务' : '我已完成', myDone, '项', myDone ? '含已结款 / 已归档' : '完成第一个就有红包解锁', 'g6', 'tasks');
+  /* 宽屏把这一排卡片按张数均分，永远整整齐齐一行 */
+  const nKpi = $$('.kpi', kpi).length;
+  if (window.innerWidth >= 1200) kpi.style.gridTemplateColumns = 'repeat(' + nKpi + ',minmax(0,1fr))';
   $$('.kpi', kpi).forEach(n => { const k = n.dataset.go; if (k) n.onclick = () => go(k); });
   view.appendChild(kpi);
 
