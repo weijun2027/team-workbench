@@ -1083,6 +1083,7 @@ function buildNav() {
   };
   MODULES.forEach(m => {
     if (!isAdmin() && (m.key === 'finance' || m.key === 'payroll')) return;
+    if (isAdmin() && m.key === 'salary') return;   /* 老板不看「我的工资」 */
     if (m.group !== last) { nav.appendChild(el('div', 'nav-group', m.group)); last = m.group; }
     const item = el('div', 'nav-item');
     item.dataset.key = m.key;
@@ -1097,6 +1098,7 @@ function buildNav() {
 function route() {
   let m = modByKey(currentKey());
   if (!isAdmin() && (m.key === 'finance' || m.key === 'payroll')) { location.hash = '#/dashboard'; return; }
+  if (isAdmin() && m.key === 'salary') { location.hash = '#/payroll'; return; }
   $('#crumbName').textContent = crumbOf(m);
   $$('.nav-item').forEach(n => n.classList.toggle('on', n.dataset.key === m.key));
   const view = $('#view'); view.innerHTML = '';
