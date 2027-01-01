@@ -1114,6 +1114,9 @@ function buildNav() {
   $$('.nav-item').forEach(n => n.classList.toggle('on', n.dataset.key === currentKey()));
 }
 function route() {
+  /* 已经下线/不存在的模块（如内容排期）直接回首页，别停在空白页 */
+  const rawKey = (location.hash || '').replace(/^#\//, '').split('?')[0];
+  if (rawKey && !MODULES.some(m => m.key === rawKey)) { location.hash = '#/dashboard'; return; }
   let m = modByKey(currentKey());
   if (!isAdmin() && (m.key === 'finance' || m.key === 'payroll')) { location.hash = '#/dashboard'; return; }
   if (isAdmin() && m.key === 'salary') { location.hash = '#/payroll'; return; }
