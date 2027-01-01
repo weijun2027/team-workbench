@@ -2939,8 +2939,9 @@ function customerDetail(cu) {
     '<div class="form-grid">' +
     fgInput('cuName', '客户名称', 'text', cu.name, '') +
     fgInput('cuContact', '联系人', 'text', cu.contact, '') +
-    fgInput('cuPhone', '电话', 'text', cu.phone, '') +
-    fgInput('cuWechat', '微信号', 'text', cu.wechat, '') +
+    /* 联系方式只有管理员能看：员工端不渲染这两个字段，避免私下联系客户 */
+    (adm ? fgInput('cuPhone', '电话', 'text', cu.phone, '') : '') +
+    (adm ? fgInput('cuWechat', '微信号', 'text', cu.wechat, '') : '') +
     fgSelect('cuType', '客户类型', CUSTOMER_TYPES.map(x => ({ v: x, t: x })), cu.ctype || CUSTOMER_TYPES[0]) +
     fgInput('cuProject', '当前合作项目', 'text', cu.project, '') +
     fgSelect('cuStage', '当前阶段', CUST_STAGES.map(x => ({ v: x, t: x })), cu.stage && CUST_STAGES.includes(cu.stage) ? cu.stage : '待沟通') +
