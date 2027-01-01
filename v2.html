@@ -675,6 +675,58 @@ body.ed-full .ed-foot{position:sticky;bottom:0;background:rgba(255,255,255,.96);
 @keyframes bnBit{0%{transform:translate(-50%,-50%) rotate(var(--a)) scale(1);opacity:1}
   100%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(.4);opacity:0}}
 @keyframes bnBurstOut{from{opacity:1}to{opacity:0}}
+/* ===== 定向红包：深红金调、信封式、居中浮层（与每日红包亮红卡片完全不同） ===== */
+.gift-mask{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 42%,rgba(64,10,14,.55),rgba(12,6,10,.82) 70%);
+  backdrop-filter:blur(6px);animation:giftFade .3s ease}
+.gift-mask.out{animation:giftFade .35s ease reverse forwards}
+@keyframes giftFade{from{opacity:0}to{opacity:1}}
+.gift-wrap{position:relative;width:330px;max-width:88vw;perspective:1000px;animation:giftFloat 3.6s ease-in-out infinite}
+@keyframes giftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.gift-env{position:relative;height:214px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(168deg,#9a1620 0%,#7c0f18 46%,#5c0a12 100%);
+  box-shadow:0 34px 70px -22px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,214,140,.32),inset 0 0 60px rgba(0,0,0,.35)}
+.gift-env::after{content:"";position:absolute;inset:7px;border-radius:11px;border:1px solid rgba(255,214,140,.22);pointer-events:none}
+/* 信封盖：拆开时向上翻 */
+.gift-flap{position:absolute;left:0;right:0;top:0;height:118px;transform-origin:top center;
+  background:linear-gradient(180deg,#a71b25,#8a121b);clip-path:polygon(0 0,100% 0,50% 100%);
+  transition:transform .72s cubic-bezier(.3,.9,.3,1);box-shadow:0 10px 26px -12px rgba(0,0,0,.6)}
+.gift-mask.opened .gift-flap{transform:rotateX(-172deg)}
+/* 金色火漆印 */
+.gift-seal{position:absolute;left:50%;top:86px;width:62px;height:62px;margin-left:-31px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#ffe9b0,#e8b64a 42%,#b9822a 76%,#8d5f16);
+  box-shadow:0 8px 18px -6px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,246,214,.5);
+  display:flex;align-items:center;justify-content:center;font-size:26px;color:#7a1a12;font-weight:800;
+  transition:transform .6s cubic-bezier(.3,.9,.3,1),opacity .35s;z-index:3}
+.gift-mask.opened .gift-seal{transform:scale(.5) translateY(-16px);opacity:0}
+.gift-words{position:absolute;left:0;right:0;bottom:18px;text-align:center;padding:0 20px;z-index:2}
+.gift-words .t1{font-size:14px;color:#ffe7bd;letter-spacing:1.5px}
+.gift-words .t2{font-size:11.5px;color:rgba(255,231,189,.68);margin-top:5px}
+.gift-amount{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%) scale(.6);opacity:0;
+  text-align:center;z-index:2;transition:transform .5s cubic-bezier(.2,1.3,.4,1) .26s,opacity .38s .26s}
+.gift-mask.opened .gift-amount{transform:translateY(-50%) scale(1);opacity:1}
+.gift-amount b{display:block;font-size:52px;font-weight:900;color:#ffe9b0;letter-spacing:-1px;
+  text-shadow:0 6px 24px rgba(0,0,0,.55),0 0 26px rgba(255,214,140,.4);font-variant-numeric:tabular-nums}
+.gift-amount i{display:block;font-size:12px;color:rgba(255,231,189,.8);margin-top:6px;font-style:normal}
+.gift-btn{position:relative;margin:20px auto 0;display:block;padding:13px 42px;border:0;cursor:pointer;
+  font-size:15px;font-weight:700;color:#5c0a12;border-radius:999px;letter-spacing:3px;
+  background:linear-gradient(180deg,#ffe6ae,#e9b850 60%,#c9922f);
+  box-shadow:0 14px 30px -12px rgba(233,184,80,.85),inset 0 1px 0 rgba(255,255,255,.7);
+  animation:giftPulse 1.8s ease-in-out infinite}
+@keyframes giftPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.gift-btn:disabled{opacity:.6;cursor:default;animation:none}
+.gift-note{margin:12px auto 0;max-width:88vw;text-align:center;font-size:12.5px;color:rgba(255,231,189,.72);line-height:1.6}
+.gift-shine{position:absolute;inset:0;border-radius:16px;pointer-events:none;overflow:hidden}
+.gift-shine::before{content:"";position:absolute;top:-60%;left:-40%;width:60%;height:220%;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0));
+  transform:rotate(18deg);animation:giftShine 3.4s ease-in-out infinite}
+@keyframes giftShine{0%{left:-45%}55%,100%{left:115%}}
+/* 撒金屑 */
+.gift-spark{position:absolute;left:50%;top:38%;width:7px;height:7px;border-radius:2px;background:#ffd98a;
+  opacity:0;pointer-events:none;animation:giftSpark 1.1s ease-out forwards}
+@keyframes giftSpark{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(1)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(220deg) translateY(calc(var(--r) * -1)) scale(.5)}}
 .bn-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .bn-table th{text-align:left;font-weight:600;color:var(--text-4);font-size:11.5px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .bn-table td{padding:9px 8px;border-bottom:1px dashed #f0f2f6;color:var(--text-2);vertical-align:middle}
@@ -1098,9 +1150,10 @@ function memberSalary(period) {
   const perf = items.reduce((s, e) => s + Number(e.amount || 0), 0);
   const me = bonusMe() || {};
   const bonus = per === THIS_MONTH ? Number(me.month_amount || 0) : 0;
+  const gift = all.filter(e => String(e.period || '') === per && e.type === 'gift').reduce((s, e) => s + Number(e.amount || 0), 0);
   const periods = {};
   all.forEach(e => { const p = String(e.period || ''); if (p && p !== per) periods[p] = (periods[p] || 0) + Number(e.amount || 0); });
-  return { period: per, fixed, perf: r2(perf), bonus: r2(bonus), total: r2(fixed + perf + bonus), items, history: periods };
+  return { period: per, fixed, perf: r2(perf), bonus: r2(bonus), gift: r2(gift), total: r2(fixed + perf + bonus + gift), items, history: periods };
 }
 
 /* 员工（和管理员自己）的工资单 */
@@ -1111,10 +1164,10 @@ function renderSalary(view) {
 
   const sum = el('div', 'kpi-row');
   sum.innerHTML =
-    kpiCard('本月应得', money(s.total), '', '固定 + 绩效 + 红包', 'g1') +
+    kpiCard('本月应得', money(s.total), '', '固定 + 绩效 + 红包' + (s.gift ? ' + 定向奖励' : ''), 'g1') +
     kpiCard('固定工资', money(s.fixed), '', '每月固定发放', 'g2') +
     kpiCard('绩效工资', money(s.perf), '', s.items.length ? s.items.length + ' 个任务已结款' : '还没有结款的任务', 'g3') +
-    kpiCard('本月红包', money(s.bonus), '', '每天 5 格，月底一起算', 'g4');
+    kpiCard('本月红包', money(s.bonus), '', s.gift ? '另有定向奖励 ' + money(s.gift) : '每天 5 格，月底一起算', 'g4');
   view.appendChild(sum);
 
   /* 绩效明细 */
@@ -1856,6 +1909,77 @@ function popAmount(amount, extra) {
   setTimeout(() => d.remove(), 1250);
 }
 let bonusBusy = false;
+/* ============================================================
+   定向红包：管理员点名发的，登录后居中飘出，拆开即入账
+   ============================================================ */
+let GIFT_SHOWING = false;
+const GIFT_SEEN = {};
+function giftPendingList() { return (S.data && S.data.bonus_gifts_me) || []; }
+function maybeGiftOverlay() {
+  if (isAdmin() || GIFT_SHOWING) return;
+  const list = giftPendingList();
+  if (!list.length) return;
+  const g = list.filter(x => !GIFT_SEEN[x.id])[0];
+  if (!g) return;
+  showGiftOverlay(g);
+}
+function showGiftOverlay(g) {
+  GIFT_SHOWING = true;
+  GIFT_SEEN[g.id] = 1;
+  const mask = document.createElement('div');
+  mask.className = 'gift-mask';
+  mask.innerHTML =
+    '<div class="gift-wrap">' +
+      '<div class="gift-env">' +
+        '<div class="gift-shine"></div>' +
+        '<div class="gift-flap"></div>' +
+        '<div class="gift-seal">福</div>' +
+        '<div class="gift-words"><div class="t1">' + esc(g.from || '管理员') + ' 给你发了个专属红包</div>' +
+          '<div class="t2">点下面拆开，金额直接记进你的账本</div></div>' +
+        '<div class="gift-amount"><b>¥' + Number(g.amount || 0).toFixed(2) + '</b><i>已存入你的收入</i></div>' +
+      '</div>' +
+      '<button class="gift-btn" data-open>拆 开</button>' +
+      (g.note ? '<div class="gift-note">「' + esc(g.note) + '」</div>' : '<div class="gift-note">检查一下没领就自动退回给老板，记得点开</div>') +
+    '</div>';
+  document.body.appendChild(mask);
+  const btn = mask.querySelector('[data-open]');
+  btn.onclick = async () => {
+    btn.disabled = true;
+    btn.textContent = '拆开中…';
+    try {
+      const r = await api('/api/gift/claim', { method: 'POST', body: { id: g.id } });
+      mask.classList.add('opened');
+      btn.textContent = '收 下';
+      btn.disabled = false;
+      btn.onclick = () => closeGift(mask);
+      /* 撒金屑 */
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('i');
+        s.className = 'gift-spark';
+        s.style.setProperty('--r', (90 + (i % 6) * 40) + 'px');
+        s.style.left = (50 + (i % 5) * 6 - 12) + '%';
+        s.style.animationDelay = (i * 0.035).toFixed(2) + 's';
+        mask.querySelector('.gift-env').appendChild(s);
+        setTimeout(() => s.remove(), 1500);
+      }
+      if (S.data) {
+        S.data.bonus_gifts_me = (S.data.bonus_gifts_me || []).filter(x => x.id !== g.id);
+      }
+      try { await loadData(true); } catch (e) { /* 静默 */ }
+      toast('¥' + Number(r.amount || g.amount).toFixed(2) + ' 已记入你的收入');
+      setTimeout(() => { if (document.body.contains(mask)) closeGift(mask); }, 2600);
+    } catch (e) {
+      toast(e.message);
+      btn.disabled = false;
+      btn.textContent = '拆 开';
+      GIFT_SHOWING = false;
+    }
+  };
+}
+function closeGift(mask) {
+  mask.classList.add('out');
+  setTimeout(() => { mask.remove(); GIFT_SHOWING = false; }, 340);
+}
 async function drawBonus(node) {
   if (bonusBusy) return;
   bonusBusy = true;
@@ -1999,6 +2123,20 @@ function renderBonus(view) {
       c3.appendChild(b3);
       view.appendChild(c3);
     }
+    /* 我收到的定向红包（点名奖励）：记录在收入里，这里单独列出来 */
+    const myGifts = ((S.data && S.data.earnings) || []).filter(e => e.type === 'gift').slice(0, 12);
+    if (myGifts.length) {
+      const c4 = el('div', 'card');
+      c4.innerHTML = '<div class="card-h"><h3>🧧 收到的定向红包</h3><span class="hint">老板点名发的，拆开就进收入账本</span></div>';
+      const b4 = el('div', 'card-b');
+      b4.innerHTML = '<table class="bn-table"><thead><tr><th>日期</th><th>说明</th><th class="num">金额</th></tr></thead><tbody>' +
+        myGifts.map(e => '<tr><td><b>' + esc(String(e.earn_date || '').slice(5)) + '</b></td>' +
+          '<td>' + esc(e.title || '定向红包') + '</td>' +
+          '<td class="num"><b>' + money(e.amount) + '</b></td></tr>').join('') + '</tbody></table>' +
+        '<div class="bn-foot">合计 ' + money(myGifts.reduce((s, e) => s + Number(e.amount || 0), 0)) + ' · 已计入你的收入和当月工资</div>';
+      c4.appendChild(b4);
+      view.appendChild(c4);
+    }
     return;
   }
 
@@ -2083,6 +2221,66 @@ function renderBonus(view) {
     try { const r = await api('/api/bonus/payout', { method: 'POST', body: { period: bd.period } }); S.data.bonus_board = r.summary; route(); toast('已发放 ' + r.count + ' 人，共 ' + money(r.amount)); }
     catch (e) { toast(e.message); }
   });
+
+  /* 定向红包：点名发给谁，多少钱，员工登录飘在屏幕中间，拆开即入账 */
+  const giftCard = el('div', 'card lift');
+  giftCard.innerHTML = '<div class="card-h"><h3>🧧 定向红包</h3><span class="hint">点名发给某个人 · 他登录后就飘在屏幕中间 · 拆开自动记入他的收入</span></div>';
+  const gb = el('div', 'card-b');
+  const mem = (S.data && S.data.members) || [];
+  gb.innerHTML =
+    '<div class="form-grid">' +
+      '<div class="field"><label>发给谁</label><select class="input" id="giftTo">' +
+        mem.map(m => '<option value="' + esc(m.id) + '">' + esc(m.display_name || m.email) + '</option>').join('') +
+      '</select></div>' +
+      '<div class="field"><label>金额（元）</label><input class="input" id="giftAmount" type="number" min="1" step="1" placeholder="如 50" /></div>' +
+      '<div class="field"><label>附言（可选）</label><input class="input" id="giftNote" maxlength="60" placeholder="如 这个月辛苦，加个鸡腿" /></div>' +
+      '<div class="field"><label>不领几天后失效</label><input class="input" id="giftDays" type="number" min="1" max="60" value="7" /></div>' +
+    '</div>' +
+    '<div class="form-foot"><button class="btn btn-primary" id="giftSend">发出红包</button>' +
+      '<span class="tip">员工在线时下一次刷新就会看到；不在线的话，他下次登录就能看到</span></div>';
+  giftCard.appendChild(gb);
+  view.appendChild(giftCard);
+
+  const gl = (S.data && S.data.bonus_gifts) || [];
+  const gc = el('div', 'card');
+  gc.innerHTML = '<div class="card-h"><h3>定向红包记录</h3><span class="hint">最近 200 条 · 没领的可以撤回</span></div>';
+  const gcb = el('div', 'card-b');
+  gcb.innerHTML = gl.length
+    ? '<table class="bn-table"><thead><tr><th>发给</th><th class="num">金额</th><th>附言</th><th>状态</th><th>时间</th><th></th></tr></thead><tbody>' +
+      gl.map(g => {
+        const st = g.status === '已领' ? pill('已领 ' + fmtTime(g.claimed_at || '').slice(5, 16), 'green')
+          : (g.status === '待领' ? pill('待领', 'orange') : pill(g.status, 'gray'));
+        return '<tr><td><b>' + esc(g.to_name) + '</b></td>' +
+          '<td class="num"><b>' + money(g.amount) + '</b></td>' +
+          '<td>' + (g.note ? esc(g.note) : '<span style="color:#c9cdd4">—</span>') + '</td>' +
+          '<td>' + st + '</td>' +
+          '<td style="color:#86909c">' + fmtTime(g.created_at || '').slice(5, 16) + '</td>' +
+          '<td style="text-align:right">' + (g.status === '待领' ? '<button class="btn btn-ghost btn-xs" data-grevoke="' + g.id + '">撤回</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="bn-foot">员工拆开后，这条会变成「已领」，同时自动进他的收入账本和当月工资</div>'
+    : '<div class="dashed">还没发过定向红包</div>';
+  gc.appendChild(gcb);
+  view.appendChild(gc);
+
+  const sendBtn = $('#giftSend', gb);
+  if (sendBtn) sendBtn.onclick = async () => {
+    const to = $('#giftTo', gb).value;
+    const amount = Number($('#giftAmount', gb).value || 0);
+    const note = String($('#giftNote', gb).value || '').trim();
+    const days = Number($('#giftDays', gb).value || 7);
+    if (!to) return toast('先选发给谁');
+    if (!(amount > 0)) return toast('金额要大于 0');
+    sendBtn.disabled = true;
+    try {
+      await api('/api/gift/send', { method: 'POST', body: { to_user: to, amount, note, days } });
+      toast('红包已发出，' + money(amount));
+      await loadData(true);
+    } catch (e) { toast(e.message); sendBtn.disabled = false; }
+  };
+  $$('[data-grevoke]', gcb).forEach(x => armConfirm(x, '撤回这个红包？', async () => {
+    try { await api('/api/gift/revoke', { method: 'POST', body: { id: x.dataset.grevoke } }); await loadData(true); toast('已撤回'); }
+    catch (e) { toast(e.message); }
+  }));
 
   /* 成员与账号 */
   const mc = el('div', 'card lift');
@@ -4103,6 +4301,7 @@ async function loadData(silent) {
   const d = await api('/api/bootstrap');
   S.user = d.user; S.data = d;
   buildNav(); route();
+  setTimeout(() => { try { maybeGiftOverlay(); } catch (e) { /* 定向红包浮层失败不影响进站 */ } }, 500);
 }
 /* 变更信号轮询：员工那边提交任务、管理员那边结款后，另一头自己更新，不用手动刷新 */
 let PULSE_STAMP = '';
