@@ -405,9 +405,19 @@ a{color:var(--brand);text-decoration:none}
 /* 兜底：动画结束后彻底去掉动画属性，任何情况下都不会残留位移 */
 
 .main{background:
-  radial-gradient(1000px 460px at 6% -14%, #e9f0ff 0%, rgba(233,240,255,0) 62%),
-  radial-gradient(820px 400px at 102% -6%, #eef9ff 0%, rgba(238,249,255,0) 58%),
-  var(--bg)}
+  linear-gradient(178deg,#dfe9fb 0%,#eef3fc 26%,#f7f9fd 58%,#edf2fb 100%),
+  radial-gradient(900px 500px at 92% -6%, rgba(132,96,255,.28) 0%, rgba(132,96,255,0) 62%),
+  radial-gradient(760px 460px at 4% 104%, rgba(40,196,178,.16) 0%, rgba(40,196,178,0) 64%)}
+/* 淡淡的点阵铺底，让大片留白不空，又不抢内容 */
+.main{position:relative}
+.main::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(29,33,41,.045) 1px, rgba(0,0,0,0) 1px);
+  background-size:22px 22px;background-position:0 0;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.15) 70%,rgba(0,0,0,0))}
+.content{position:relative;z-index:1}
+.side{background:
+  radial-gradient(520px 320px at 50% -6%, rgba(51,112,255,.10), rgba(51,112,255,0) 70%),
+  linear-gradient(180deg,#f9fbfe 0%,#f5f7fb 100%)}
 .greet{padding-bottom:2px}
 .greet .hi{letter-spacing:.3px;background:linear-gradient(92deg,#1d2129 0%,#33499a 62%,#4c5bd4 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -642,6 +652,29 @@ body.ed-full .ed-foot{position:sticky;bottom:0;background:rgba(255,255,255,.96);
   background:linear-gradient(135deg,#ff7a7e,#f5484c);color:#fff;font-size:30px;font-weight:800;
   box-shadow:0 24px 50px -18px rgba(245,72,76,.8);animation:bnPop 1.1s ease forwards;text-align:center}
 .bn-pop small{display:block;font-size:12px;font-weight:500;opacity:.92;margin-top:3px;letter-spacing:.4px}
+/* 大红包（≥1 元）庆祝浮层：position:fixed 只盖在上面，不参与布局 */
+.bn-burst{position:fixed;inset:0;z-index:95;pointer-events:none;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%,rgba(245,72,76,.16),rgba(245,72,76,0) 62%);animation:bnFade .32s ease}
+.bn-burst.out{animation:bnBurstOut .5s ease forwards}
+.bn-burst-card{position:relative;min-width:246px;padding:22px 34px 20px;border-radius:22px;text-align:center;
+  background:linear-gradient(140deg,#ff8f6b,#f5484c 58%,#d92f34);color:#fff;
+  box-shadow:0 30px 60px -18px rgba(217,47,52,.7),inset 0 0 0 1px rgba(255,255,255,.22);
+  animation:bnCardIn .55s cubic-bezier(.18,1.28,.4,1) both}
+.bn-burst-lab{font-size:13px;letter-spacing:1.2px;opacity:.94}
+.bn-burst-num{font-size:44px;font-weight:900;line-height:1.1;margin:4px 0 2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  text-shadow:0 6px 18px rgba(120,12,18,.4)}
+.bn-burst-sub{font-size:12.5px;opacity:.94;margin-top:2px}
+.bn-burst-tip{font-size:11.5px;opacity:.82;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.28)}
+.bn-burst-card>i{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;background:#ffd666;
+  transform:translate(-50%,-50%) rotate(var(--a));animation:bnBit .95s cubic-bezier(.2,.7,.3,1) var(--d) forwards}
+.bn-burst-card>i:nth-child(3n){background:#fff;border-radius:50%}
+.bn-burst-card>i:nth-child(3n+1){background:#ffd666}
+.bn-burst-card>i:nth-child(3n+2){background:#ffa8a8}
+@keyframes bnFade{from{opacity:0}to{opacity:1}}
+@keyframes bnCardIn{0%{transform:scale(.6) translateY(14px);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes bnBit{0%{transform:translate(-50%,-50%) rotate(var(--a)) scale(1);opacity:1}
+  100%{transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(.4);opacity:0}}
+@keyframes bnBurstOut{from{opacity:1}to{opacity:0}}
 .bn-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .bn-table th{text-align:left;font-weight:600;color:var(--text-4);font-size:11.5px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .bn-table td{padding:9px 8px;border-bottom:1px dashed #f0f2f6;color:var(--text-2);vertical-align:middle}
@@ -1356,7 +1389,7 @@ function renderDashboard(view) {
       ? kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', 'g2', 'customers') +
         kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', 'g3', 'finance') +
         kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', 'g4', 'finance')
-      : kpiCard('本月红包', money(me.month_amount || 0), '', (me.payout && me.payout.status === '待发') ? '待发放 · 红包计入你的收入' : '已发放到本月收入', 'g2', 'bonus')) +
+      : kpiCard('本月红包', money(me.month_amount || 0), '', (Number(me.total_amount || 0) > Number(me.month_amount || 0) ? '累计已领 ' + money(me.total_amount) + '（含往月）' : ((me.payout && me.payout.status === '待发') ? '待发放 · 红包计入你的收入' : '已发放到本月收入')), 'g2', 'bonus')) +
     kpiCard(admin ? '进行中任务' : '我的进行中', myAct.length, '项', todayDue.filter(t => admin || t.owner_id === myId).length ? '今天到期 ' + todayDue.filter(t => admin || t.owner_id === myId).length + ' 项' : '今天没有到期任务', 'g5', 'tasks') +
     kpiCard(admin ? '已完成任务' : '我已完成', myDone, '项', myDone ? '含已结款 / 已归档' : '完成第一个就有红包解锁', 'g6', 'tasks');
   /* 宽屏把这一排卡片按张数均分，永远整整齐齐一行 */
@@ -1794,10 +1827,31 @@ function bindBonusSlots(b) {
   });
 }
 function popAmount(amount, extra) {
-  document.querySelectorAll('.bn-pop').forEach(x => x.remove());
+  const amt = Number(amount) || 0;
+  const streak = Number(extra) || 0;
+  document.querySelectorAll('.bn-pop,.bn-burst').forEach(x => x.remove());
+  /* 超过 1 元（含连签奖励凑够 1 元）给个放大动画，纯浮层不占文档流，不影响页面布局 */
+  if (amt >= 1 || streak >= 1) {
+    const box = document.createElement('div');
+    box.className = 'bn-burst';
+    const bit = [];
+    for (let i = 0; i < 14; i++) {
+      bit.push('<i style="--a:' + (i * 25.7).toFixed(1) + 'deg;--r:' + (120 + (i % 5) * 42) + 'px;--d:' + (i * 0.03).toFixed(2) + 's"></i>');
+    }
+    box.innerHTML = '<div class="bn-burst-card">' +
+      '<div class="bn-burst-lab">🎉 大红包到手</div>' +
+      '<div class="bn-burst-num">+¥' + amt.toFixed(2) + '</div>' +
+      (streak ? '<div class="bn-burst-sub">七日连签奖励 +' + streak + ' 元</div>' : '') +
+      '<div class="bn-burst-tip">已自动记入你的收入</div>' +
+      bit.join('') + '</div>';
+    document.body.appendChild(box);
+    setTimeout(() => { box.classList.add('out'); }, 1500);
+    setTimeout(() => box.remove(), 2100);
+    return;
+  }
   const d = document.createElement('div');
   d.className = 'bn-pop';
-  d.innerHTML = '+¥' + Number(amount).toFixed(2) + (extra ? '<small>七日连签奖励 +' + extra + ' 元</small>' : '');
+  d.innerHTML = '+¥' + amt.toFixed(2) + (streak ? '<small>七日连签奖励 +' + streak + ' 元</small>' : '');
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 1250);
 }
@@ -1829,7 +1883,7 @@ function bonusCard() {
   if (!me) { c.appendChild(b); b.innerHTML = '<div class="dashed">红包数据加载中…</div>'; return c; }
   const head = el('div', 'card-h');
   head.innerHTML = '<h3>🎁 ' + (isAdmin() ? '员工红包' : '每日红包') + '</h3>' +
-    '<span class="hint">' + (isAdmin() ? '本月汇总 · 每月 ' + me.payday + ' 号统一发' : '每天 ' + me.slots + ' 次 · 点开随机金额 · 自动记入收入') + '</span>' +
+    '<span class="hint">' + (isAdmin() ? '本月汇总 · 每月 ' + me.payday + ' 号统一发' : '每天 ' + me.slots + ' 格 · 点开随机金额（盲盒）· 自动记入收入') + '</span>' +
     '<span class="more"><span data-goto>' + (isAdmin() ? '发放明细' : '我的明细') + '</span></span>';
   head.querySelector('[data-goto]').onclick = () => go('bonus');
   c.appendChild(head);
@@ -1883,12 +1937,13 @@ function renderBonus(view) {
   if (!isAdmin()) {
     const pay = me.payout || { amount: 0, status: '待发' };
     const locked = me.unlocked === false;
-    view.appendChild(pageHead('每日红包', '每天 ' + me.slots + ' 次，点开就是随机金额（盲盒），全部计入你的收入，每月 ' + me.payday + ' 号发放'));
+    view.appendChild(pageHead('每日红包', '每天 ' + me.slots + ' 格，点开就是随机金额（盲盒），全部计入你的收入；每月 1 号、15 号是大包日（各 '
+      + money((me.big_amount || 8)) + '），一个月合计 ' + money(me.month_budget || 100) + ' · 每月 ' + me.payday + ' 号发放'));
 
     /* 我的红包收入 */
     const inc = el('div', 'fin-sum c4');
     inc.innerHTML =
-      '<div class="s in"><div class="lab">本月红包收入</div><div class="num">' + money(me.month_amount) + '</div><div class="foot">共领 ' + me.month_count + ' 次</div></div>' +
+      '<div class="s in"><div class="lab">本月红包收入</div><div class="num">' + money(me.month_amount) + '</div><div class="foot">共领 ' + me.month_count + ' 次 · 累计 ' + money(me.total_amount || 0) + '</div></div>' +
       '<div class="s"><div class="lab">已发放</div><div class="num">' + money(pay.status === '待发' ? 0 : pay.amount) + '</div><div class="foot">' + (pay.paid_at ? esc(fmtTime(pay.paid_at).slice(0, 10)) + ' 打款' : '还没打款') + '</div></div>' +
       '<div class="s out"><div class="lab">待发放</div><div class="num">' + money(pay.status === '待发' ? pay.amount : 0) + '</div><div class="foot">发放日 ' + esc(me.next_pay) + '</div></div>' +
       '<div class="s"><div class="lab">七日连签</div><div class="num">' + me.streak + ' 天</div><div class="foot">连续开红包天数</div></div>';
@@ -1927,16 +1982,31 @@ function renderBonus(view) {
       '</tbody></table>' +
       '<div class="bn-foot">本月累计 ' + money(me.month_amount) + '（' + me.month_count + ' 次）' +
       (me.month_streak_amount ? '，含连签奖励 ' + money(me.month_streak_amount) : '') + ' · 发放日 ' + esc(me.next_pay) +
-      ' · 红包已自动记入你的收入</div>';
+      ' · 红包已自动记入你的收入 · 累计 ' + money(me.total_amount || 0) + '</div>';
     c2.appendChild(b2);
     view.appendChild(c2);
+
+    /* 往月红包：历史真实收入，换月不清零 */
+    const hist = (me.history || []).filter(h => h.period !== me.period);
+    if (hist.length) {
+      const c3 = el('div', 'card');
+      c3.innerHTML = '<div class="card-h"><h3>往月红包</h3><span class="hint">历史记录不会因为改版或换月消失</span></div>';
+      const b3 = el('div', 'card-b');
+      b3.innerHTML = '<table class="bn-table"><thead><tr><th>月份</th><th class="num">次数</th><th class="num">红包合计</th></tr></thead><tbody>' +
+        hist.map(h => '<tr><td><b>' + esc(h.period) + '</b></td><td class="num">' + h.count + '</td><td class="num"><b>' + money(h.amount) + '</b></td></tr>').join('') +
+        '</tbody></table>' +
+        '<div class="bn-foot">累计已领 ' + money(me.total_amount || 0) + '（' + (me.total_count || 0) + ' 次）· 其中往月 ' + money(Math.round(((me.total_amount || 0) - me.month_amount) * 100) / 100) + '</div>';
+      c3.appendChild(b3);
+      view.appendChild(c3);
+    }
     return;
   }
 
   /* 管理员视图 */
   const bd = bonusBoard() || { period: me.period, items: [], total: 0, pending: 0, paid: 0, payday: me.payday, draw_count: 0 };
   const headBtns = '<button class="btn btn-primary btn-sm" id="bnPayAll">一键发放本月</button>';
-  view.appendChild(pageHead('员工红包', '每天 ' + me.slots + ' 次，点开随机金额（员工看到的是盲盒）；每月 ' + bd.payday + ' 号发，按这张表发完点一下标记', headBtns));
+  view.appendChild(pageHead('员工红包', '每人每月固定 ' + money(me.month_budget || 100) + '，1 号、15 号两个大包日各 ' + money(me.big_amount || 8)
+    + '；每天 ' + me.slots + ' 格随机金额（员工看到的是盲盒）；每月 ' + bd.payday + ' 号发，按这张表发完点一下标记', headBtns));
 
   const c = el('div', 'card lift');
   c.innerHTML = '<div class="card-h"><h3>' + esc(bd.period) + ' 发放汇总</h3><span class="hint">右侧是当月累计</span></div>';
@@ -1969,6 +2039,29 @@ function renderBonus(view) {
     '<span class="tip">改完下个月就按新日期算，员工的页面上也会同步显示</span>';
   c.appendChild(tools);
   view.appendChild(c);
+
+  /* 往月红包：历史真实数据，换月不清零，管理员可回看 */
+  const prevPeriodOf = (p) => {
+    const [y, m] = String(p || me.period).split('-').map(Number);
+    const d = new Date(Date.UTC(y, (m || 1) - 2, 1));
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  };
+  const prevP = prevPeriodOf(bd.period);
+  const cH = el('div', 'card');
+  cH.innerHTML = '<div class="card-h"><h3>往月红包</h3><span class="hint">' + esc(prevP) + ' 实际发放记录 · 改版换月都不会丢</span></div>';
+  const bH = el('div', 'card-b');
+  bH.innerHTML = '<div class="dashed">正在读取往月数据…</div>';
+  cH.appendChild(bH);
+  view.appendChild(cH);
+  api('/api/bonus/summary?period=' + prevP).then(r => {
+    const items = (r.items || []).filter(x => Number(x.total) > 0 || x.count > 0);
+    if (!items.length) { bH.innerHTML = '<div class="dashed">' + esc(prevP) + ' 没有红包记录</div>'; return; }
+    bH.innerHTML = '<table class="bn-table"><thead><tr><th>成员</th><th class="num">次数</th><th class="num">红包合计</th><th>状态</th></tr></thead><tbody>' +
+      items.map(x => '<tr><td><b>' + esc(x.name) + '</b></td><td class="num">' + (x.count || 0) + '</td>' +
+        '<td class="num"><b>' + money(x.total) + '</b></td>' +
+        '<td>' + (x.status === '已发' ? pill('已发 ' + fmtTime(x.paid_at || '').slice(5, 16), 'green') : pill('待发', 'orange')) + '</td></tr>').join('') +
+      '</tbody></table><div class="bn-foot">往月合计 ' + money((r.items || []).reduce((s, x) => s + Number(x.total || 0), 0)) + ' · 已计入当月工资，可到工资页核对</div>';
+  }).catch(() => { bH.innerHTML = '<div class="dashed">往月数据读取失败，点右上角 ⟳ 刷新</div>'; });
 
   $$('[data-pay]', b).forEach(x => x.onclick = async () => {
     x.disabled = true;
