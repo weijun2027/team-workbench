@@ -1521,13 +1521,13 @@ function renderDashboard(view) {
     '<div class="num">' + d.getDate() + '<small>日</small></div>' +
     '<div class="foot">' + (d.getMonth() + 1) + ' 月 · ' + WEEK[d.getDay()] + '</div></div>' +
     (admin
-      ? kpiCard('本月工资', payAll ? money(payAll.total) : '¥0', '', (payAll ? '固定 ' + money(payAll.fixed_total) + ' + 绩效 ' + money(payAll.perf_total) + ' + 红包 ' + money(payAll.bonus_total) : '还没有要发的工资') + ' · 每月 ' + ((payAll && payAll.payday) || 1) + ' 号发', 'g1', 'payroll')
+      ? kpiCard('本月工资', payAll ? money(payAll.total) : '¥0', '', (payAll ? '固定 ' + money(payAll.fixed_total) + ' + 绩效 ' + money(payAll.perf_total) + ' + 红包 ' + money(payAll.bonus_total) : '还没有要发的工资'), 'g1', 'payroll')
       : kpiCard('我的工资', mySalary ? money(mySalary.total) : '¥0', '', '固定 ' + money(mySalary ? mySalary.fixed : 0) + ' + 绩效 ' + money(mySalary ? mySalary.perf : 0) + ' + 红包 ' + money(mySalary ? mySalary.bonus : 0) + ' · ' + (((S.data && S.data.payroll_me && S.data.payroll_me.months || []).find(m => m.period === THIS_MONTH) || {}).status === '已发放' ? '【已发放】' : '【未发放】'), 'g1', 'salary')) +
     (admin
       ? kpiCard('客户总数', custTotal, '位', custTotal ? '本月新增 ' + custList().filter(c => String(c.created_at || '').startsWith(THIS_MONTH)).length + ' 位' : '还没有客户', 'g2', 'customers') +
         kpiCard('本月收入', mIn ? money(mIn) : '¥0', '', mFin.length ? '支出 ' + money(mOut) + ' · 结余 ' + money(mIn - mOut) : '还没有收支记录', 'g3', 'finance') +
         kpiCard('本月投放', mSpend ? money(mSpend) : '¥0', '', mSpend ? '投放花费合计' : '本月还没有投放记录', 'g4', 'finance')
-      : kpiCard('本月红包', money(me.month_amount || 0), '', (Number(me.total_amount || 0) > Number(me.month_amount || 0) ? '累计已领 ' + money(me.total_amount) + '（含往月）' : ((me.payout && me.payout.status === '待发') ? '待发放 · 红包计入你的收入' : '已发放到本月收入')), 'g2', 'bonus')) +
+      : kpiCard('本月红包', money(me.month_amount || 0), '', (Number(me.total_amount || 0) > Number(me.month_amount || 0) ? '累计已领 ' + money(me.total_amount) + '（含往月）' : ((me.payout && me.payout.status === '待发') ? '【未发放】红包计入你的收入' : '【已发放】已计入本月收入')), 'g2', 'bonus')) +
     kpiCard(admin ? '进行中任务' : '我的进行中', myAct.length, '项', todayDue.filter(t => admin || t.owner_id === myId).length ? '今天到期 ' + todayDue.filter(t => admin || t.owner_id === myId).length + ' 项' : '今天没有到期任务', 'g5', 'tasks') +
     kpiCard(admin ? '已完成任务' : '我已完成', myDone, '项', myDone ? '含已结款 / 已归档' : '今天有任务通过就解锁红包', 'g6', 'tasks');
   /* 宽屏把这一排卡片按张数均分，永远整整齐齐一行 */
@@ -2891,15 +2891,11 @@ function renderCustomers(view) {
       '<div class="form-grid">' +
       fgInput('cName', '客户名称', 'text', '', '如 某某餐饮', true) +
       fgInput('cContact', '联系人', 'text', '', '王姐') +
-      fgInput('cPhone', '电话', 'text', '', '138…') +
       fgInput('cWechat', '微信号', 'text', '', '微信号 / 微信昵称') +
-      fgSelect('cType', '客户类型', CUSTOMER_TYPES.map(x => ({ v: x, t: x })), CUSTOMER_TYPES[0]) +
       fgInput('cProject', '当前合作项目', 'text', '', '如 抖音代运营 / 视频剪辑') +
-      fgSelect('cStage', '当前阶段', CUST_STAGES.map(x => ({ v: x, t: x })), '待沟通') +
       fgInput('cQuote', '报价金额（元/期）', 'number', '', '如 6800') +
+      fgInput('cPrice', '单条报价（元/条）', 'number', '', '如 15') +
       fgSelect('cContract', '合同状态', CONTRACT_STATUS.map(x => ({ v: x, t: x })), '未签') +
-      fgInput('cFollow', '下次跟进', 'date', '') +
-      fgText('cNote', '备注 / 需求', '', '客户的核心需求、忌口、特殊要求…', 'span3') +
       '</div>' +
       '<div class="form-foot"><button class="btn btn-primary btn-sm" id="cSave">保存客户</button>' +
       '<button class="btn btn-ghost btn-sm" id="cCancel">取消</button></div></div>';
@@ -2908,14 +2904,14 @@ function renderCustomers(view) {
     $('#cSave', c).onclick = async () => {
       const name = $('#cName', c).value.trim();
       if (!name) return toast('客户名称不能为空');
+      const price = $('#cPrice', c).value;
       const body = {
-        name, contact: $('#cContact', c).value.trim(), phone: $('#cPhone', c).value.trim(),
-        wechat: $('#cWechat', c).value.trim(), ctype: $('#cType', c).value,
-        project: $('#cProject', c).value.trim(), stage: $('#cStage', c).value,
+        name, contact: $('#cContact', c).value.trim(),
+        wechat: $('#cWechat', c).value.trim(),
+        project: $('#cProject', c).value.trim(), stage: '待沟通',
         quote_amount: Number($('#cQuote', c).value) || null,
-        contract_status: $('#cContract', c).value,
-        next_follow: $('#cFollow', c).value || null,
-        note: $('#cNote', c).value.trim()
+        unit_price: price === '' ? null : Number(price),
+        contract_status: $('#cContract', c).value
       };
       try { await api('/api/customers', { method: 'POST', body }); UI.newCustomer = false; await reload('客户已保存'); } catch (e) { toast(e.message); }
     };
