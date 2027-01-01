@@ -2230,7 +2230,8 @@ function renderBonus(view) {
   gb.innerHTML =
     '<div class="form-grid">' +
       '<div class="field"><label>发给谁</label><select class="input" id="giftTo">' +
-        mem.map(m => '<option value="' + esc(m.id) + '">' + esc(m.display_name || m.email) + '</option>').join('') +
+        (mem.slice().sort(function (a, b) { return (a.role === 'admin' ? 1 : 0) - (b.role === 'admin' ? 1 : 0); })
+          .map(m => '<option value="' + esc(m.id) + '">' + esc((m.display_name || m.email) + (m.role === 'admin' ? '（自己）' : '')) + '</option>').join('')) +
       '</select></div>' +
       '<div class="field"><label>金额（元）</label><input class="input" id="giftAmount" type="number" min="1" step="1" placeholder="如 50" /></div>' +
       '<div class="field"><label>附言（可选）</label><input class="input" id="giftNote" maxlength="60" placeholder="如 这个月辛苦，加个鸡腿" /></div>' +
