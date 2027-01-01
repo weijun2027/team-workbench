@@ -1245,7 +1245,7 @@ function renderPayroll(view) {
 
   if (!p) { view.appendChild(el('div', 'card', '<div class="empty">正在读取工资单…</div>')); return; }
   /* 往月未发放的汇总单独拉一次（进到这一页才查，首页不背这个开销） */
-  if (p.pending_months === undefined) {
+  if (p.pending_months == null) {
     api('/api/payroll?period=' + period).then(r => { PAY = r; route(); }).catch(() => {});
   }
 
