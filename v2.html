@@ -1235,7 +1235,7 @@ function renderSalary(view) {
 
 /* 管理员：工资结算总表 */
 function renderPayroll(view) {
-  const p = (PAY && PAY.period === UI.payPeriod) ? PAY : (S.data && S.data.payroll) || null;
+  const p = (PAY && (!UI.payPeriod || PAY.period === UI.payPeriod)) ? PAY : ((S.data && S.data.payroll) || null);
   if (p) PAY = p;
   const period = UI.payPeriod || (p ? p.period : THIS_MONTH);
 
@@ -1245,8 +1245,9 @@ function renderPayroll(view) {
 
   if (!p) { view.appendChild(el('div', 'card', '<div class="empty">正在读取工资单…</div>')); return; }
   /* 往月未发放的汇总单独拉一次（进到这一页才查，首页不背这个开销） */
-  if (p.pending_months == null) {
-    api('/api/payroll?period=' + period).then(r => { PAY = r; route(); }).catch(() => {});
+  if (p.pending_months == null && UI.pendFor !== period) {
+    UI.pendFor = period;
+    api('/api/payroll?period=' + period).then(r => { r.pending_months = r.pending_months || []; PAY = r; route(); }).catch(() => {});
   }
 
   const sum = el('div', 'kpi-row');
