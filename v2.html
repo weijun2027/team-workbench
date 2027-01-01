@@ -997,6 +997,18 @@ const UI = { customerId: null, taskId: null, mine: false, finId: null, finRange:
    ============================================================ */
 const TASK_STATUS = ['待沟通', '已报价', '待付款', '待素材', '制作中', '待验收', '已结款', '已归档'];
 const DONE_STATUS = ['已结款', '已归档'];
+/* 任务的结算方式：绩效（按条结钱）/ 固定工资内（算在每月固定工资里，不计单条绩效）/ 不结（内部事务、学习） */
+const PAY_MODES = [
+  { v: 'perf', t: '绩效（按条结钱）' },
+  { v: 'fixed', t: '固定工资内（不计绩效）' },
+  { v: 'none', t: '不结（内部事务）' }
+];
+function payModeOf(t) {
+  const m = String((t && t.pay_mode) || '');
+  if (m === 'perf' || m === 'fixed' || m === 'none') return m;
+  if (String((t && t.kind) || '') === 'study') return 'none';
+  return Number((t && t.reward_amount) || 0) > 0 ? 'perf' : 'fixed';
+}
 const STATUS_TONE = { '待沟通': 'gray', '已报价': 'blue', '待付款': 'orange', '待素材': 'purple', '制作中': 'cyan', '待验收': 'blue', '已结款': 'green', '已归档': 'gray' };
 const CUSTOMER_TYPES = ['电商', '餐饮', '花店', '本地生活', '视频剪辑', '其他'];
 /* 数据录入用的平台清单（客户代运营实际在做的渠道） */
@@ -1204,6 +1216,8 @@ function renderSalary(view) {
   bank.innerHTML = '<div class="card-h"><h3>本月发放状态</h3><span class="more">' +
     (paid ? pill('已发放', 'green') : pill('未发放', 'orange')) + '</span></div>' +
     '<div class="card-b"><div class="pay-row"><span>应发合计</span><b>' + money(cur ? cur.total : s.total) + '</b></div>' +
+    '<div class="pay-row"><span>固定工资内完成 <small style="color:#86909c">不计单条绩效</small></span><b>' +
+    (cur ? Number(cur.fixed_done || 0) : 0) + ' 项</b></div>' +
     '<div class="pay-row"><span>发放时间</span><b>' + (paid && cur && cur.paid_at ? esc(fmtTime(cur.paid_at)) : '—') + '</b></div>' +
     '<div style="margin-top:10px;font-size:13px;color:' + (paid ? '#00b42a' : '#ff7d00') + '">' +
     (paid ? '本月工资管理员已确认发放，钱已到账。' : '管理员还没确认发放；确认后这里会自动变成【已发放】。') + '</div>' +
@@ -1316,6 +1330,7 @@ function renderPayroll(view) {
       '<div class="pay-row"><span>固定工资</span><b>' + money(it.fixed) + '</b></div>' +
       '<div class="pay-row"><span>绩效工资 <small style="color:#86909c">' + it.perf_items.length + ' 项</small></span><b>' + money(it.perf_amount) + '</b></div>' +
       '<div class="pay-row"><span>红包 <small style="color:#86909c">' + (it.bonus_detail.count || 0) + ' 次</small></span><b>' + money(it.bonus_amount) + '</b></div>' +
+      '<div class="pay-row"><span>固定工资内完成 <small style="color:#86909c">不计绩效' + (Number(it.fixed_units) > 0 ? ' · ' + Number(it.fixed_units) + ' 条交付' : '') + '</small></span><b>' + Number(it.fixed_done || 0) + ' 项</b></div>' +
       '<div class="pay-row total"><span>合计</span><b>' + money(it.total) + '</b></div>' +
       (it.perf_items.length ? '<ul class="pay-items">' + it.perf_items.slice(0, 8).map(e =>
         '<li><span>' + esc(String(e.earn_date || '').slice(5)) + ' ' + esc(e.title || '') + '</span><b>' + money(e.amount) + '</b></li>').join('') + '</ul>' : '') +
@@ -1582,7 +1597,8 @@ function renderDashboard(view) {
 }
 
 /* 主页顶部的「发布任务」卡（管理员专用）：填完直接发，不用跳页面
-   干活任务：客户 / 截止 / 奖励 / 交付 / 条数都要填
+   干活任务：客户 / 截止 / 结算方式 / 交付 / 条数都要填
+   结算方式选「绩效」才填奖励；选「固定工资内」不结绩效，只记完成
    学习任务：只留任务名 + 负责人 + 备注，员工写完总结就解锁后 2 个红包 */
 function taskPublishCard() {
   if (!isAdmin()) return null;
@@ -1597,25 +1613,36 @@ function taskPublishCard() {
     fgSelect('hpOwner', '负责人', mops, '') +
     fgSelect('hpCust', '客户', cops, '', W) +
     fgInput('hpDue', '截止', 'date', '', '', false, W) +
-    fgInput('hpReward', '奖励（元）', 'number', '', '结款后进他的工资', false, W) +
+    fgSelect('hpPay', '结算方式', PAY_MODES, 'perf', W) +
+    fgInput('hpReward', '奖励（元）', 'number', '', '通过后进他的绩效工资', false, W + ' perf-only') +
     fgSelect('hpDeliverKind', '交付', [{ v: '视频', t: '视频' }, { v: '图文', t: '图文' }], '视频', W) +
     fgInput('hpCount', '条数', 'number', '', '如 8', false, W) +
     fgText('hpNote', '备注信息', '', '学习什么、要写点什么，可不填', 'span3') +
     '</div><div class="form-foot">' +
     '<button class="btn btn-primary btn-sm" id="hpSave">发布任务</button>' +
     '<button class="btn btn-ghost btn-sm" id="hpMore">填更多（明细 / 状态）</button>' +
-    '<span class="tip" id="hpFoot">学习任务不用填奖励，员工写完总结就解锁红包</span></div></div>';
+    '<span class="tip" id="hpFoot">绩效任务：通过后按奖励进员工工资，按客户单价进公司收支</span></div></div>';
   const ks = $('#hpKind', c);
+  const ps = $('#hpPay', c);
   const sync = () => {
     const study = ks.value === 'study';
+    const pay = ps ? ps.value : 'perf';
     $$('.' + W, c).forEach(n => { n.style.display = study ? 'none' : ''; });
+    $$('.perf-only', c).forEach(n => { n.style.display = (study || pay !== 'perf') ? 'none' : ''; });
     const tip = $('#hpTip', c), foot = $('#hpFoot', c);
     if (tip) tip.textContent = study
       ? '学习任务只要任务名 + 负责人 + 备注，员工交完学习总结就解锁后 2 个红包'
       : '填完点发布，员工端立刻能看到；选了客户 + 条数，通过后自动进客户看板';
-    if (foot) foot.textContent = study ? '学习任务不结绩效工资，只解锁红包' : '干活任务：通过后按奖励进员工工资，按客户单价进公司收支';
+    if (foot) foot.textContent = study
+      ? '学习任务不结绩效工资，只解锁红包'
+      : (pay === 'perf'
+        ? '绩效任务：通过后按奖励进员工绩效工资，按客户单价进公司收支'
+        : (pay === 'fixed'
+          ? '固定工资内的活：不结单条绩效，只记完成，月底算进固定工资'
+          : '不结：纯内部事务，不给钱，也进不了客户收入'));
   };
   ks.onchange = sync;
+  if (ps) ps.onchange = sync;
   sync();
   $('#hpMore', c).onclick = () => { UI.newTask = true; go('tasks'); };
   $('#hpSave', c).onclick = async () => {
@@ -1623,16 +1650,18 @@ function taskPublishCard() {
     if (!title) return toast('任务名称不能为空');
     const kind = ks.value;
     const study = kind === 'study';
+    const pay = study ? 'none' : ((ps && ps.value) || 'perf');
     const cid = study ? '' : $('#hpCust', c).value;
     const oid = $('#hpOwner', c).value;
     const body = {
       title, kind,
+      pay_mode: pay,
       customer_id: cid || null,
       customer_name: cid ? ((custList().find(x => x.id === cid) || {}).name || '') : '',
       due_date: study ? null : ($('#hpDue', c).value || null),
       status: '待沟通',
       detail: ($('#hpNote', c).value || '').trim(),
-      reward_amount: study ? null : ($('#hpReward', c).value === '' ? null : Number($('#hpReward', c).value) || 0),
+      reward_amount: (study || pay !== 'perf') ? null : ($('#hpReward', c).value === '' ? null : Number($('#hpReward', c).value) || 0),
       deliver_kind: study ? '视频' : ($('#hpDeliverKind', c).value || '视频'),
       deliver_count: study ? 0 : (Number($('#hpCount', c).value) || 0)
     };
@@ -2435,6 +2464,8 @@ function taskRow(t) {
   row.innerHTML = '<div class="main-t"><div class="t1">' + (isStudy ? '📚 ' : '') + esc(t.title || '未命名任务') + '</div>' +
     '<div class="t2"><span>' + esc(t.customer_name || '未关联客户') + '</span><span>' + esc(t.owner_name || '未指派') + '</span>' +
     (Number(t.reward_amount) > 0 ? '<span style="color:#0e9f6e">绩效 ' + money(t.reward_amount) + '</span>' : '') +
+    (!isStudy && payModeOf(t) === 'fixed' ? '<span style="color:#7d5cff">固定工资内 · 不计绩效</span>' : '') +
+    (!isStudy && payModeOf(t) === 'none' ? '<span style="color:#86909c">不结 · 内部事务</span>' : '') +
     (t.customer_id && Number(t.deliver_count) > 0 ? '<span>' + Number(t.deliver_count) + ' 条' + esc(t.deliver_kind || '视频') + '</span>' : '') + '</div></div>' +
     '<div class="tail">' + (t.due_date ? pill(dueText(t.due_date), dueTone(t.due_date)) : '') + statusPill(t.status) +
     (canPass ? '<button class="btn btn-success btn-xs" data-pass="' + t.id + '">通过</button>' : '') + '</div>';
@@ -2515,7 +2546,8 @@ function passOne(t, btn) {
   patchTask(t.id, { status: '已结款', done_at: TODAY });
   route();
   api('/api/tasks/' + t.id, { method: 'PATCH', body: { status: '已结款' } }).then(() => {
-    reloadSoon('已通过' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : '') +
+    reloadSoon('已通过' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资'
+      : (payModeOf(t) === 'fixed' ? '，固定工资内完成 +1（不计绩效）' : '')) +
       (t.customer_id && t.kind !== 'study' ? '；客户档案已自动记一条交付，收入按客户单价入账' : '') + '；当天红包已解锁');
   }).catch(e => reloadSoon('没通过成功：' + e.message));
 }
@@ -3359,7 +3391,8 @@ function renderTasks(view) {
       fgInput('tDue', '截止时间', 'date', '') +
       fgSelect('tPri', '优先级', [{ v: 'high', t: '高' }, { v: 'mid', t: '中' }, { v: 'low', t: '低' }], 'mid') +
       fgSelect('tStatus', '当前状态', TASK_STATUS.map(x => ({ v: x, t: x })), '待沟通') +
-      fgInput('tReward', '完成奖励（元）', 'number', '', '如 50 · 结款后自动进他的工资') +
+      fgSelect('tPay', '结算方式', PAY_MODES, 'perf') +
+      fgInput('tReward', '完成奖励（元）', 'number', '', '如 50 · 通过后进他的绩效工资', false, 'perf-only') +
       fgSelect('tDeliverKind', '交付类型', [{ v: '视频', t: '视频' }, { v: '图文', t: '图文' }], '视频') +
       fgInput('tDeliverCount', '本次交付条数', 'number', '', '填了 + 选了客户：结款后自动进客户看板') +
       fgInput('tConfirm', '待确认事项', 'text', '', '如 等客户确认报价') +
@@ -3369,26 +3402,38 @@ function renderTasks(view) {
       '<button class="btn btn-ghost btn-sm" id="tCancel">取消</button></div></div>';
     view.appendChild(c);
     const kindSel = $('#tKind', c);
+    const paySel = $('#tPay', c);
     const syncKind = () => {
       const study = kindSel.value === 'study';
+      const pay = paySel ? paySel.value : 'perf';
       const rw = $('#tReward', c), dc = $('#tDeliverCount', c), dk = $('#tDeliverKind', c), cu = $('#tCust', c);
-      [rw, dc, dk, cu].forEach(n => { if (n) { n.disabled = study; if (study) n.value = ''; } });
+      [dc, dk, cu].forEach(n => { if (n) { n.disabled = study; if (study) n.value = ''; } });
       if (dk && study) dk.value = '视频';
+      if (rw) {
+        const hide = study || pay !== 'perf';
+        const box = rw.closest('.fg') || rw;
+        box.style.display = hide ? 'none' : '';
+        rw.disabled = hide;
+        if (hide) rw.value = '';
+      }
     };
     kindSel.onchange = syncKind;
+    if (paySel) paySel.onchange = syncKind;
+    syncKind();
     $('#tCancel', c).onclick = () => { UI.newTask = false; route(); };
     $('#tSave', c).onclick = async () => {
       const title = $('#tTitle', c).value.trim();
       if (!title) return toast('任务名称不能为空');
       const cid = $('#tCust', c).value;
       const kind = $('#tKind', c).value;
+      const pay = kind === 'study' ? 'none' : (($('#tPay', c) && $('#tPay', c).value) || 'perf');
       const body = {
         title, customer_id: cid || null,
         customer_name: cid ? (custList().find(x => x.id === cid) || {}).name || '' : '',
         due_date: $('#tDue', c).value || null,
         priority: $('#tPri', c).value, status: $('#tStatus', c).value,
-        kind,
-        reward_amount: kind === 'study' ? null : ($('#tReward', c).value === '' ? null : Number($('#tReward', c).value) || 0),
+        kind, pay_mode: pay,
+        reward_amount: (kind === 'study' || pay !== 'perf') ? null : ($('#tReward', c).value === '' ? null : Number($('#tReward', c).value) || 0),
         deliver_kind: $('#tDeliverKind', c).value || '视频',
         deliver_count: kind === 'study' ? 0 : (Number($('#tDeliverCount', c).value) || 0),
         confirm_note: $('#tConfirm', c).value.trim(), detail: $('#tDetail', c).value.trim()
@@ -3441,7 +3486,8 @@ function renderTasks(view) {
       patchTask(tid, { status: '已结款', done_at: TODAY });
       route();
       api('/api/tasks/' + tid, { method: 'PATCH', body: { status: '已结款' } }).then(() => {
-        reloadSoon('已通过' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资' : '') +
+        reloadSoon('已通过' + (Number(t.reward_amount) > 0 ? '，绩效 ' + money(t.reward_amount) + ' 已记入' + (t.owner_name || '负责人') + ' 的工资'
+          : (payModeOf(t) === 'fixed' ? '，固定工资内完成 +1（不计绩效）' : '')) +
           (t.customer_id && t.kind !== 'study' ? '；' + Math.max(1, Number(t.deliver_count) || 1) + ' 条交付已进客户档案，客户收入已按单价记进收支' : ''));
       }).catch(e => reloadSoon('没通过成功：' + e.message));
     });
@@ -3465,7 +3511,8 @@ function taskBlock(t) {
     fgSelect('edStatus', '当前状态', TASK_STATUS.map(x => ({ v: x, t: x })), t.status || '待沟通') +
     fgSelect('edPri', '优先级', [{ v: 'high', t: '高' }, { v: 'mid', t: '中' }, { v: 'low', t: '低' }], t.priority || 'mid') +
     fgInput('edConfirm', '待确认事项', 'text', t.confirm_note) +
-    (isStudy ? '' : (isAdmin() ? fgInput('edReward', '完成奖励（元）', 'number', t.reward_amount != null ? t.reward_amount : '', '结款后自动进负责人的工资') : '')) +
+    (isStudy ? '' : (isAdmin() ? fgSelect('edPay', '结算方式', PAY_MODES, payModeOf(t)) : '')) +
+    (isStudy ? '' : (isAdmin() ? fgInput('edReward', '完成奖励（元）', 'number', t.reward_amount != null ? t.reward_amount : '', '通过后自动进负责人的绩效工资') : '')) +
     (isStudy ? '' : (isAdmin()
       ? fgSelect('edDeliverKind', '交付类型', [{ v: '视频', t: '视频' }, { v: '图文', t: '图文' }], t.deliver_kind || '视频') +
         fgInput('edDeliverCount', '本次交付条数', 'number', Number(t.deliver_count) > 0 ? t.deliver_count : '', '结款后自动记进客户看板')
@@ -3511,6 +3558,10 @@ function taskBlock(t) {
       detail: $('#edDetail', d).value.trim()
     };
     if (isAdmin() && $('#edReward', d)) body.reward_amount = $('#edReward', d).value === '' ? null : Number($('#edReward', d).value) || 0;
+    if (isAdmin() && $('#edPay', d)) {
+      body.pay_mode = $('#edPay', d).value;
+      if (body.pay_mode !== 'perf') body.reward_amount = null;
+    }
     if (isAdmin() && $('#edDeliverKind', d)) {
       body.deliver_kind = $('#edDeliverKind', d).value;
       body.deliver_count = Number($('#edDeliverCount', d).value) || 0;
